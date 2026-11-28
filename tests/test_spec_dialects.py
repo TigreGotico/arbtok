@@ -8,6 +8,7 @@ monophthongization, the qāf reflexes, emphatic spreading — actually fires,
 where the five-zone table could only swap consonants and bucketed all of Saudi
 into Gulf.
 """
+import orthography2ipa
 import pytest
 
 from arbtok.dialects import spec_for_lang
@@ -172,7 +173,7 @@ def test_every_variety_transcribes_through_the_cascade_too(lang):
     # Sun-letter assimilation of the definite article fires the same way in
     # every variety — ⟨ش⟩ is a sun letter regardless of the qāf/jīm reflexes.
     ("ar", "الشَّمْس", "aʃˈʃams", "MSA sun-letter"),
-    ("ar-EG", "الشَّمْس", "aʃˈʃams", "EG sun-letter unaffected by qāf→ʔ"),
+    ("ar-EG", "الشَّمْس", "iʃˈʃams", "EG sun-letter unaffected by qāf→ʔ"),
     ("ar-MA", "الشَّمْس", "aʃˈʃams", "MA sun-letter"),
     # Moon-letter control: the article's lām is kept, and the qāf reflex of the
     # variety still lands on the noun — the rescorer works on the resolved
@@ -181,6 +182,8 @@ def test_every_variety_transcribes_through_the_cascade_too(lang):
     ("ar-EG", "الْقَمَر", "ˈalʔamar", "EG moon-letter with qāf→ʔ"),
 ])
 def test_article_rescorer_reads_the_resolved_inventory(lang, article_word, expected, why):
+    if expected.startswith("i") and not orthography2ipa.transcribe("الْبِيت", "arz-EG").startswith("il"):
+        pytest.skip("orthography2ipa before #2805 reads the Cairene article as al-")
     assert word_ipa(article_word, lang) == expected, why
 
 
