@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a39](https://github.com/TigreGotico/arbtok/tree/0.0.3a39) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a38...0.0.3a39)
+
+**Merged pull requests:**
+
+- test: the Cairene sun-letter article reads iʃˈʃams \(orthography2ipa\#2805\) [\#426](https://github.com/TigreGotico/arbtok/pull/426) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a38](https://github.com/TigreGotico/arbtok/tree/0.0.3a38) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a37...0.0.3a38)
@@ -388,10 +396,6 @@
 ## [0.0.2a70](https://github.com/TigreGotico/arbtok/tree/0.0.2a70) (2026-11-04)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.2a69...0.0.2a70)
-
-**Merged pull requests:**
-
-- fix: exclude the no-gold lects by the key orthography2ipa registers [\#307](https://github.com/TigreGotico/arbtok/pull/307) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.2a69](https://github.com/TigreGotico/arbtok/tree/0.0.2a69) (2026-11-03)
 
