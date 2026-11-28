@@ -33,11 +33,24 @@ def _lects():
     return gcs._roster()
 
 
+# The Egyptian rows pin the Cairene article /il-/ of orthography2ipa#2805. An
+# orthography2ipa release before that change still reads /al-/, so these lects
+# are skipped there. Remove this when the floor pin includes #2805.
+_IL_ARTICLE_LECTS = {"arz-EG", "aec-EG", "avl-EG", "arz-EG-x-fayyum"}
+
+
+def _engine_has_il_article():
+    import orthography2ipa
+    return orthography2ipa.transcribe("الْبِيت", "arz-EG").startswith("il")
+
+
 @pytest.mark.parametrize("lect", _lects())
 def test_gold_matches_pipeline(lect):
     """Every stored row reproduces the live pipeline output, byte for byte."""
     from arbtok.plugin import ArbtokG2PPlugin
 
+    if lect in _IL_ARTICLE_LECTS and not _engine_has_il_article():
+        pytest.skip("orthography2ipa before #2805 reads the Cairene article as al-")
     rows = gcs._load(lect)
     assert rows is not None, f"missing gold file for {lect}"
     assert len(rows) >= gcs.MIN_ROWS, f"{lect}: {len(rows)} rows < {gcs.MIN_ROWS}"
