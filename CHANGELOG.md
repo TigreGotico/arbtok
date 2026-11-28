@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a38](https://github.com/TigreGotico/arbtok/tree/0.0.3a38) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a37...0.0.3a38)
+
+**Merged pull requests:**
+
+- test\(gold\): re-pin the Egyptian code-switched gold to the Cairene article il- [\#424](https://github.com/TigreGotico/arbtok/pull/424) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a37](https://github.com/TigreGotico/arbtok/tree/0.0.3a37) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a36...0.0.3a37)
@@ -388,10 +396,6 @@
 ## [0.0.2a69](https://github.com/TigreGotico/arbtok/tree/0.0.2a69) (2026-11-03)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.2a68...0.0.2a69)
-
-**Merged pull requests:**
-
-- fix: find Arabic lects by declared language and resolve every key [\#305](https://github.com/TigreGotico/arbtok/pull/305) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2a68](https://github.com/TigreGotico/arbtok/tree/0.0.2a68) (2026-10-21)
 
