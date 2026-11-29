@@ -73,8 +73,10 @@ read.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/lect-benchmark-dark.svg">
-  <img alt="PER by lect: arbtok diacritized 0.000 to 0.045, arbtok bare 0.05 to 0.18, espeak-ng 0.16 to 0.30." src="img/lect-benchmark.svg">
+  <img alt="WER by lect: arbtok diacritized 0.00 to 0.22, arbtok bare 0.17 to 0.84, espeak-ng 0.45 to 0.80. PER by lect: arbtok diacritized 0.000 to 0.045, arbtok bare 0.05 to 0.18, espeak-ng 0.16 to 0.30." src="img/lect-benchmark.svg">
 </picture>
+
+Left: WER, the headline. Right: PER.
 
 `img/plot_lect_benchmark.py` makes this figure from `benchmarks/lect_results.json`.
 The diacritized arm mostly measures self-consistency: the gold comes from the
