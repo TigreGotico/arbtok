@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a40](https://github.com/TigreGotico/arbtok/tree/0.0.3a40) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a39...0.0.3a40)
+
+**Merged pull requests:**
+
+- docs: the lect figure shows WER, the headline, beside PER [\#428](https://github.com/TigreGotico/arbtok/pull/428) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a39](https://github.com/TigreGotico/arbtok/tree/0.0.3a39) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a38...0.0.3a39)
@@ -391,7 +399,6 @@
 **Merged pull requests:**
 
 - fix: read a pause inside a sentence in ArbtokSandhi [\#311](https://github.com/TigreGotico/arbtok/pull/311) ([JarbasAl](https://github.com/JarbasAl))
-- fix: read a bare ar-TR as orthography2ipa reads it [\#309](https://github.com/TigreGotico/arbtok/pull/309) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.2a70](https://github.com/TigreGotico/arbtok/tree/0.0.2a70) (2026-11-04)
 
