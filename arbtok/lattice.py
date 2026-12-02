@@ -23,7 +23,7 @@ idghām, pausal forms) is in :mod:`arbtok.sandhi`.
 Sources:
 
 - Sun and moon letters and lām assimilation: W. Wright,
-  *A Grammar of the Arabic Language*, 3rd ed., I §17; K. Ryding,
+  *A Grammar of the Arabic Language*, 3rd ed., I §14(a), p. 15; K. Ryding,
   *A Reference Grammar of Modern Standard Arabic* (CUP 2005) §2.6.
 - Hamzat al-waṣl as a silent prosthetic vowel: Ryding §2.4; Wright I §19.
 - Mater lectionis (a glide/alif after its homorganic short vowel is
@@ -126,7 +126,7 @@ class SunLetterRescorer(LatticeRescorer):
     (``al-qamar`` → ``al-qamar``). The following sun consonant's gemination
     is carried by the written shadda, which the ``ar`` engine geminates
     natively. The 14 sun letters are the coronal obstruents and sonorants
-    ت ث د ذ ر ز س ش ص ض ط ظ ل ن (Wright I §17).
+    ت ث د ذ ر ز س ش ص ض ط ظ ل ن (Wright I §14).
     """
 
     def rescore(
@@ -141,7 +141,7 @@ class SunLetterRescorer(LatticeRescorer):
         # (⟨السس⟩ → ``ass``) and never reaches here. A standalone ⟨ال⟩ has no
         # written gemination: in a vocalized word that is deliberate and the lām
         # stays (الصْبَاح → ``alsˤbaːħ``); in a bare word the letter class is the
-        # only signal, and the classical rule applies (Wright I §17).
+        # only signal, and the classical rule applies (Wright I §14).
         if not _is_article_position(context):
             # A stem-internal ⟨ال⟩: the alif and lām belong to the root, so
             # neither assimilation nor the article reading applies. Left to

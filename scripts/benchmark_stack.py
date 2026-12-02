@@ -379,7 +379,7 @@ def main() -> int:
     ap.add_argument("--full-irab", action="store_true",
                     help="--lect mode: run arbtok with pausal=False — the "
                          "full-iʿrāb passthrough register, the right mode "
-                         "against iʿrāb-keeping gold (Wright I §372 "
+                         "against iʿrāb-keeping gold (Wright II §§224–226 "
                          "pausal forms are the default)")
     ap.add_argument("--no-espeak", action="store_true",
                     help="--lect mode: skip the espeak column (arbtok never skips)")

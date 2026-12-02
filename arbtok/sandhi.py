@@ -23,7 +23,7 @@ import re
 from typing import List, Optional, Sequence, Tuple
 
 # The closed class of words whose final short vowel is lexical, not iʿrāb, and
-# survives the pause. arbtok.waqf owns the list and applies the same Wright §372
+# survives the pause. arbtok.waqf owns the list and applies the same Wright II §§224–226
 # transform at the orthographic layer.
 from arbtok.waqf import LEXICAL_FINAL_VOWEL
 from arbtok.constants import ALIF, LAM, HAMZAT_AL_WASL
@@ -161,14 +161,14 @@ _TRAILING_MARKS = re.compile(f"[{_MARKS}]+$")
 
 
 def _pausal(ipa: str, surface: str) -> str:
-    """A word at a pause takes its pausal (waqf) form — Wright I §372.
+    """A word at a pause takes its pausal (waqf) form — Wright II §§224–226.
 
     The pause drops the case and mood endings (iʿrāb): a final short vowel
     goes, tanwīn ḍamm/kasr go with their /n/, and tanwīn al-fatḥ is the
     exception — it does not vanish, it lengthens, the written alif carrying
     it: كِتَابًا is *kitaːbaː*. A tāʾ marbūṭa voiced only by its ending falls
     silent with it: مَدِينَةٌ is [madiːnatun] in full and [madiːna] at a
-    pause. (Wright, *A Grammar of the Arabic Language*, 3rd ed., I §372;
+    pause. (Wright, *A Grammar of the Arabic Language*, 3rd ed., II §§224–226;
     Ryding, *A Reference Grammar of MSA*, CUP 2005, §2.4.)
 
     Driven by the **spelling**, not by the IPA. A tanwīn or a final harakah is
@@ -181,7 +181,8 @@ def _pausal(ipa: str, surface: str) -> str:
     (:data:`arbtok.waqf.LEXICAL_FINAL_VOWEL`).
 
     Unmodeled: the construct-state tāʾ marbūṭa, which pausally keeps /t/
-    before its annex in careful renditions (Wright I §372 rem.); arbtok has
+    before its annex in careful renditions (UNSOURCED here; Wright II §226
+    gives only -ah, more rarely -at, for the feminine ending in pause); arbtok has
     no morphosyntax to detect iḍāfa, and a written pause after a construct
     head is itself unusual, so the plain pausal /a/ is used throughout.
     """
@@ -207,7 +208,7 @@ def _pausal(ipa: str, surface: str) -> str:
         return ipa[:-2]
 
     # A plain final short vowel — fatḥa, ḍamma, kasra — is the case or mood
-    # ending, and the pause drops it (Wright I §372). Only when the page
+    # ending, and the pause drops it (Wright II §224). Only when the page
     # actually writes it word-finally, and only when the transcription ends
     # in the very vowel that mark writes.
     trailing = _TRAILING_MARKS.search(surface)
@@ -255,7 +256,7 @@ def apply_cross_word(
 
     ``pausal`` is arbtok's declared waqf policy switch. ``True`` (the TTS
     default) renders a word standing at a written pause in its pausal form
-    (Wright I §372 — see :func:`_pausal`); ``False`` is the full-iʿrāb
+    (Wright II §224 — see :func:`_pausal`); ``False`` is the full-iʿrāb
     passthrough: every written ending is read out, the recitation/pedagogical
     register. Both modes see the same word IPA — the pause is the only thing
     the flag changes, so the two cannot drift.
@@ -268,7 +269,7 @@ def apply_cross_word(
     out = [ipa for ipa, _, _ in words]
 
     # The iʿrāb-driven rules are facts about the REFERENCE register only.
-    # Waqf drops *case endings* (Wright I §372) and a dialect has none: its
+    # Waqf drops *case endings* (Wright II §224) and a dialect has none: its
     # final short vowels and its -an adverbs (أَهْلًا وَسَهْلًا → ahlan
     # wasahlan) are lexical, written because they are said, and the gold for
     # every dialect lect keeps them — as does orthography2ipa, which applies

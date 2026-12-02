@@ -47,7 +47,7 @@ def test_passing_the_pipeline_puts_the_vowels_back():
 def test_the_sandhi_plugin_assimilates_across_words(text, expected, rule):
     """o2i's SandhiPlugin contract marks the end of input as pausal, so the
     LAST word here also takes its pausal form under arbtok's declared waqf
-    policy (Wright I §372): the mood -u of يَقُولُ and the suffix vowel -a of
+    policy (Wright II §224): the mood -u of يَقُولُ and the suffix vowel -a of
     بَيْتِكَ are dropped at the pause. The assimilation under test is
     unaffected."""
     assert G2P("ar", pipeline=pipeline("ar")).transcribe(text) == expected, rule
