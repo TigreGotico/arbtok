@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.0.3a42](https://github.com/TigreGotico/arbtok/tree/0.0.3a42) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a41...0.0.3a42)
+
+**Merged pull requests:**
+
+- fix\(sandhi\): nūn assimilates before و; cite Wright for iqlāb and silent tāʾ marbūṭa [\#435](https://github.com/TigreGotico/arbtok/pull/435) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- docs: cite Wright I §14 for sun letters and II §224 for pause forms [\#432](https://github.com/TigreGotico/arbtok/pull/432) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a41](https://github.com/TigreGotico/arbtok/tree/0.0.3a41) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a40...0.0.3a41)
@@ -388,17 +397,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.2a73...0.0.2a74)
 
-**Merged pull requests:**
-
-- fix: hold the donor lexicons in the donor engine, not the process registry [\#315](https://github.com/TigreGotico/arbtok/pull/315) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [0.0.2a73](https://github.com/TigreGotico/arbtok/tree/0.0.2a73) (2026-11-06)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.2a72...0.0.2a73)
-
-**Merged pull requests:**
-
-- feat: build an orthography2ipa Pipeline with arbtok.o2i\_plugins.pipeline [\#313](https://github.com/TigreGotico/arbtok/pull/313) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.2a72](https://github.com/TigreGotico/arbtok/tree/0.0.2a72) (2026-11-06)
 
