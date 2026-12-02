@@ -25,7 +25,7 @@ pausal one — no model, no data, no training::
 ## The rules
 
 Word-finally, at a pause (Wright, *A Grammar of the Arabic Language*, 3rd ed.,
-I §§ 372–374; Ryding, *A Reference Grammar of MSA*, CUP 2005, § 2.4):
+II §§224–226; Ryding, *A Reference Grammar of MSA*, CUP 2005, § 2.4):
 
 1. A final short vowel — fatḥa, ḍamma, kasra — is **dropped**. This is the case
    or mood ending.
@@ -112,9 +112,11 @@ def _pausal_word(word: str) -> str:
     #
     # On a tāʾ marbūṭa there is no carrying alif and nothing lengthens:
     # pausal ``-atan`` is plain ``-a`` — مَدِينَةً is *madīna* at a pause,
-    # never *madīnatā* (the silent ة is the modern reading, Wright I
-    # p. 7 n. and §294 Rem. b; the classical pausal form is -ah, Wright II
-    # §226). Degrading the mark to a fatḥa here would leave a
+    # never *madīnatā* (Wright II §§225–226: the -an → ā change is stated for
+    # the accusative ending on alif; for the feminine ending Wright gives -ah,
+    # more rarely -at, with a sounded h, §226 rem. a. The silent ة is the
+    # modern reading, Wright I p. 7 n. and §294 Rem. b; the classical pausal
+    # form is -ah, II §226). Degrading the mark to a fatḥa here would leave a
     # spurious vowel that voices the tāʾ (*madīnata*), so the mark is
     # dropped instead.
     if TANWIN_FATH in word:

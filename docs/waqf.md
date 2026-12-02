@@ -9,7 +9,7 @@ see: tashkeel.md, api.md, benchmarks.md
 -->
 
 Read aloud, Arabic **pauses in waqf form** (Wright, *A Grammar of the Arabic
-Language*, 3rd ed., I §372. Ryding, *A Reference Grammar of MSA*, CUP 2005,
+Language*, 3rd ed., II §§224–226. Ryding, *A Reference Grammar of MSA*, CUP 2005,
 §2.4). At a phrase boundary the word-final short vowel, the case or mood ending
 (iʿrāb), is not pronounced. Tanwīn *-un* and *-in* drop with their /n/. Tanwīn
 *-an* lengthens to /aː/ on its written seat alif. A tāʾ marbūṭa that only its
