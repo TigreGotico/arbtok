@@ -31,9 +31,9 @@ The same bare sentence receives marks and IPA that suit the variety:
 ```python
 from arbtok.plugin import ArbtokG2PPlugin
 
-bare = "ذهب الولد الى المدرسة"
-print(ArbtokG2PPlugin(lang="ar").transcribe(bare))     # ˈðahab ˈalwalad ˈʔilaː lˈmudrasa
-print(ArbtokG2PPlugin(lang="ar-TN").transcribe(bare))  # ˈðahab ˈalwalad ˈʔilɛː lˈmudrasa
+bare = "ذهب الولد الى المدينة"
+print(ArbtokG2PPlugin(lang="ar").transcribe(bare))     # ˈðahab ˈalwalad ˈʔilaː lmaˈdiːna
+print(ArbtokG2PPlugin(lang="ar-TN").transcribe(bare))  # ˈðahab ˈalwalad ˈʔilɛː lmaˈdiːna
 ```
 
 The bare-input TTS gold has 33 lects with 20 sentences each. On that gold,

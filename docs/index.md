@@ -28,9 +28,9 @@ pip install --pre arbtok
 ```python
 from arbtok.plugin import ArbtokG2PPlugin
 
-bare = "ذهب الولد الى المدرسة"
+bare = "ذهب الولد الى المدينة"
 print(ArbtokG2PPlugin(lang="ar-TN").transcribe(bare))
-# ˈðahab ˈalwalad ˈʔilɛː lˈmudrasa
+# ˈðahab ˈalwalad ˈʔilɛː lmaˈdiːna
 ```
 
 ## Pages
