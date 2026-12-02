@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a41](https://github.com/TigreGotico/arbtok/tree/0.0.3a41) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a40...0.0.3a41)
+
+**Merged pull requests:**
+
+- test\(gold\): skip the known-defect rows ar-AE/ar-QA cs-014 \(\#431\) [\#430](https://github.com/TigreGotico/arbtok/pull/430) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a40](https://github.com/TigreGotico/arbtok/tree/0.0.3a40) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a39...0.0.3a40)
@@ -395,10 +403,6 @@
 ## [0.0.2a72](https://github.com/TigreGotico/arbtok/tree/0.0.2a72) (2026-11-06)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.2a70...0.0.2a72)
-
-**Merged pull requests:**
-
-- fix: read a pause inside a sentence in ArbtokSandhi [\#311](https://github.com/TigreGotico/arbtok/pull/311) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.2a70](https://github.com/TigreGotico/arbtok/tree/0.0.2a70) (2026-11-04)
 
