@@ -117,7 +117,7 @@ Key methods:
   (see [tashkeel.md](tashkeel.md)).
 - **Accuracy is experimental and unverified.** The rule set and the IPA gold set
   (`tests/test_msa_pausal.py::ALL_TEST_CASES`) are LLM-generated, since revised
-  case-by-case under the declared waqf policy (Wright II §224) with the disputed
+  case-by-case under the declared waqf policy (Wright II §§224–226) with the disputed
   rows resolved and justified in that module. Passing tests is still not
   native-speaker validation.
 - **Reuse the diacritizer.** `TashkeelDiacritizer()` loads an ONNX session. Build
