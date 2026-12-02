@@ -1,8 +1,20 @@
 # Changelog
 
+## [0.0.3a46](https://github.com/TigreGotico/arbtok/tree/0.0.3a46) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a45...0.0.3a46)
+
+**Merged pull requests:**
+
+- test: mark seven parity rows that differ on orthography2ipa dev as xfail [\#440](https://github.com/TigreGotico/arbtok/pull/440) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a45](https://github.com/TigreGotico/arbtok/tree/0.0.3a45) (2026-12-02)
 
-[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a43...0.0.3a45)
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a44...0.0.3a45)
+
+## [0.0.3a44](https://github.com/TigreGotico/arbtok/tree/0.0.3a44) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a43...0.0.3a44)
 
 **Merged pull requests:**
 
@@ -388,10 +400,6 @@
 ## [0.0.2a77](https://github.com/TigreGotico/arbtok/tree/0.0.2a77) (2026-11-12)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.2a76...0.0.2a77)
-
-**Merged pull requests:**
-
-- refactor: pass arbtok steps as Pipeline fields, not stage plugin bases [\#321](https://github.com/TigreGotico/arbtok/pull/321) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.2a76](https://github.com/TigreGotico/arbtok/tree/0.0.2a76) (2026-11-11)
 
