@@ -43,3 +43,21 @@ def test_a_dialect_reads_its_nun_as_written(text, expected):
     *min baʕd*. The word-level rule is gated to the reference register; the
     character guard was not gated at all."""
     assert Sentence(text, lang="ar-EG").ipa == expected
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("مِنْ وَلَدٍ", "ˈmiw ˈwaladin"),   # idghām into w
+    ("مَنْ وَلَدَ", "ˈmaw ˈwalada"),    # idghām into w, مَن
+])
+def test_nun_before_waw_assimilates(text, expected):
+    """Wright I §14(b), p. 15: the letters ر ل م و ي «after n with ǵezm»
+    assimilate the nūn. مِنْ يَدِ is *mij jadi* (the ي row above), so نْ + و
+    becomes *w* in the same way: مِنْ وَلَدٍ is *miw walad*."""
+    assert Sentence(text, lang="ar").ipa == expected
+
+
+def test_nun_before_ba_becomes_m():
+    """Wright I p. 7: nūn followed by ب with no vowel between takes the sound
+    of m (جنب ǵèmb, عنبر ʿambar). The passage names nūn inside a word; the
+    rule here covers مِن and مَن before b by analogy."""
+    assert Sentence("مِنْ بَعْدِ", lang="ar").ipa == "ˈmim ˈbaʕdi"

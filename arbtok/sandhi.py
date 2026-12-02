@@ -125,8 +125,12 @@ def _elide_article(ipa: str, vowels: tuple = ("a", "ɑ")) -> str:
 #: nūn that a following sonorant swallows.
 _NUN_WORDS = {"min", "man"}
 
-#: What a final /n/ becomes before each following onset (Wright I §14; the
-#: recitation terms are idghām for the sonorants and iqlāb for the labial).
+#: What a final /n/ becomes before each following onset. Idghām: Wright I
+#: §14(b), p. 15, lists ر ل م و ي «after n with ǵezm»; the table holds r, l, j
+#: and w (m is left out, see below). Iqlāb: Wright I p. 7 says nūn followed
+#: by ب with no vowel between takes the sound of m (جنب ǵèmb, عنبر ʿambar).
+#: That passage covers nūn inside a word; tanwīn before b would be an
+#: extension by analogy. The table applies only to مِن and مَن.
 #: The nasal target /m/ is deliberately absent: idghām of /n/ into a following
 #: /m/ is a recitation register, and everyday speech keeps the two nasals
 #: distinct (مَن مَعِي is *man maʕiː*, not *mam maʕiː*), which is what the
@@ -135,6 +139,7 @@ NUN_ASSIMILATION = {
     "r": "r",   # idghām: min rabbihim → mir rabbihim
     "j": "j",   # idghām: man jaquːlu  → maj jaquːlu
     "l": "l",   # idghām: min lisaːn   → mil lisaːn
+    "w": "w",   # idghām: min walad    → miw walad
     "b": "m",   # iqlāb:  min bajtika  → mim bajtika
 }
 

@@ -336,7 +336,8 @@ def test_pausal_ta_marbuta_after_long_vowel():
     """Legacy gold *maʔsaːta* was flagged disputed in the file itself: the
     tāʾ marbūṭa is voiced only by a following vowel, and none is written.
     Bare word-final tāʾ marbūṭa is silent (Wright II §226 gives -ah, more rarely
-    -at, with a sounded h, rem. a; this silent reading is UNSOURCED here)
+    -at, with a sounded h, rem. a; the silent reading is the modern one, Wright I
+    p. 7 n. and §294 Rem. b)
     → *maʔsaː*."""
     check("مَأْسَاة", "maʔsaː")
 
