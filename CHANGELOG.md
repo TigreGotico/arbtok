@@ -1,12 +1,20 @@
 # Changelog
 
+## [0.0.3a43](https://github.com/TigreGotico/arbtok/tree/0.0.3a43) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a42...0.0.3a43)
+
+**Merged pull requests:**
+
+- ci: run build tests on push to dev [\#436](https://github.com/TigreGotico/arbtok/pull/436) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(sandhi\): nūn assimilates before و; cite Wright for iqlāb and silent tāʾ marbūṭa [\#435](https://github.com/TigreGotico/arbtok/pull/435) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a42](https://github.com/TigreGotico/arbtok/tree/0.0.3a42) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a41...0.0.3a42)
 
 **Merged pull requests:**
 
-- fix\(sandhi\): nūn assimilates before و; cite Wright for iqlāb and silent tāʾ marbūṭa [\#435](https://github.com/TigreGotico/arbtok/pull/435) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - docs: cite Wright I §14 for sun letters and II §224 for pause forms [\#432](https://github.com/TigreGotico/arbtok/pull/432) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.3a41](https://github.com/TigreGotico/arbtok/tree/0.0.3a41) (2026-12-02)
@@ -388,10 +396,6 @@
 ## [0.0.2a75](https://github.com/TigreGotico/arbtok/tree/0.0.2a75) (2026-11-10)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.2a74...0.0.2a75)
-
-**Merged pull requests:**
-
-- fix: find the bundled donor lexicon by the spec the donor code names [\#317](https://github.com/TigreGotico/arbtok/pull/317) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.2a74](https://github.com/TigreGotico/arbtok/tree/0.0.2a74) (2026-11-09)
 
