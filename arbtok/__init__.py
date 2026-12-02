@@ -7,7 +7,7 @@ You have been warned.
 
 if you speak MSA pull requests welcome!
 
-- test.py contains a reference dataset to benchmark the code against, IPA transcriptions have been LLM generated
+- data/gold_code_switched/ holds the reference dataset to benchmark the code against, one TSV per lect
 - main logic is in tokenizer.py
 - see tests folder for some benchmarks and comparison against pre existing (low quality) datasets
 - varieties are orthography2ipa specs, named by code (ar, ar-SA-x-najd,

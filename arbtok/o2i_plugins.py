@@ -90,9 +90,11 @@ class ArbtokDiacritizer:
     #: it; ``fusion`` enumerates the licensed readings and lets rawi score them.
     #:
     #: The default is ``lattice`` and the reason is a measurement rather than a
-    #: preference. On the shipped code-switched gold, 881 rows across 44 lects, scored
-    #: per character position against the editor-authored vocalization: rawi alone
-    #: 0.1757, lattice 0.0989, fusion 0.1012. Fusion is 52 positions in 22,800 behind
+    #: preference. On a code-switched gold of 881 rows across 44 lects (the shipped gold
+    #: has 843 rows in 46 lects, and no script in the repository repeats this
+    #: measurement), scored per character position against the editor-authored
+    #: vocalization: rawi alone 0.1757, lattice 0.0989, fusion 0.1012. Fusion is 52
+    #: positions in 22,800 behind
     #: the simpler path — about one standard error before within-sentence correlation
     #: widens it — so that gold cannot separate them, and the cheaper path wins a tie.
     #:

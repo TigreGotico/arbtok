@@ -43,7 +43,7 @@ short vowels for you, so **you do not have to diacritize the input first**:
 from arbtok.plugin import ArbtokG2PPlugin
 
 p = ArbtokG2PPlugin()
-print(p.transcribe("ذهب الولد الى المدرسة"))  # ˈðahab ˈalwalad ˈʔilaː lˈmudrasa
+print(p.transcribe("ذهب الولد الى المدينة"))  # ˈðahab ˈalwalad ˈʔilaː lmaˈdiːna
 ```
 
 ```python
@@ -68,8 +68,8 @@ from arbtok.plugin import ArbtokG2PPlugin
 najdi = ArbtokG2PPlugin(lang="ar-SA-x-najd")
 tunis = ArbtokG2PPlugin(lang="ar-TN")
 
-print(ArbtokG2PPlugin(lang="ar").transcribe("ذهب الولد الى المدرسة"))  # ˈðahab ˈalwalad ˈʔilaː lˈmudrasa
-print(ArbtokG2PPlugin(lang="ar-TN").transcribe("ذهب الولد الى المدرسة"))  # ˈðahab ˈalwalad ˈʔilɛː lˈmudrasa
+print(ArbtokG2PPlugin(lang="ar").transcribe("ذهب الولد الى المدينة"))  # ˈðahab ˈalwalad ˈʔilaː lmaˈdiːna
+print(ArbtokG2PPlugin(lang="ar-TN").transcribe("ذهب الولد الى المدينة"))  # ˈðahab ˈalwalad ˈʔilɛː lmaˈdiːna
 print(najdi.transcribe("يشرب القهوة في البيت"))  # ˈjaʃrab alˈɡahawa fiː lˈbeːt
 print(tunis.transcribe("يشرب القهوة في البيت"))  # ˈjaʃrab alˈqahwa fiː lˈbiːt
 ```
