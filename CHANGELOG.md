@@ -1,12 +1,20 @@
 # Changelog
 
+## [0.0.3a44](https://github.com/TigreGotico/arbtok/tree/0.0.3a44) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a43...0.0.3a44)
+
+**Merged pull requests:**
+
+- refactor: drop AccusativeAlifRescorer \(the ar spec reads the alif\) [\#437](https://github.com/TigreGotico/arbtok/pull/437) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- ci: run build tests on push to dev [\#436](https://github.com/TigreGotico/arbtok/pull/436) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a43](https://github.com/TigreGotico/arbtok/tree/0.0.3a43) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a42...0.0.3a43)
 
 **Merged pull requests:**
 
-- ci: run build tests on push to dev [\#436](https://github.com/TigreGotico/arbtok/pull/436) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix\(sandhi\): nūn assimilates before و; cite Wright for iqlāb and silent tāʾ marbūṭa [\#435](https://github.com/TigreGotico/arbtok/pull/435) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.3a42](https://github.com/TigreGotico/arbtok/tree/0.0.3a42) (2026-12-02)
@@ -388,10 +396,6 @@
 ## [0.0.2a76](https://github.com/TigreGotico/arbtok/tree/0.0.2a76) (2026-11-11)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.2a75...0.0.2a76)
-
-**Merged pull requests:**
-
-- fix: read language tags through linguatag [\#319](https://github.com/TigreGotico/arbtok/pull/319) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.2a75](https://github.com/TigreGotico/arbtok/tree/0.0.2a75) (2026-11-10)
 
