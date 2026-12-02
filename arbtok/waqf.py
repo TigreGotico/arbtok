@@ -112,9 +112,9 @@ def _pausal_word(word: str) -> str:
     #
     # On a tāʾ marbūṭa there is no carrying alif and nothing lengthens:
     # pausal ``-atan`` is plain ``-a`` — مَدِينَةً is *madīna* at a pause,
-    # never *madīnatā* (Wright I §372: the tāʾ marbūṭa's ending is dropped
-    # with the tāʾ falling silent; the alif-lengthening clause is specific to
-    # the written alif). Degrading the mark to a fatḥa here would leave a
+    # never *madīnatā* (the silent ة is the modern reading, Wright I
+    # p. 7 n. and §294 Rem. b; the classical pausal form is -ah, Wright II
+    # §226). Degrading the mark to a fatḥa here would leave a
     # spurious vowel that voices the tāʾ (*madīnata*), so the mark is
     # dropped instead.
     if TANWIN_FATH in word:
