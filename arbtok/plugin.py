@@ -137,7 +137,7 @@ class ArbtokG2PPlugin:
         #: ``meeting`` and ``email`` stay loanwords.
         self.arabizi = arabizi
         #: The waqf policy (Wright, *A Grammar of the Arabic Language*, 3rd ed.,
-        #: I §372; Ryding, *A Reference Grammar of MSA*, CUP 2005, §2.4).
+        #: II §224; Ryding, *A Reference Grammar of MSA*, CUP 2005, §2.4).
         #: ``True``, the TTS register: a word at a written phrase boundary takes its
         #: pausal form, and the diacritizer restores no iʿrāb. ``False``: every
         #: written ending is read and the diacritizer restores the case and mood

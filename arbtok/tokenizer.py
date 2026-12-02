@@ -589,7 +589,7 @@ class Sentence:
     #: assembly, so a proclitic and its host — joined in connected speech — take
     #: one mark between them, which is what they are: one phonological word.
     stress: bool = True
-    #: The waqf policy (Wright I §372): ``True`` (TTS default) renders a word
+    #: The waqf policy (Wright II §224): ``True`` (TTS default) renders a word
     #: at a written pause in its pausal form — final short vowels and tanwīn
     #: -un/-in dropped, tanwīn -an lengthened to -aː, tāʾ marbūṭa /a/;
     #: ``False`` reads the full iʿrāb as written. See arbtok.sandhi._pausal.

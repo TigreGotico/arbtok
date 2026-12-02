@@ -6,7 +6,7 @@ one of its cases lives on here as real pytest, resolved under ONE declared
 policy instead of fifteen mutually-disputing golds:
 
 **The policy** (``ArbtokG2PPlugin(pausal=True)`` / ``Sentence(pausal=True)``,
-the TTS default — Wright, *A Grammar of the Arabic Language*, 3rd ed., I §372;
+the TTS default — Wright, *A Grammar of the Arabic Language*, 3rd ed., II §224;
 Ryding, *A Reference Grammar of Modern Standard Arabic*, CUP 2005, §2.4):
 
 - A word standing at a **written pause** (a punctuation token) takes its
@@ -167,7 +167,7 @@ SANDHI = [
 ]
 
 PAUSAL = [
-    ("كِتَابًا.", "kitaːbaː", "Written pause: tanwīn -an lengthens to aː (Wright I §372)"),
+    ("كِتَابًا.", "kitaːbaː", "Written pause: tanwīn -an lengthens to aː (Wright II §224)"),
     ("مَدِينَةٌ.", "madiːna", "Written pause: tāʾ marbūṭa and tanwīn drop together"),
     ("مَرْحَبًا!", "marħabaː", "Written pause: -an → aː"),
 ]
@@ -335,7 +335,7 @@ def test_wasl_elision_after_vowel_final_word():
 def test_pausal_ta_marbuta_after_long_vowel():
     """Legacy gold *maʔsaːta* was flagged disputed in the file itself: the
     tāʾ marbūṭa is voiced only by a following vowel, and none is written.
-    Bare word-final tāʾ marbūṭa is silent (Wright I §372: pausal tāʾ
+    Bare word-final tāʾ marbūṭa is silent (Wright II §224: pausal tāʾ
     marbūṭa) → *maʔsaː*."""
     check("مَأْسَاة", "maʔsaː")
 
@@ -386,7 +386,7 @@ def test_form_ix_ends_short():
 def test_construct_damma_kept_without_written_pause():
     """Legacy gold *jawm ʃʃams* dropped the ḍamma while the الطَّالِبُ rows
     kept theirs — the exact inconsistency this policy resolves. No written
-    pause → the ending is read: *jawmu ʃʃams* (Wright I §372 applies only AT
+    pause → the ending is read: *jawmu ʃʃams* (Wright II §224 applies only AT
     the pause)."""
     check("يَوْمُ الشَّمْس", "jawmu ʃʃams")
 
@@ -472,7 +472,7 @@ def test_wasl_across_space():
                           "gold 'aʃʃams wa ʃʒajara' was itself corrupt")
 def test_sun_assimilation_through_joined_wa():
     """Corrected gold *aʃʃams waʃʃadʒara* (article + sun letter behind wa-,
-    Wright I §17)."""
+    Wright I §14)."""
     check("الشَّمْس وَالشَجَرَة", "aʃʃams waʃʃadʒara")
 
 
@@ -521,7 +521,7 @@ def test_epenthesis_initial_m_cluster():
      "ðahaba tˤtˤaːlibu ʔilaː lmaktabati"),
 ])
 def test_both_modes_round_trip_the_same_lattice(text, pausal_ipa, full_ipa):
-    """pausal=True gives Wright I §372 pausal forms at the written pause;
+    """pausal=True gives Wright II §224 pausal forms at the written pause;
     pausal=False reads the full iʿrāb — and the two differ ONLY there, since
     the flag is consulted in exactly one place (arbtok.sandhi)."""
     check(text, pausal_ipa, pausal=True)

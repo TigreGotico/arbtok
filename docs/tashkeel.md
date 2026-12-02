@@ -48,7 +48,7 @@ diac.diacritize("ذهب الطالب")   # 'ذَهَبَ الطَّالِبُ'
 
 `pausal=True` drops the word-final case and mood endings (iʿrāb), leaving the
 pausal (waqf) form that is spoken, the transform is deterministic and
-rule-cited (`arbtok/waqf.py`. Wright I §372, Ryding §2.4):
+rule-cited (`arbtok/waqf.py`. Wright II §224, Ryding §2.4):
 
 ```python
 diac.diacritize("كتب", pausal=True)   # 'كَتَب'

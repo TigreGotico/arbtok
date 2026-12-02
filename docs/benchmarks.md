@@ -153,7 +153,7 @@ reading against a dialect gold and matches the shared segments.
 ### The MSA rows are a register difference, and the waqf policy sets it
 
 The `ar` and `arb` gold keeps the full iʿrāb. arbtok's default is the pausal
-(waqf) policy, `ArbtokG2PPlugin(pausal=True)`, Wright I §372, which drops the
+(waqf) policy, `ArbtokG2PPlugin(pausal=True)`, Wright II §224, which drops the
 endings that a TTS voice does not read out. With the gold's register
 (`--full-irab`, that is `pausal=False`), almost all of the gap goes.
 `benchmarks/lect_results_full_irab.json` holds that run:

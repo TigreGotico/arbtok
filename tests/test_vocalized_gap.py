@@ -226,7 +226,7 @@ def test_dialect_keeps_lexicalized_tanwin_adverb():
 
 
 def test_msa_pausal_tanwin_still_lengthens():
-    """The reference register keeps Wright I §372: written -an at a pause
+    """The reference register keeps Wright II §224: written -an at a pause
     lengthens on its alif."""
     ipa = Sentence("رَأَيْتُ كِتَابًا.", lang="ar", stress=False).ipa
     assert ipa.endswith("kitaːbaː")
@@ -244,7 +244,7 @@ def test_dialect_min_keeps_its_nun():
 def test_pausal_tanwin_fath_on_ta_marbuta_drops():
     """مَدِينَةً at a pause is *madīna*: the tāʾ marbūṭa has no carrying alif,
     so nothing lengthens — degrading the mark to a fatḥa would voice the tāʾ
-    (*madīnata*), a form no register produces (Wright I §372)."""
+    (*madīnata*), a form no register produces (Wright II §224)."""
     assert pausal("مَدِينَةً") == "مَدِينَة"
 
 
