@@ -14,8 +14,6 @@ shared ``ar`` table cannot express:
   is the bare /ʔ/ (تَأْثِير → ``taʔθīr``, نَبَأ → ``nabaʔ``).
 - :class:`ConsonantalGlideRescorer`: a yāʾ or wāw before a vowel or its own
   geminate is a consonant, not vowel length.
-- :class:`AccusativeAlifRescorer`: the alif after tanwīn al-fatḥ is silent
-  (مَرْحَبًا → ``marħaban``).
 
 The rescorers are word-local. Cross-word sandhi (clitic joining, waṣl elision,
 idghām, pausal forms) is in :mod:`arbtok.sandhi`.
@@ -28,8 +26,6 @@ Sources:
 - Hamzat al-waṣl as a silent prosthetic vowel: Ryding §2.4; Wright I §19.
 - Mater lectionis (a glide/alif after its homorganic short vowel is
   length, not a segment): Wright I §4.
-- Otiose accusative alif after tanwīn al-fatḥ: Wright I §4 note;
-  Ryding §5.3.1.1.
 """
 from __future__ import annotations
 
@@ -46,7 +42,6 @@ from arbtok.constants import (
     ALEF_HAMZA_ABOVE,
     ALEF_HAMZA_BELOW,
     ALIF,
-    ALIF_MAKSURA,
     CLITIC_BASES,
     FATHA,
     DAMMA,
@@ -299,31 +294,8 @@ class ConsonantalGlideRescorer(LatticeRescorer):
         return slot.candidates
 
 
-class AccusativeAlifRescorer(LatticeRescorer):
-    """Silence the otiose alif after tanwīn al-fatḥ (accusative -an).
-
-    An accusative indefinite noun writes a final alif after tanwīn al-fatḥ
-    (مَرْحَبًا); the alif is orthographic only — the ending is ``-an`` — so
-    the alif contributes no segment (Wright I §4, note; Ryding §5.3.1.1).
-    Pausal shortening of the ``-an`` itself is a cross-word/utterance
-    effect handled by the sentence orchestration.
-    """
-
-    def rescore(
-        self, slot: SegmentSlot, context: RescoreContext,
-    ) -> Sequence[Candidate]:
-        if slot.grapheme not in (ALIF, ALIF_MAKSURA):
-            return slot.candidates
-        prev = context.prev_slot
-        if prev is not None and prev.grapheme == "ً":
-            return (Candidate(ipa="", cost=0.0),)
-        return slot.candidates
-
-
-# Rescorer pipeline: the accusative-alif rule first, then the mutually
-# independent article/waṣl/hamza rules.
+# Rescorer pipeline: the mutually independent article/waṣl/hamza rules.
 DEFAULT_RESCORERS: List[LatticeRescorer] = [
-    AccusativeAlifRescorer(),
     SunLetterRescorer(),
     WaslRescorer(),
     HamzaCarrierRescorer(),

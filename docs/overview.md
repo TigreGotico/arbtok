@@ -100,8 +100,7 @@ a private tokenizer fork:
   the lām.
 - **Hamzat al-waṣl elision.** A word-initial prosthetic alif is silent, and its
   harakah carries the vowel.
-- **Accusative-alif silencing** after tanwīn al-fatḥ, and the bare glottal stop
-  of a hamza carrier before a sukūn or a word edge.
+- **The bare glottal stop** of a hamza carrier before a sukūn or a word edge.
 
 ```python
 from arbtok.lattice import word_ipa
