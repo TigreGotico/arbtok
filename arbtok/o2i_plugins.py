@@ -13,7 +13,7 @@ Pipeline field   what arbtok contributes
                  guard — the model proposes, the lattice disposes
 ``rescore``      the Arabic morpho-phonology no grapheme table can express:
                  sun-letter assimilation, hamzat al-waṣl, the hamza carrier,
-                 the accusative alif
+                 the consonantal glide
 ``sandhi``       what happens BETWEEN words: idghām/iqlāb, the pause that
                  removes a case ending, waṣl
 ===============  ========================================================
