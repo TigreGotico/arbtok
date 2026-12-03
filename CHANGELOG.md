@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.0.3a47](https://github.com/TigreGotico/arbtok/tree/0.0.3a47) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a46...0.0.3a47)
+
+**Merged pull requests:**
+
+- fix: pin the long-ī reading of طَوِيلًا in the parity fixtures [\#447](https://github.com/TigreGotico/arbtok/pull/447) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- docs: correct the gold counts, the test.py pointer and the README example [\#446](https://github.com/TigreGotico/arbtok/pull/446) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a46](https://github.com/TigreGotico/arbtok/tree/0.0.3a46) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a45...0.0.3a46)
@@ -372,17 +381,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.2a80...0.0.2a81)
 
-**Merged pull requests:**
-
-- fix: raise ModelUnavailableError when the stem lexicon cannot be fetched [\#325](https://github.com/TigreGotico/arbtok/pull/325) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [0.0.2a80](https://github.com/TigreGotico/arbtok/tree/0.0.2a80) (2026-11-12)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.2a79...0.0.2a80)
-
-**Merged pull requests:**
-
-- refactor: deprecate the unused unicode\_symbol2label module [\#323](https://github.com/TigreGotico/arbtok/pull/323) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.2a79](https://github.com/TigreGotico/arbtok/tree/0.0.2a79) (2026-11-12)
 
@@ -395,7 +396,6 @@
 **Merged pull requests:**
 
 - fix: tag follow-ups of \#319: linear parse, non-Arabic tags, extlang and ajp [\#326](https://github.com/TigreGotico/arbtok/pull/326) ([JarbasAl](https://github.com/JarbasAl))
-- fix: normalize text in the plugin's lect, not in ar [\#324](https://github.com/TigreGotico/arbtok/pull/324) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.2a77](https://github.com/TigreGotico/arbtok/tree/0.0.2a77) (2026-11-12)
 
