@@ -26,7 +26,14 @@ CASES = [
 DIVERGES_ON_O2I_DEV = {
     "أبطالاً", "إتصالاً", "اتصالاً", "صالحاً", "صالحًا", "طالباً", "مَأْوًى",
 }
+# orthography2ipa before the long-ī glide fix reads ⟨طَوِيلًا⟩ as ˈwijlan; Wright §6
+# says ـِي is always ī, so the fixture holds ˈwiːlan.
+LONG_YAA_TOKEN = "طَوِيلًا"
 _PLUGINS = {}
+
+
+def _engine_reads_long_yaa():
+    return word_ipa(LONG_YAA_TOKEN, "ar").endswith("wiːlan")
 
 
 def _plugin(lang):
@@ -47,9 +54,12 @@ def _plugin(lang):
     ])
 def test_tanwin_fatha_alif_output_is_unchanged(lang, kind, text, ipa):
     if kind == "transcribe":
-        assert _plugin(lang).transcribe(text) == ipa
+        got = _plugin(lang).transcribe(text)
     else:
-        assert word_ipa(text, lang) == ipa
+        got = word_ipa(text, lang)
+    if got != ipa and "ij" in got and not _engine_reads_long_yaa():
+        pytest.xfail("orthography2ipa before the long-ī glide fix reads ī as ij")
+    assert got == ipa
 
 
 @pytest.mark.parametrize("word,ipa", [
