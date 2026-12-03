@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a48](https://github.com/TigreGotico/arbtok/tree/0.0.3a48) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a47...0.0.3a48)
+
+**Merged pull requests:**
+
+- fix: list the stub lects on an orthography2ipa that hides stubs by default [\#449](https://github.com/TigreGotico/arbtok/pull/449) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a47](https://github.com/TigreGotico/arbtok/tree/0.0.3a47) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a46...0.0.3a47)
@@ -392,10 +400,6 @@
 ## [0.0.2a78](https://github.com/TigreGotico/arbtok/tree/0.0.2a78) (2026-11-12)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.2a77...0.0.2a78)
-
-**Merged pull requests:**
-
-- fix: tag follow-ups of \#319: linear parse, non-Arabic tags, extlang and ajp [\#326](https://github.com/TigreGotico/arbtok/pull/326) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.2a77](https://github.com/TigreGotico/arbtok/tree/0.0.2a77) (2026-11-12)
 
