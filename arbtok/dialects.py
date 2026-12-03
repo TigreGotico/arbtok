@@ -197,6 +197,16 @@ _DIALECT_NAME_ALIASES = {
 }
 
 
+def _all_codes() -> List[str]:
+    """Every orthography2ipa code, stub specs included."""
+    from orthography2ipa import available_codes
+
+    try:
+        return list(available_codes(include_stubs=True))
+    except TypeError:  # orthography2ipa releases before the stub filter have no include_stubs
+        return list(available_codes())
+
+
 @functools.lru_cache(maxsize=None)
 def _arabic_codes() -> Tuple[str, ...]:
     """Available Arabic spec codes, ordered to steer ``closest_lang`` ties.
@@ -214,9 +224,9 @@ def _arabic_codes() -> Tuple[str, ...]:
     :func:`spec_for_lang` together, and the registry does not change after it
     loads.
     """
-    from orthography2ipa import available_codes, resolve
+    from orthography2ipa import resolve
 
-    codes = [c for c in available_codes() if _is_arabic_code(c)]
+    codes = [c for c in _all_codes() if _is_arabic_code(c)]
     defaults = {resolve(c) for c in _REGION_DEFAULTS}
     return tuple(sorted(
         codes,
@@ -582,11 +592,11 @@ def supported_lects() -> List[Lect]:
     >>> next(l.tier for l in lects if l.code == "ar")
     'research'
     """
-    from orthography2ipa import available_codes, get
+    from orthography2ipa import get
 
     return sorted(
         (Lect(code, get(code).quality.value)
-         for code in available_codes() if _is_arabic_code(code)),
+         for code in _all_codes() if _is_arabic_code(code)),
         key=lambda lect: lect.code,
     )
 
