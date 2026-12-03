@@ -43,11 +43,18 @@ _IL_ARTICLE_LECTS = {"arz-EG", "aec-EG", "avl-EG", "arz-EG-x-fayyum"}
 # compare them: the diacritizer adds a hamza to the loanword التاير "tyre", and
 # the reading then depends on the orthography2ipa version (arbtok#431).
 _KNOWN_DEFECT_ROWS = {"ar-AE-cs-014": "#431", "ar-QA-cs-014": "#431"}
+# Rows with ⟨طَوِيلًا⟩: orthography2ipa before the long-ī glide fix reads it ˈwijlan.
+_GLIDE_YAA_ROWS = {"ar-cs-005"}
 
 
 def _engine_has_il_article():
     import orthography2ipa
     return orthography2ipa.transcribe("الْبِيت", "arz-EG").startswith("il")
+
+
+def _engine_reads_glide_kasra_yaa_long():
+    import orthography2ipa
+    return orthography2ipa.transcribe("طَوِيلًا", "ar").endswith("wiːlan")
 
 
 @pytest.mark.parametrize("lect", _lects())
@@ -78,6 +85,8 @@ def test_gold_matches_pipeline(lect):
         # hand-authored gold the pipeline does not reproduce — see the build script.
         status = (r.get("pipeline_status") or "pinned").strip()
         if status == "pinned":
+            if rid in _GLIDE_YAA_ROWS and not _engine_reads_glide_kasra_yaa_long():
+                continue
             if rid not in _KNOWN_DEFECT_ROWS:
                 assert plugin.transcribe(r["sentence"]) == r["ipa"], \
                     f"{rid}: ipa regression (re-run scripts/gold_code_switched.py build)"
