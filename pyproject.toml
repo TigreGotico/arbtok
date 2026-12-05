@@ -104,8 +104,10 @@ dependencies = [
     # longer ties a region with the bare language under linguatag 0.3.1a1, so ajp-Arab-SY
     # names apc-SY and not apc. From 7.124.27a2 an Arabic tag whose region no Arabic spec names
     # resolves to `ar`, where 7.124.25a2 gives `arz-EG` for `ar-ZZ`. The Najdi spec reads /aj aw/
-    # as [eː oː], which the code-switched gold pins.
-    "orthography2ipa>=7.133.1a3",
+    # as [eː oː], which the code-switched gold pins. From 7.148.3a2 the Arabic output doubles a
+    # sun letter after the bare article and reads a long final /uːd/ in a word like داود; the
+    # IPA golden (tests/data/ipa_golden.tsv) is pinned to this version's output.
+    "orthography2ipa>=7.148.3a2",
     "huggingface_hub",
 ]
 
