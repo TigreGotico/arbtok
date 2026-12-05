@@ -1,4 +1,7 @@
 {
+  "arbtok_version": "0.0.3a48",
+  "orthography2ipa_version": "7.144.1a2",
+  "lexicon_revision": "05a7734e5ff20a567820f7134e1414a4b2daaa87",
   "gold": "orthography2ipa/data/gold/arabic_tts (o2i #358)",
   "provenance": "LLM-generated from cited spec rules; engine-similarity, not native-validated ground truth",
   "espeak": "ar (MSA) voice for every lect — no dialect voices exist",
@@ -81,15 +84,15 @@
       "tier": "research",
       "sentences": 20,
       "arbtok_diac": {
-        "per": 0.012326656394453005,
-        "wer": 0.07407407407407407
+        "per": 0.02157164869029276,
+        "wer": 0.12962962962962962
       },
       "arbtok_undiac": {
-        "per": 0.15408320493066255,
-        "wer": 0.5092592592592593
+        "per": 0.15716486902927582,
+        "wer": 0.5277777777777778
       },
-      "undiac_delta_per": 0.14175654853620953,
-      "undiac_delta_wer": 0.43518518518518523,
+      "undiac_delta_per": 0.13559322033898305,
+      "undiac_delta_wer": 0.39814814814814814,
       "espeak": {
         "per": 0.275808936825886,
         "wer": 0.6759259259259259
@@ -117,15 +120,15 @@
       "tier": "research",
       "sentences": 20,
       "arbtok_diac": {
-        "per": 0.013201320132013201,
-        "wer": 0.0761904761904762
+        "per": 0.01155115511551155,
+        "wer": 0.06666666666666667
       },
       "arbtok_undiac": {
-        "per": 0.16831683168316833,
+        "per": 0.16666666666666666,
         "wer": 0.5142857142857142
       },
-      "undiac_delta_per": 0.15511551155115513,
-      "undiac_delta_wer": 0.43809523809523804,
+      "undiac_delta_per": 0.1551155115511551,
+      "undiac_delta_wer": 0.4476190476190476,
       "espeak": {
         "per": 0.2953795379537954,
         "wer": 0.7428571428571429
@@ -135,15 +138,15 @@
       "tier": "research",
       "sentences": 20,
       "arbtok_diac": {
-        "per": 0.014184397163120567,
-        "wer": 0.0851063829787234
+        "per": 0.01950354609929078,
+        "wer": 0.11702127659574468
       },
       "arbtok_undiac": {
-        "per": 0.15070921985815602,
-        "wer": 0.44680851063829785
+        "per": 0.15602836879432624,
+        "wer": 0.5
       },
       "undiac_delta_per": 0.13652482269503546,
-      "undiac_delta_wer": 0.36170212765957444,
+      "undiac_delta_wer": 0.3829787234042553,
       "espeak": {
         "per": 0.2553191489361702,
         "wer": 0.7978723404255319
@@ -171,15 +174,15 @@
       "tier": "research",
       "sentences": 20,
       "arbtok_diac": {
-        "per": 0.020477815699658702,
-        "wer": 0.125
+        "per": 0.01877133105802048,
+        "wer": 0.11458333333333333
       },
       "arbtok_undiac": {
-        "per": 0.1825938566552901,
+        "per": 0.18088737201365188,
         "wer": 0.6041666666666666
       },
       "undiac_delta_per": 0.1621160409556314,
-      "undiac_delta_wer": 0.47916666666666663,
+      "undiac_delta_wer": 0.4895833333333333,
       "espeak": {
         "per": 0.2883959044368601,
         "wer": 0.7395833333333334
@@ -207,15 +210,15 @@
       "tier": "research",
       "sentences": 20,
       "arbtok_diac": {
-        "per": 0.006060606060606061,
-        "wer": 0.03669724770642202
+        "per": 0.022727272727272728,
+        "wer": 0.13761467889908258
       },
       "arbtok_undiac": {
-        "per": 0.1590909090909091,
-        "wer": 0.5412844036697247
+        "per": 0.17424242424242425,
+        "wer": 0.5871559633027523
       },
-      "undiac_delta_per": 0.15303030303030302,
-      "undiac_delta_wer": 0.5045871559633027,
+      "undiac_delta_per": 0.15151515151515152,
+      "undiac_delta_wer": 0.44954128440366975,
       "espeak": {
         "per": 0.2606060606060606,
         "wer": 0.6697247706422018
@@ -513,15 +516,15 @@
       "tier": "research",
       "sentences": 20,
       "arbtok_diac": {
-        "per": 0.0,
-        "wer": 0.0
+        "per": 0.015584415584415584,
+        "wer": 0.0975609756097561
       },
       "arbtok_undiac": {
-        "per": 0.13246753246753246,
-        "wer": 0.4796747967479675
+        "per": 0.13896103896103895,
+        "wer": 0.4878048780487805
       },
-      "undiac_delta_per": 0.13246753246753246,
-      "undiac_delta_wer": 0.4796747967479675,
+      "undiac_delta_per": 0.12337662337662336,
+      "undiac_delta_wer": 0.3902439024390244,
       "espeak": {
         "per": 0.2545454545454545,
         "wer": 0.5853658536585366

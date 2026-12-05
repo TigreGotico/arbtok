@@ -67,7 +67,8 @@ variety's own spec:
 
 `benchmarks/lect_results.json` holds the run, written by
 `python scripts/benchmark_stack.py --lect --json benchmarks/lect_results.json`.
-The figure and the table read that file. The run scores the 33 gold lects that
+The file records the arbtok version, the orthography2ipa version and the stem lexicon
+revision of the run. The figure and the table read that file. The run scores the 33 gold lects that
 arbtok reads. The gold also has `xaa` (Andalusian Arabic), which arbtok does not
 read.
 
@@ -97,7 +98,6 @@ Sorted best to worst by arbtok diacritized PER.
 | ar-x-mashriqi | research | 20 | 0.000 | 0.000 | 0.126 | 0.402 | +0.126 | 0.199 | 0.536 |
 | arq-DZ | research | 20 | 0.000 | 0.000 | 0.140 | 0.467 | +0.140 | 0.174 | 0.449 |
 | ary-MA | research | 20 | 0.000 | 0.000 | 0.161 | 0.554 | +0.161 | 0.179 | 0.509 |
-| arz-EG | research | 20 | 0.000 | 0.000 | 0.132 | 0.480 | +0.132 | 0.255 | 0.585 |
 | ayn-YE | research | 20 | 0.000 | 0.000 | 0.052 | 0.171 | +0.052 | 0.161 | 0.486 |
 | shu-NG | research | 20 | 0.000 | 0.000 | 0.141 | 0.395 | +0.141 | 0.187 | 0.596 |
 | shu-TD | research | 20 | 0.000 | 0.000 | 0.102 | 0.361 | +0.102 | 0.176 | 0.475 |
@@ -109,13 +109,14 @@ Sorted best to worst by arbtok diacritized PER.
 | apc-PS | research | 20 | 0.002 | 0.010 | 0.121 | 0.564 | +0.120 | 0.196 | 0.475 |
 | acm-IQ | research | 20 | 0.003 | 0.009 | 0.147 | 0.519 | +0.144 | 0.259 | 0.774 |
 | ar-SA-x-rijal-alma | research | 20 | 0.003 | 0.018 | 0.088 | 0.312 | +0.085 | 0.219 | 0.509 |
-| apc-LB | research | 20 | 0.006 | 0.037 | 0.159 | 0.541 | +0.153 | 0.261 | 0.670 |
-| afb-AE | research | 20 | 0.012 | 0.074 | 0.154 | 0.509 | +0.142 | 0.276 | 0.676 |
-| afb-KW | research | 20 | 0.013 | 0.076 | 0.168 | 0.514 | +0.155 | 0.295 | 0.743 |
-| afb-QA | research | 20 | 0.014 | 0.085 | 0.151 | 0.447 | +0.137 | 0.255 | 0.798 |
+| afb-KW | research | 20 | 0.012 | 0.067 | 0.167 | 0.514 | +0.155 | 0.295 | 0.743 |
+| arz-EG | research | 20 | 0.016 | 0.098 | 0.139 | 0.488 | +0.123 | 0.255 | 0.585 |
+| afb | research | 20 | 0.019 | 0.115 | 0.181 | 0.604 | +0.162 | 0.288 | 0.740 |
+| afb-QA | research | 20 | 0.020 | 0.117 | 0.156 | 0.500 | +0.137 | 0.255 | 0.798 |
 | afb-SA-x-sharqiya | research | 20 | 0.020 | 0.120 | 0.134 | 0.444 | +0.115 | 0.232 | 0.583 |
 | afb-BH | research | 20 | 0.020 | 0.121 | 0.168 | 0.495 | +0.148 | 0.262 | 0.673 |
-| afb | research | 20 | 0.020 | 0.125 | 0.183 | 0.604 | +0.162 | 0.288 | 0.740 |
+| afb-AE | research | 20 | 0.022 | 0.130 | 0.157 | 0.528 | +0.136 | 0.276 | 0.676 |
+| apc-LB | research | 20 | 0.023 | 0.138 | 0.174 | 0.587 | +0.152 | 0.261 | 0.670 |
 | arb | research | 20 | 0.044 | 0.216 | 0.138 | 0.840 | +0.094 | 0.164 | 0.544 |
 | ar | research | 20 | 0.044 | 0.208 | 0.169 | 0.815 | +0.125 | 0.156 | 0.562 |
 | ars-SA | research | 20 | 0.045 | 0.125 | 0.126 | 0.337 | +0.082 | 0.200 | 0.538 |
@@ -129,7 +130,7 @@ reference IPA comes from the same cited spec rules that arbtok's lattice reads.
 A low number confirms that the lattice runs the specs. It is not independent
 evidence about native speech. espeak has no reflexes for qāf→/g/, gīm→/g/, the
 interdental shifts or imāla, so it misses the segments that define a dialect.
-Fifteen lects score PER 0.000 on this path, among them Omani `acx-OM`,
+Fourteen lects score PER 0.000 on this path, among them Omani `acx-OM`,
 Jordanian `apc-JO` and Syrian `apc-SY`.
 
 **The worst diacritized rows are `ars-SA` (0.045), `ar` (MSA, 0.044) and `arb`

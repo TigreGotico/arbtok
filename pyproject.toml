@@ -113,7 +113,7 @@ dependencies = [
 version = {attr = "arbtok.version.VERSION_STR"}
 
 [project.optional-dependencies]
-test = ["pytest", "pytest-timeout", "jiwer", "pandas", "pyarrow"]
+test = ["pytest", "pytest-timeout", "jiwer", "pandas", "pyarrow", "matplotlib>=3.11.2"]
 
 [project.entry-points."orthography2ipa.normalize"]
 arbtok = "arbtok.o2i_plugins:ArbtokDiacritizer"

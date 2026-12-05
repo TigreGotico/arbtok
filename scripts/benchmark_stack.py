@@ -317,7 +317,18 @@ def run_lect_benchmark(codes: Optional[List[str]] = None,
         entry["espeak"] = rates("espeak") if espeak_on else None
         results[code] = entry
 
+    import importlib.metadata
+
+    from arbtok.version import VERSION_STR
+
+    revision = None
+    if lexicon and lexicon.startswith("hf://"):
+        from huggingface_hub import HfApi
+        revision = HfApi().dataset_info("/".join(lexicon[len("hf://"):].split("/")[:2])).sha
     return {
+        "arbtok_version": VERSION_STR,
+        "orthography2ipa_version": importlib.metadata.version("orthography2ipa"),
+        "lexicon_revision": revision,
         "gold": "orthography2ipa/data/gold/arabic_tts (o2i #358)",
         "provenance": "LLM-generated from cited spec rules; engine-similarity, "
                       "not native-validated ground truth",
