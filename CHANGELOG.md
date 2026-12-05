@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a51](https://github.com/TigreGotico/arbtok/tree/0.0.3a51) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a50...0.0.3a51)
+
+**Merged pull requests:**
+
+- test: an IPA golden for every rescorer [\#457](https://github.com/TigreGotico/arbtok/pull/457) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a50](https://github.com/TigreGotico/arbtok/tree/0.0.3a50) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a49...0.0.3a50)
@@ -376,10 +384,6 @@
 ## [0.0.3a2](https://github.com/TigreGotico/arbtok/tree/0.0.3a2) (2026-11-16)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a1...0.0.3a2)
-
-**Merged pull requests:**
-
-- docs: sync README and docs with dev [\#333](https://github.com/TigreGotico/arbtok/pull/333) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.3a1](https://github.com/TigreGotico/arbtok/tree/0.0.3a1) (2026-11-16)
 
