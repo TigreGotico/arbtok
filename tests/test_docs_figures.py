@@ -29,3 +29,23 @@ def test_result_file_names_its_versions(name):
     assert report["arbtok_version"]
     assert report["orthography2ipa_version"]
     assert len(report["lexicon_revision"]) == 40
+
+
+def test_the_default_lexicon_is_pinned():
+    from arbtok import lexicon
+
+    assert len(lexicon.DEFAULT_LEXICON_REVISION) == 40
+    assert lexicon.StemLexicon().revision == lexicon.DEFAULT_LEXICON_REVISION
+    assert lexicon.StemLexicon("hf://a/b/c.tsv").revision is None
+
+
+def test_the_pinned_lexicon_download_names_its_revision(monkeypatch):
+    import huggingface_hub
+
+    from arbtok import lexicon
+
+    seen = {}
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download",
+                        lambda *a, **kw: seen.update(kw) or "/cache/snapshots/abc/ar-stems.tsv")
+    lexicon.resolve_source(lexicon.DEFAULT_LEXICON, lexicon.DEFAULT_LEXICON_REVISION)
+    assert seen["revision"] == lexicon.DEFAULT_LEXICON_REVISION

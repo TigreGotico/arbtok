@@ -323,8 +323,9 @@ def run_lect_benchmark(codes: Optional[List[str]] = None,
 
     revision = None
     if lexicon and lexicon.startswith("hf://"):
-        from huggingface_hub import HfApi
-        revision = HfApi().dataset_info("/".join(lexicon[len("hf://"):].split("/")[:2])).sha
+        from arbtok.lexicon import DEFAULT_LEXICON_REVISION, resolve_source
+        revision = resolve_source(lexicon, DEFAULT_LEXICON_REVISION if lexicon == DEFAULT_LEXICON
+                                  else None).parent.name
     return {
         "arbtok_version": VERSION_STR,
         "orthography2ipa_version": importlib.metadata.version("orthography2ipa"),
