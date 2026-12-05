@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a53](https://github.com/TigreGotico/arbtok/tree/0.0.3a53) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a52...0.0.3a53)
+
+**Merged pull requests:**
+
+- refactor: the ensemble build tool stitches the int8 members only [\#461](https://github.com/TigreGotico/arbtok/pull/461) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a52](https://github.com/TigreGotico/arbtok/tree/0.0.3a52) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a51...0.0.3a52)
@@ -387,7 +395,6 @@
 - fix: declare unicode-rbnf, which arbtok.util imports [\#340](https://github.com/TigreGotico/arbtok/pull/340) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix: the plugin raises a lexicon it cannot read [\#339](https://github.com/TigreGotico/arbtok/pull/339) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix: a digit-only lexicon term does not match inside a grouped figure [\#338](https://github.com/TigreGotico/arbtok/pull/338) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: ask the number parser only for a code it serves [\#337](https://github.com/TigreGotico/arbtok/pull/337) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.3a2](https://github.com/TigreGotico/arbtok/tree/0.0.3a2) (2026-11-16)
 
