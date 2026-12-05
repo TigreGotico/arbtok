@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a50](https://github.com/TigreGotico/arbtok/tree/0.0.3a50) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a49...0.0.3a50)
+
+**Merged pull requests:**
+
+- fix: pin the lexicon revision, plot the register table, commit the IqraEval results [\#453](https://github.com/TigreGotico/arbtok/pull/453) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a49](https://github.com/TigreGotico/arbtok/tree/0.0.3a49) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a48...0.0.3a49)
