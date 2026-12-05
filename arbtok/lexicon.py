@@ -71,11 +71,14 @@ CACHE_DIR = Path(
 def resolve_source(source: str, revision: Optional[str] = None) -> Path:
     """Turn a path, a URL, or an ``hf://repo/file`` id into a local file.
 
-    *revision* is the dataset commit of an ``hf://`` id; ``None`` reads the newest. The
-    cache path of the result is ``.../snapshots/<commit>/<file>``.
+    *revision* is the dataset commit of an ``hf://`` id; ``None`` reads the newest. An id
+    may carry its commit as ``hf://repo/file@<commit>`` instead. The cache path of the
+    result is ``.../snapshots/<commit>/<file>``.
     """
     if source.startswith("hf://"):
         org, name, *path = source[len("hf://"):].split("/")
+        if "@" in path[-1]:
+            path[-1], revision = path[-1].split("@", 1)
         from huggingface_hub import hf_hub_download
         from huggingface_hub.utils import LocalEntryNotFoundError
         try:
@@ -84,9 +87,11 @@ def resolve_source(source: str, revision: Optional[str] = None) -> Path:
         except LocalEntryNotFoundError as exc:
             raise ModelUnavailableError(
                 f"{source!r}, the file {'/'.join(path)!r} of the Hugging Face dataset "
-                f"{org}/{name}, is not in the local cache and cannot be fetched: the Hub "
-                f"is offline or cannot be reached. Fetch it once with the network on, or "
-                f"pass lexicon=None to run the diacritizer without it."
+                f"{org}/{name} at revision {revision or 'main'}, is not in the local cache and "
+                f"cannot be fetched: the Hub is offline or cannot be reached. Fetch it once "
+                f"with the network on, name another cached commit with "
+                f"StemLexicon(source, revision=...) or as 'hf://{org}/{name}/{'/'.join(path)}@<commit>', "
+                f"or pass lexicon=None to run the diacritizer without it."
             ) from exc
     if source.startswith(("http://", "https://")):
         CACHE_DIR.mkdir(parents=True, exist_ok=True)

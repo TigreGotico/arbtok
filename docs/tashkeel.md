@@ -77,11 +77,18 @@ The first line uses the default lexicon. The second names a local file, a URL, o
 an `hf://` id. The third runs the model unassisted.
 
 The default lexicon is the Hugging Face dataset
-`TigreGotico/arabic-stem-lexicon`, file `ar-stems.tsv`. The first call that
-diacritizes downloads it to the Hugging Face cache. When the file is not in the
+`TigreGotico/arabic-stem-lexicon`, file `ar-stems.tsv`, at the commit that
+`arbtok.lexicon.DEFAULT_LEXICON_REVISION` names. A change to the dataset on the
+Hub reaches users only when that pin moves in a new arbtok release. To read
+another commit, append it to the id (`hf://TigreGotico/arabic-stem-lexicon/ar-stems.tsv@<commit>`)
+or pass `revision=` to `StemLexicon`. The first call that
+diacritizes downloads the file to the Hugging Face cache. A machine with no network
+and only an older cached snapshot has no file at the pinned commit, so the call
+raises `ModelUnavailableError` and does not fall back to the older snapshot.
+When the file is not in the When the file is not in the
 cache and the Hub is offline (`HF_HUB_OFFLINE=1`) or cannot be reached, that call
-raises `arbtok.ModelUnavailableError`, a `ValueError` that names the dataset and
-the file. A lexicon you name that cannot be read for another reason, such as a
+raises `arbtok.ModelUnavailableError`, a `ValueError` that names the dataset, the
+file and the revision, and says how to pass another revision. A lexicon you name that cannot be read for another reason, such as a
 missing local file, raises its base class `arbtok.lexicon.LexiconUnavailable`. The
 engine does not fall back to the model. To run with no network, fetch the file
 once, or pass `lexicon=None`.

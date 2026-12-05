@@ -12,7 +12,7 @@ see: tashkeel.md, dialects.md, normalization.md, api.md
 Standard Arabic, Classical, and 30+ regional varieties. The diacritizer model
 ships inside the wheel, so there is no external model to download. The default
 stem lexicon is a Hugging Face dataset: the first call that diacritizes downloads
-it to the Hugging Face cache. Pass `lexicon=None` to run with no network call (see
+it at a pinned commit to the Hugging Face cache. Pass `lexicon=None` to run with no network call (see
 [tashkeel.md](tashkeel.md#the-stem-lexicon)).
 
 ## 1. Install

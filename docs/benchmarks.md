@@ -244,7 +244,9 @@ endings; arbtok's spoken-register `pausal` default would drop them):
 | train (5,000-row sample) | bare | `sentence`, `diacritize=True` | 0.158 |
 
 The dev and 5k train sample agree closely, so the dev split (scored in full) is
-the number to cite. **Convention-adjusted PER** — dev `diac`, after excluding
+the number to cite. Both numbers are in-sample: the gold is a public set, and the
+convention classes below were chosen from the dev confusions that the adjusted
+PER excludes. **Convention-adjusted PER** — dev `diac`, after excluding
 the two confusion classes below that are documented tajwīd conventions rather
 than arbtok errors — is **0.092** (raw 0.126), from the top-20 gold→pred
 character-substitution counts (a `difflib`-based diagnostic, not a full
