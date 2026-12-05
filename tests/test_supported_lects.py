@@ -5,9 +5,7 @@ from the installed data set the way a hand-kept table would. orthography2ipa may
 key a lect by its ISO 639-3 code (``arz-EG``, ``ars-SA``, ``afb``) and keep the
 older ``ar-…`` key as an alias; the list must hold under either key set.
 """
-from pathlib import Path
-
-import langcodes
+from linguatag import macrolanguage_members
 from orthography2ipa import available_codes, get, resolve
 
 import arbtok
@@ -28,10 +26,10 @@ AR_KEYS = (
 )
 
 
-#: ISO 639-3 codes retired by merger into an Arabic language that the IANA registry
-#: copy langcodes ships does not list under ``ar``, from the ISO 639-3 Registration
+#: ISO 639-3 codes retired by merger into an Arabic language that linguatag does not
+#: list under ``ar``, from the ISO 639-3 Registration
 #: Authority's table of retirements (iso-639-3_Retirements.tab, reason M): ``ajt``
-#: Judeo-Tunisian Arabic into ``aeb`` from 2022-01-20. That registry copy predates the
+#: Judeo-Tunisian Arabic into ``aeb`` from 2022-01-20. The IANA registry predates the
 #: merger and lists ``ajt`` under the Judeo-Arabic macrolanguage ``jrb``.
 MERGED_INTO = {"ajt": "aeb"}
 
@@ -41,17 +39,10 @@ READ_SCRIPTS = {"Arabic", "Latin", "Zyyy"}
 
 
 def _registry_arabic_languages():
-    """``ara`` and the languages the IANA subtag registry lists under the macrolanguage
-    ``ar``, read from the copy langcodes ships, plus Hassaniya ``mey``, which the registry
-    lists outside it and orthography2ipa files under Maghrebi Arabic, plus each code
-    retired by merger into one of them."""
-    path = Path(langcodes.__file__).parent / "data" / "language-subtag-registry.txt"
-    members = {"ara", "mey"}
-    for record in path.read_text(encoding="utf-8").split("%%"):
-        fields = dict(line.split(": ", 1) for line in record.strip().splitlines()
-                      if ": " in line)
-        if fields.get("Macrolanguage") == "ar":
-            members.add(fields["Subtag"])
+    """``ara`` and the members of the macrolanguage ``ar`` in linguatag, plus Hassaniya
+    ``mey``, which the registry lists outside it and orthography2ipa files under Maghrebi
+    Arabic, plus each code retired by merger into one of them."""
+    members = {"ara", "mey", *macrolanguage_members("ar")}
     return members | {old for old, new in MERGED_INTO.items() if new in members}
 
 
