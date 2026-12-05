@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how the per-lect benchmark scores arbtok, the figures it reaches and what they can claim
-source: benchmarks/lect_results.json, benchmarks/lect_results_full_irab.json, scripts/benchmark_stack.py, scripts/benchmark_gold20.py, scripts/benchmark_iqraeval.py
+source: benchmarks/lect_results.json, benchmarks/lect_results_full_irab.json, benchmarks/iqraeval_results.json, scripts/benchmark_stack.py, scripts/benchmark_gold20.py, scripts/benchmark_iqraeval.py
 generated: no
 verify: for f in $(grep -oP 'scripts/\w+\.py' docs/benchmarks.md | sort -u); do test -f $f || exit 1; done && .venv/bin/python -m pytest -q tests/test_lect_benchmark.py
 see: rawi-fusion.md, gold-code-switched.md
@@ -166,6 +166,14 @@ endings that a TTS voice does not read out. With the gold's register
 | arb | pausal (default) | 0.044 | 0.216 | 0.138 | 0.840 |
 | arb | `--full-irab`    | **0.001** | **0.008** | 0.030 | 0.160 |
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="img/irab-register-dark.svg">
+  <img alt="Diacritized WER of the MSA lects: ar 0.208 in the pausal register against 0.008 with full iʿrāb; arb 0.216 against 0.008." src="img/irab-register.svg">
+</picture>
+
+`img/plot_irab_register.py` makes this figure from `benchmarks/lect_results.json` and
+`benchmarks/lect_results_full_irab.json`.
+
 The waqf policy is one flag, read in one place (`arbtok.sandhi`), and both modes
 run the same lattice.
 
@@ -219,20 +227,26 @@ wrong.
 
 ### Results
 
+`benchmarks/iqraeval_results.json` holds the run, written by
+`python scripts/benchmark_iqraeval.py --results benchmarks/iqraeval_results.json`.
+It records the arbtok and orthography2ipa versions and the commit of the
+dataset that the run read, `3ffba05a22f80cb5e2dbe821146842eddbd9af13`. The
+train sample is the first 5,000 rows.
+
 Two arbtok arms, `register="full"` (continuous Qur'anic recitation keeps case
 endings; arbtok's spoken-register `pausal` default would drop them):
 
 | split | arm | input | PER |
 |---|---|---|---|
-| dev (2,588 rows, full) | diac | `tashkeel_sentence`, `diacritize=False` | 0.132 |
-| dev (2,588 rows, full) | bare | `sentence`, `diacritize=True` | 0.166 |
-| train (5,000-row sample) | diac | `tashkeel_sentence`, `diacritize=False` | 0.133 |
-| train (5,000-row sample) | bare | `sentence`, `diacritize=True` | 0.163 |
+| dev (2,588 rows, full) | diac | `tashkeel_sentence`, `diacritize=False` | 0.126 |
+| dev (2,588 rows, full) | bare | `sentence`, `diacritize=True` | 0.161 |
+| train (5,000-row sample) | diac | `tashkeel_sentence`, `diacritize=False` | 0.127 |
+| train (5,000-row sample) | bare | `sentence`, `diacritize=True` | 0.158 |
 
 The dev and 5k train sample agree closely, so the dev split (scored in full) is
 the number to cite. **Convention-adjusted PER** — dev `diac`, after excluding
 the two confusion classes below that are documented tajwīd conventions rather
-than arbtok errors — is **0.098** (raw 0.132), from the top-20 gold→pred
+than arbtok errors — is **0.092** (raw 0.126), from the top-20 gold→pred
 character-substitution counts (a `difflib`-based diagnostic, not a full
 re-score; see caveat below).
 
@@ -244,8 +258,8 @@ has no reason to reproduce. Classified from the top-20 confusion pairs
 
 **Excluded as documented recitation conventions:**
 
-- `'ː' → {n, l, j, b, r, d, m, s, t}` (dev: 2,555 of 13,011 error chars; train
-  5k: similar share) — gold gemination the arbtok output doesn't produce at a
+- `'ː' → {n, l, j, b, r, d, m, s, t}` (dev: 2,564 of 12,424 error chars; train
+  5k: 5,141 of 24,466) — gold gemination the arbtok output doesn't produce at a
   word junction. The likely source is Qur'an-specific **idghām/ikhfāʾ** rules
   for nūn sākinah/tanwīn before the throat and "ikhfāʾ" letter classes — a
   tajwīd-only elaboration on top of the general assimilation arbtok's
@@ -254,7 +268,7 @@ has no reason to reproduce. Classified from the top-20 confusion pairs
   (classical tajwīd treatise; the idghām/ikhfāʾ/iqlāb rules for nūn sākinah and
   tanwīn) — a recitation-register elaboration, not an MSA/Classical phonology
   rule arbtok's specs claim to cover.
-- `'∅' → {in, un, tan}` (dev: 761 chars; train 5k: 1,605 chars) — arbtok adds a
+- `'∅' → {in, un, tan}` (dev: 761 chars; train 5k: 1,608 chars) — arbtok adds a
   tanwīn ending the gold lacks. The muṣḥaf marks mid-āyah **waqf** (pause)
   signs (e.g. `ج`, `صلى`, `قلى`) that force a locally pausal reading even
   inside otherwise-continuous recitation; arbtok's `pausal`/`register` switch
@@ -266,7 +280,7 @@ has no reason to reproduce. Classified from the top-20 confusion pairs
 
 **Kept as a real arbtok/o2i gap (not excluded):**
 
-- `'ɑ'→'a'`, `'ɪ'→'i'`, `'ʊ'→'u'` (dev: 2,813 of 13,011 error chars — the
+- `'ɑ'→'a'`, `'ɪ'→'i'`, `'ʊ'→'u'` (dev: 2,239 of 12,424 error chars, the
   single largest share) — Halabi's notation marks the lowered/backed vowel
   allophone triggered by a neighbouring pharyngealized consonant (tafkhīm /
   emphasis spreading: Watson, *The Phonology and Morphology of Arabic*, OUP
@@ -276,7 +290,7 @@ has no reason to reproduce. Classified from the top-20 confusion pairs
   lever for a future o2i/arbtok improvement (mark emphasis-spread vowel
   backing in the `ar` spec's allophone rules).
 - `'∅'→{'a','i','u'}` insertions and `'ʔ'→'∅'` / `'a'→'∅'` deletions (dev:
-  ~2,700 chars combined) — arbtok assigning a default full-iʿrāb case ending
+  1,742 chars combined) — arbtok assigning a default full-iʿrāb case ending
   or hamza where the actual grammatical role (which arbtok has no parser for)
   or a wasl elision would say otherwise. A genuine limitation, not tajwīd.
 
@@ -287,7 +301,7 @@ neighbouring segment rather than the missing length mark itself. The
 convention-adjusted PER above is therefore an estimate from the top-20
 classes, not a rescoring of every row; it is reported as a bound on how much
 of the raw PER is attributable to the two cited conventions, not a claim that
-0.098 is what a tajwīd-aware arbtok would score.
+0.092 is what a tajwīd-aware arbtok would score.
 
 ### License
 
