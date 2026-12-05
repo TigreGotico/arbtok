@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a49](https://github.com/TigreGotico/arbtok/tree/0.0.3a49) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a48...0.0.3a49)
+
+**Merged pull requests:**
+
+- docs: record versions in the benchmark results and refresh the table [\#452](https://github.com/TigreGotico/arbtok/pull/452) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a48](https://github.com/TigreGotico/arbtok/tree/0.0.3a48) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a47...0.0.3a48)
@@ -380,10 +388,6 @@
 ## [0.0.2a82](https://github.com/TigreGotico/arbtok/tree/0.0.2a82) (2026-11-12)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.2a81...0.0.2a82)
-
-**Merged pull requests:**
-
-- test: pin the bare ajp tag to apc-JO [\#329](https://github.com/TigreGotico/arbtok/pull/329) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.2a81](https://github.com/TigreGotico/arbtok/tree/0.0.2a81) (2026-11-12)
 
