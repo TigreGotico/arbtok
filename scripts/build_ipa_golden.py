@@ -42,6 +42,19 @@ HAND_PICKED = [
     "انْتِمَاء", "وَاسْمُه", "فَاسْتَقْبَل",
     "ابن", "اسم", "امرأة", "اثنان", "استقبل", "اجتماع", "انتماء", "واسمه",
     "فاستقبل", "إِيْمَان",
+    # waṣl nouns alone and after و / ف, pointed and bare
+    *[prefix + noun
+      for noun in ("اِسْت", "اِبْنَة", "اِمْرُؤٌ", "اِثْنَتَانِ", "اِيْمُنُ", "ابْنُم",
+                   "است", "ابنة", "امرؤ", "اثنتان", "ايمن", "ابنم")
+      for prefix in ("", "و", "ف")],
+    # SunLetterRescorer: ⟨ال⟩ + lām (relative pronouns, the divine name)
+    "اللِّي", "اللي", "الَّذِي", "الذي", "الَّتِي", "التي", "اللَّاتِي", "اللاتي",
+    "اللّٰه", "اللَّه", "الله",
+    # WaslRescorer: a word-initial alif before no harakah and no consonant
+    "ا", "او", "ايْمُنُ",
+    # ConsonantalGlideRescorer: ⟨ُو⟩ before a vowel slot, geminate wāw and yāʾ
+    "قُوِيَ", "حُوِيَ", "هُوِيَ", "دُوِيَ", "بُوى", "بُوُ", "بُوِ", "بُوٰ",
+    "نَبِيّ", "عَدُوّ", "قُوَّة", "نُمُوّ", "عَرَبِيَّة",
     # HamzaCarrierRescorer
     "سُؤَال", "مَسْؤُول", "رَئِيس", "بِئْر", "شَيْء", "قَرَأ", "مَأْكُول",
     "تَأْثِير", "نَبَأ",
@@ -115,7 +128,7 @@ def build():
     for lang, word in word_rows():
         ipa = word_ipa(word, lang)
         assert ipa_with(word, lang, DEFAULT_RESCORERS) == ipa, (lang, word)
-        out.append((lang, word, ipa, ",".join(changed_by(word, lang, ipa))))
+        out.append((lang, word, ipa, ",".join(changed_by(word, lang, ipa)) or "-"))
     return out
 
 
@@ -125,7 +138,7 @@ def render(rows):
 
 
 def counts(rows):
-    c = Counter(n for r in rows for n in r[3].split(",") if n)
+    c = Counter(n for r in rows for n in r[3].split(","))
     return {name: c[name] for name in rescorer_names()}
 
 

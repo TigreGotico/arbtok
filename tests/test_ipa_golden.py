@@ -5,9 +5,6 @@ exists so that a rule moved out of a lattice rescorer can be checked row by row.
 """
 import csv
 import importlib.util
-import subprocess
-import sys
-from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -36,29 +33,27 @@ def _builder():
     return module
 
 
+@pytest.fixture(scope="module")
+def built():
+    """The table as the builder computes it today: one build for the whole file."""
+    return _builder().build()
+
+
 def test_every_row_is_reproduced():
     wrong = [(r["lang"], r["word"], r["ipa"], word_ipa(r["word"], r["lang"]))
              for r in ROWS if word_ipa(r["word"], r["lang"]) != r["ipa"]]
     assert wrong == []
 
 
-@pytest.fixture(scope="module")
-def live_changes():
-    builder = _builder()
-    live = Counter()
-    for r in ROWS:
-        live.update(builder.changed_by(r["word"], r["lang"], r["ipa"]))
-    return live
-
-
 @pytest.mark.parametrize("name", RESCORERS)
-def test_each_rescorer_changes_the_rows_the_file_names(name, live_changes):
-    in_file = sum(name in r["rescorers"].split(",") for r in ROWS)
-    assert in_file >= 10
-    assert live_changes[name] == in_file
+def test_each_rescorer_changes_the_rows_the_file_names(name, built):
+    in_file = {(r["lang"], r["word"]) for r in ROWS
+               if name in r["rescorers"].split(",")}
+    live = {(lang, word) for lang, word, _, names in built
+            if name in names.split(",")}
+    assert len(in_file) >= 10
+    assert live == in_file
 
 
-def test_the_builder_check_passes():
-    done = subprocess.run([sys.executable, "-W", "ignore", str(SCRIPT), "--check"],
-                          capture_output=True, text=True, cwd=ROOT)
-    assert done.returncode == 0, done.stderr
+def test_the_file_is_what_the_builder_writes(built):
+    assert GOLDEN.read_text(encoding="utf-8") == _builder().render(built)
