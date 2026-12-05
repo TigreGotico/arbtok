@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a52](https://github.com/TigreGotico/arbtok/tree/0.0.3a52) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a51...0.0.3a52)
+
+**Merged pull requests:**
+
+- fix: pin the IPA golden to orthography2ipa 7.148.3a2 [\#459](https://github.com/TigreGotico/arbtok/pull/459) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a51](https://github.com/TigreGotico/arbtok/tree/0.0.3a51) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a50...0.0.3a51)
@@ -388,10 +396,6 @@
 ## [0.0.3a1](https://github.com/TigreGotico/arbtok/tree/0.0.3a1) (2026-11-16)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.2...0.0.3a1)
-
-**Merged pull requests:**
-
-- fix: keep ajt on aeb-TN and read every form of ajp as apc-JO [\#334](https://github.com/TigreGotico/arbtok/pull/334) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2](https://github.com/TigreGotico/arbtok/tree/0.0.2) (2026-11-16)
 
