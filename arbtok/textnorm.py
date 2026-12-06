@@ -3266,7 +3266,7 @@ def _text2spoken_tag(lang: str) -> Optional[str]:
         return None
     node, code = spec, None
     while node and code is None:
-        code, node = get(node).iso639_3, get(node).parent
+        code, node = get(node).iso639_3, get(node).inherits
     if code in (None, "ara", "arb"):
         return "ar"
     region = next((sub.upper() for tag in (spec, lang) for sub in tag.split("-x-")[0].split("-")[1:]

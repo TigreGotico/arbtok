@@ -48,8 +48,8 @@ def _registry_arabic_languages():
 
 def _declared_language(code):
     spec = get(code)
-    while spec.iso639_3 is None and spec.parent:
-        spec = get(spec.parent)
+    while spec.iso639_3 is None and spec.inherits:
+        spec = get(spec.inherits)
     return spec.iso639_3
 
 

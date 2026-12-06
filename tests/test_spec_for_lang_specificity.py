@@ -35,10 +35,10 @@ PAIRS += [(p.replace("-", "_"), c.replace("-", "_")) for p, c in PAIRS]
 
 def _ancestors(code):
     seen = []
-    code = get(code).parent
+    code = get(code).inherits
     while code and code not in seen:
         seen.append(code)
-        code = get(code).parent
+        code = get(code).inherits
     return seen
 
 
