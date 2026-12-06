@@ -517,7 +517,7 @@ def lect_code(lang: str) -> Optional[str]:
         if code in languages:
             return languages[code]
         seen.add(code)
-        code = get(code).parent
+        code = get(code).inherits
     return None
 
 
@@ -568,7 +568,7 @@ def _is_arabic_code(code: str) -> bool:
     while node and node not in seen and language is None:
         seen.add(node)
         spec = get(node)
-        language, node = spec.iso639_3, spec.parent
+        language, node = spec.iso639_3, spec.inherits
     return (is_arabic_lang(language or code)
             and (_reads_script(code, "Arab") or _reads_script(code, "Latn")))
 
