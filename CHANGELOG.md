@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a54](https://github.com/TigreGotico/arbtok/tree/0.0.3a54) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a53...0.0.3a54)
+
+**Merged pull requests:**
+
+- refactor!: remove the deprecated symbol table, dead shims and unused dependencies [\#464](https://github.com/TigreGotico/arbtok/pull/464) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a53](https://github.com/TigreGotico/arbtok/tree/0.0.3a53) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a52...0.0.3a53)
@@ -393,8 +401,6 @@
 **Merged pull requests:**
 
 - fix: declare unicode-rbnf, which arbtok.util imports [\#340](https://github.com/TigreGotico/arbtok/pull/340) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: the plugin raises a lexicon it cannot read [\#339](https://github.com/TigreGotico/arbtok/pull/339) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: a digit-only lexicon term does not match inside a grouped figure [\#338](https://github.com/TigreGotico/arbtok/pull/338) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.3a2](https://github.com/TigreGotico/arbtok/tree/0.0.3a2) (2026-11-16)
 
