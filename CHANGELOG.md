@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a55](https://github.com/TigreGotico/arbtok/tree/0.0.3a55) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a54...0.0.3a55)
+
+**Merged pull requests:**
+
+- fix: read LanguageSpec.inherits, not the deprecated parent alias [\#467](https://github.com/TigreGotico/arbtok/pull/467) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a54](https://github.com/TigreGotico/arbtok/tree/0.0.3a54) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a53...0.0.3a54)
@@ -397,10 +405,6 @@
 ## [0.0.3a3](https://github.com/TigreGotico/arbtok/tree/0.0.3a3) (2026-11-18)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a2...0.0.3a3)
-
-**Merged pull requests:**
-
-- fix: declare unicode-rbnf, which arbtok.util imports [\#340](https://github.com/TigreGotico/arbtok/pull/340) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.3a2](https://github.com/TigreGotico/arbtok/tree/0.0.3a2) (2026-11-16)
 
