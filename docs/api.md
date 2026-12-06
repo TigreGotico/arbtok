@@ -337,12 +337,6 @@ default is in [dialects.md](dialects.md#which-generator-answers-a-word-nobody-ha
 
 arbtok also registers the three classes as the entry points `orthography2ipa.normalize`, `orthography2ipa.rescore` and `orthography2ipa.sandhi`, under the name `arbtok`. They serve `G2P(lang, plugins={"normalize": "arbtok"})`, which orthography2ipa deprecates. The entry points go when orthography2ipa 8.0.0 removes `plugins=`.
 
-## `arbtok.unicode_symbol2label` (deprecated)
-
-`UNICODE_SYMBOL_TO_LABEL` maps Unicode symbols to their Arabic names. No arbtok code
-reads it. Importing the module emits a `DeprecationWarning`, and the next major
-release removes it. Nothing replaces it.
-
 ## Where next
 
 - [quickstart.md](quickstart.md), install and the core idea

@@ -53,19 +53,12 @@ def _declared_language(code):
     return spec.iso639_3
 
 
-def _registry_codes():
-    try:
-        return available_codes(include_stubs=True)
-    except TypeError:  # orthography2ipa releases before the stub filter have no include_stubs
-        return available_codes()
-
-
 def _arabic_codes():
     """A spec whose lineage declares no language is the language its key's primary
     subtag names; ``ar`` is the registry's two-letter subtag of the macrolanguage.
     A spec written in a script arbtok does not read is not a lect."""
     languages = _registry_arabic_languages() | {"ar"}
-    return {c for c in _registry_codes()
+    return {c for c in available_codes(include_stubs=True)
             if resolve(c) == c
             and (_declared_language(c) or c.split("-")[0]) in languages
             and get(c).script in READ_SCRIPTS}
