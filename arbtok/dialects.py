@@ -201,10 +201,7 @@ def _all_codes() -> List[str]:
     """Every orthography2ipa code, stub specs included."""
     from orthography2ipa import available_codes
 
-    try:
-        return list(available_codes(include_stubs=True))
-    except TypeError:  # orthography2ipa releases before the stub filter have no include_stubs
-        return list(available_codes())
+    return list(available_codes(include_stubs=True))
 
 
 @functools.lru_cache(maxsize=None)

@@ -131,9 +131,9 @@ class ArbtokRescorers:
     """The Arabic morpho-phonology the shared grapheme table cannot express.
 
     Sun-letter assimilation (the lām of ⟨ال⟩ into a following coronal), hamzat
-    al-waṣl, a hamza carrier before a sukūn, the otiose alif after tanwīn
-    al-fatḥ. These are rules about *words*, not about *letters*, which is why they
-    are rescorers and not grapheme entries.
+    al-waṣl, a hamza carrier before a sukūn and the consonantal glides. These are
+    rules about *words*, not about *letters*, which is why they are rescorers and
+    not grapheme entries.
     """
 
     #: orthography2ipa's ``who_answers`` and ``get_rescorers`` sort the entry-point
