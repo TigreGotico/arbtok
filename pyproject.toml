@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "arbtok"
-dynamic = ["version", "dependencies"]
+dynamic = ["version"]
 description = "Rule-based Arabic (MSA) text-to-IPA with tashkeel diacritization — an orthography2ipa G2P plugin"
 readme = "README.md"
 license = {text = "Apache-2.0"}
@@ -22,13 +22,37 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 keywords = ["arabic", "ipa", "g2p", "phonemizer", "tashkeel", "diacritization", "tts"]
+dependencies = [
+    "numpy",
+    "onnxruntime",
+    "quebra-frases",
+    # From 0.26.4a1: the release orthography2ipa 7.148.3a2 is tested with, and `macrolanguage_members` for `ar`.
+    "linguatag>=0.26.4a1",
+    # From 0.24.0a1: cited Najdi cardinals under `ars`, and the colloquial number spellings and ordinals `dialect_numbers` reads.
+    "ovos-number-parser>=0.24.0a1",
+    # Transitive; from 0.19.21a1 numtag reads the spoken teens and tens that ovos-number-parser floors lower.
+    "numtag>=0.19.21a1",
+    # `extract_timespan` and `start_datetime`, used by `textnorm`.
+    "chronologia>=0.43.13a5",
+    # From 0.31.5a1: Arabic `nice_time` reads the hour as a feminine ordinal with fractions and period words.
+    "ovos-date-parser>=0.31.5a1",
+    # Floor measured against the Arabic readings that `arbtok.textnorm` fallbacks and tests/test_text2spoken_fallbacks.py pin.
+    "text2spoken[ar]>=0.0.2a163",
+    # `RbnfEngine` and `FormatPurpose`, imported directly, exist from 2.0.0.
+    "unicode-rbnf>=2.0.0",
+    # Transitive, resolver floors: ovos-config below 3.5.1a1 needs `ovos_utils.xdg_utils`, and ovos-utils 0.15.1a1 to 0.15.3a3 cap `rich<14`.
+    "ovos-utils>=0.15.4a1",
+    "ovos-config>=3.5.1a1",
+    # From 7.148.3a2: the Arabic output doubles a sun letter after the bare article; tests/data/ipa_golden.tsv is pinned to it.
+    "orthography2ipa>=7.148.3a2",
+    "huggingface_hub",
+]
 
 [tool.setuptools.dynamic]
 version = {attr = "arbtok.version.VERSION_STR"}
-dependencies = {file = ["requirements.txt"]}
 
 [project.optional-dependencies]
-test = ["pytest", "pytest-timeout", "jiwer"]
+test = ["pytest", "pytest-timeout", "jiwer", "pandas", "pyarrow", "matplotlib>=3.11.2"]
 
 [project.entry-points."orthography2ipa.normalize"]
 arbtok = "arbtok.o2i_plugins:ArbtokDiacritizer"
@@ -52,5 +76,5 @@ include = ["arbtok*"]
 # bundled rather than fetched — see arbtok.dialect_lexicon).
 arbtok = ["models/*.onnx", "models/*.json", "data/phone_plans.json", "data/rank_ordinals.tsv", "data/feminine_counted_nouns.tsv",
           "data/lexicons/*.tsv",
-          "data/donor_lexicons/*.tsv", "data/tts_lexicons/*.tsv",
+          "data/donor_lexicons/*.tsv", "data/tts_lexicons/*.tsv", "data/loom/*.json",
           "data/term_lexicons/*.tsv", "data/term_lexicons/*.json"]

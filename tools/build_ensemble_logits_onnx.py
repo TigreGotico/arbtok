@@ -45,12 +45,10 @@ def _t2t_models_dir() -> Path:
     return Path(text2tashkeel.__file__).parent / "models"
 
 
-def build(out_path: str, int8: bool = True) -> None:
+def build(out_path: str) -> None:
     d = _t2t_models_dir()
-    gate_f = "rawi_v2.int8.onnx" if int8 else "rawi_v2.onnx"
-    val_f = "rawi_v3.int8.onnx" if int8 else "rawi_v3.onnx"
-    g = compose.add_prefix(onnx.load(d / gate_f), prefix="g_")
-    v = compose.add_prefix(onnx.load(d / val_f), prefix="v_")
+    g = compose.add_prefix(onnx.load(d / "rawi_v2.int8.onnx"), prefix="g_")
+    v = compose.add_prefix(onnx.load(d / "rawi_v3.int8.onnx"), prefix="v_")
     merged = compose.merge_models(g, v, io_map=[])     # parallel union (g_input, v_input)
     graph = merged.graph
 
@@ -97,7 +95,7 @@ def build(out_path: str, int8: bool = True) -> None:
     print(f"wrote {out_path} ({Path(out_path).stat().st_size / 1e6:.1f} MB)")
 
 
-def verify(out_path: str, int8: bool = True) -> None:
+def verify(out_path: str) -> None:
     """Two correctness gates, on a probe set:
 
     1. ``argmax(gated_logits) == gated_cls`` — the exposed distribution decides
@@ -110,7 +108,7 @@ def verify(out_path: str, int8: bool = True) -> None:
     val = json.loads((d / "rawi_v2.vocab.json").read_text())
     c2i = dict(val["char_to_idx"]); unk = c2i.get("<UNK>", 1)
     sess = ort.InferenceSession(out_path, providers=["CPUExecutionProvider"])
-    ref_path = d / ("rawi_ensemble.int8.onnx" if int8 else "rawi_ensemble.onnx")
+    ref_path = d / "rawi_ensemble.int8.onnx"
     ref = (ort.InferenceSession(str(ref_path), providers=["CPUExecutionProvider"])
            if ref_path.exists() else None)
 
@@ -139,10 +137,9 @@ def verify(out_path: str, int8: bool = True) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("-o", "--out", default="arbtok/models/rawi_ensemble.logits.int8.onnx")
-    ap.add_argument("--fp32", action="store_true", help="stitch the fp32 members")
     args = ap.parse_args()
-    build(args.out, int8=not args.fp32)
-    verify(args.out, int8=not args.fp32)
+    build(args.out)
+    verify(args.out)
 
 
 if __name__ == "__main__":

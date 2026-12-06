@@ -13,7 +13,7 @@ Pipeline field   what arbtok contributes
                  guard — the model proposes, the lattice disposes
 ``rescore``      the Arabic morpho-phonology no grapheme table can express:
                  sun-letter assimilation, hamzat al-waṣl, the hamza carrier,
-                 the accusative alif
+                 the consonantal glide
 ``sandhi``       what happens BETWEEN words: idghām/iqlāb, the pause that
                  removes a case ending, waṣl
 ===============  ========================================================
@@ -45,7 +45,7 @@ import functools
 import unicodedata
 from typing import TYPE_CHECKING, List, Sequence
 
-from orthography2ipa.plugins import SandhiPlugin
+from orthography2ipa import SandhiPlugin
 
 if TYPE_CHECKING:
     from orthography2ipa import Pipeline
@@ -90,9 +90,11 @@ class ArbtokDiacritizer:
     #: it; ``fusion`` enumerates the licensed readings and lets rawi score them.
     #:
     #: The default is ``lattice`` and the reason is a measurement rather than a
-    #: preference. On the shipped code-switched gold, 881 rows across 44 lects, scored
-    #: per character position against the editor-authored vocalization: rawi alone
-    #: 0.1757, lattice 0.0989, fusion 0.1012. Fusion is 52 positions in 22,800 behind
+    #: preference. On a code-switched gold of 881 rows across 44 lects (the shipped gold
+    #: has 843 rows in 46 lects, and no script in the repository repeats this
+    #: measurement), scored per character position against the editor-authored
+    #: vocalization: rawi alone 0.1757, lattice 0.0989, fusion 0.1012. Fusion is 52
+    #: positions in 22,800 behind
     #: the simpler path — about one standard error before within-sentence correlation
     #: widens it — so that gold cannot separate them, and the cheaper path wins a tie.
     #:
@@ -129,9 +131,9 @@ class ArbtokRescorers:
     """The Arabic morpho-phonology the shared grapheme table cannot express.
 
     Sun-letter assimilation (the lām of ⟨ال⟩ into a following coronal), hamzat
-    al-waṣl, a hamza carrier before a sukūn, the otiose alif after tanwīn
-    al-fatḥ. These are rules about *words*, not about *letters*, which is why they
-    are rescorers and not grapheme entries.
+    al-waṣl, a hamza carrier before a sukūn and the consonantal glides. These are
+    rules about *words*, not about *letters*, which is why they are rescorers and
+    not grapheme entries.
     """
 
     #: orthography2ipa's ``who_answers`` and ``get_rescorers`` sort the entry-point
