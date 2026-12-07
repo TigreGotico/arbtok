@@ -1,4 +1,4 @@
-"""Draw docs/img/irab-register.svg: diacritized WER of the MSA lects in the pausal and the full-iʿrāb register.
+"""Draw docs/img/irab-register.png: diacritized WER of the MSA lects in the pausal and the full-iʿrāb register.
 
 Run from the repo root: python docs/img/plot_irab_register.py
 """

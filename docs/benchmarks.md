@@ -72,10 +72,7 @@ revision of the run. The figure and the table read that file. The run scores the
 arbtok reads. The gold also has `xaa` (Andalusian Arabic), which arbtok does not
 read.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="img/lect-benchmark-dark.svg">
-  <img alt="WER by lect: arbtok diacritized 0.00 to 0.22, arbtok bare 0.17 to 0.84, espeak-ng 0.45 to 0.80. PER by lect: arbtok diacritized 0.000 to 0.045, arbtok bare 0.05 to 0.18, espeak-ng 0.16 to 0.30." src="img/lect-benchmark.svg">
-</picture>
+![WER by lect: arbtok diacritized 0.00 to 0.22, arbtok bare 0.17 to 0.84, espeak-ng 0.45 to 0.80. PER by lect: arbtok diacritized 0.000 to 0.045, arbtok bare 0.05 to 0.18, espeak-ng 0.16 to 0.30.](img/lect-benchmark.png)
 
 Left: WER, the headline. Right: PER.
 
@@ -166,10 +163,7 @@ endings that a TTS voice does not read out. With the gold's register
 | arb | pausal (default) | 0.044 | 0.216 | 0.138 | 0.840 |
 | arb | `--full-irab`    | **0.001** | **0.008** | 0.030 | 0.160 |
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="img/irab-register-dark.svg">
-  <img alt="Diacritized WER of the MSA lects: ar 0.208 in the pausal register against 0.008 with full iʿrāb; arb 0.216 against 0.008." src="img/irab-register.svg">
-</picture>
+![Diacritized WER of the MSA lects: ar 0.208 in the pausal register against 0.008 with full iʿrāb; arb 0.216 against 0.008.](img/irab-register.png)
 
 `img/plot_irab_register.py` makes this figure from `benchmarks/lect_results.json` and
 `benchmarks/lect_results_full_irab.json`.
