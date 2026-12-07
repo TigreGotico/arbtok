@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a57](https://github.com/TigreGotico/arbtok/tree/0.0.3a57) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a56...0.0.3a57)
+
+**Merged pull requests:**
+
+- docs: the two benchmark figures are one white PNG each [\#473](https://github.com/TigreGotico/arbtok/pull/473) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a56](https://github.com/TigreGotico/arbtok/tree/0.0.3a56) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a55...0.0.3a56)
@@ -385,10 +393,6 @@
 ## [0.0.3a8](https://github.com/TigreGotico/arbtok/tree/0.0.3a8) (2026-11-19)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a7...0.0.3a8)
-
-**Merged pull requests:**
-
-- fix: send bare article-shaped words like الى to the diacritizer [\#345](https://github.com/TigreGotico/arbtok/pull/345) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.3a7](https://github.com/TigreGotico/arbtok/tree/0.0.3a7) (2026-11-19)
 
