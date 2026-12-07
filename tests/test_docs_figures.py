@@ -1,6 +1,7 @@
 """The committed figure data equals a fresh read of its result file, and each result file names its versions."""
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -21,6 +22,20 @@ def test_figure_data_matches_its_result_file(script):
         assert data.read_text(encoding="utf-8") == before
     finally:
         data.write_text(before, encoding="utf-8")
+
+
+@pytest.mark.parametrize("script", sorted(IMG.glob("plot_[!s]*.py")), ids=lambda p: p.name)
+def test_figure_is_one_png(script):
+    stem = script.name[len("plot_"):-len(".py")].replace("_", "-")
+    assert (IMG / f"{stem}.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    assert sorted(p.name for p in IMG.glob(f"{stem}*") if p.suffix != ".json") == [f"{stem}.png"]
+
+
+def test_pages_embed_figures_that_exist():
+    embedded = {m for page in (ROOT / "docs").glob("*.md")
+                for m in re.findall(r"\]\((img/[^)]+)\)", page.read_text(encoding="utf-8"))}
+    assert embedded == {"img/irab-register.png", "img/lect-benchmark.png"}
+    assert all((ROOT / "docs" / path).is_file() for path in embedded)
 
 
 @pytest.mark.parametrize("name", ["lect_results.json", "lect_results_full_irab.json"])
