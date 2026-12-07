@@ -34,8 +34,8 @@ dependencies = [
     "numtag>=0.19.21a1",
     # `extract_timespan` and `start_datetime`, used by `textnorm`.
     "chronologia>=0.43.13a5",
-    # From 0.31.5a1: Arabic `nice_time` reads the hour as a feminine ordinal with fractions and period words.
-    "ovos-date-parser>=0.31.5a1",
+    # From 21.0.0a1: Arabic `nice_time` says «بعد الظهر» for 13:00 to 17:59, the period word that `arbtok.textnorm` reads back and tests pin.
+    "ovos-date-parser>=21.0.0a1",
     # Floor measured against the Arabic readings that `arbtok.textnorm` fallbacks and tests/test_text2spoken_fallbacks.py pin.
     "text2spoken[ar]>=0.0.2a163",
     # `RbnfEngine` and `FormatPurpose`, imported directly, exist from 2.0.0.
@@ -43,8 +43,8 @@ dependencies = [
     # Transitive, resolver floors: ovos-config below 3.5.1a1 needs `ovos_utils.xdg_utils`, and ovos-utils 0.15.1a1 to 0.15.3a3 cap `rich<14`.
     "ovos-utils>=0.15.4a1",
     "ovos-config>=3.5.1a1",
-    # From 7.148.3a2: the Arabic output doubles a sun letter after the bare article; tests/data/ipa_golden.tsv is pinned to it.
-    "orthography2ipa>=7.148.3a2",
+    # From 9.1.1a2: the ar spec holds the hamza-carrier rule and the Classical sun-letter article rules; tests/data/ipa_golden.tsv is pinned to it.
+    "orthography2ipa>=9.1.1a2",
     "huggingface_hub",
 ]
 

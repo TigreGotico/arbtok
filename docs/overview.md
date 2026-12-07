@@ -75,7 +75,7 @@ position. The `ar` engine handles the segment-local phonology natively:
 - gemination (shadda), glides included.
 - lam-alif and presentation ligatures.
 - onset glides.
-- the bare /ʔ/ of a hamza carrier before an explicit harakah.
+- the bare /ʔ/ of a hamza carrier before an explicit harakah, before a sukūn or at a word edge.
 - a fatḥa followed by a standalone alif maksūra, read as one long vowel.
 - a sukūn-final coda glide, where `فِي` stays `fiː`.
 - pausal tāʾ marbūṭa.
@@ -100,7 +100,6 @@ a private tokenizer fork:
   the lām.
 - **Hamzat al-waṣl elision.** A word-initial prosthetic alif is silent, and its
   harakah carries the vowel.
-- **The bare glottal stop** of a hamza carrier before a sukūn or a word edge.
 
 ```python
 from arbtok.lattice import word_ipa

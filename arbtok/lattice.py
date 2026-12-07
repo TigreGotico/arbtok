@@ -10,8 +10,6 @@ shared ``ar`` table cannot express:
   following sun letter (``aš-šams``) and stays before a moon letter (``al-qamar``).
 - :class:`WaslRescorer`: a word-initial bare alif is hamzat al-waṣl, silent, with
   its following short vowel carrying the onset (``istiqbāl`` from اِسْتِقْبَال).
-- :class:`HamzaCarrierRescorer`: a hamza carrier before a sukūn or at a word edge
-  is the bare /ʔ/ (تَأْثِير → ``taʔθīr``, نَبَأ → ``nabaʔ``).
 - :class:`ConsonantalGlideRescorer`: a yāʾ or wāw before a vowel or its own
   geminate is a consonant, not vowel length.
 
@@ -39,8 +37,6 @@ from orthography2ipa import Candidate, PhonetokTokenizer, SegmentSlot, expand_ar
 from orthography2ipa import LatticeRescorer, RescoreContext
 
 from arbtok.constants import (
-    ALEF_HAMZA_ABOVE,
-    ALEF_HAMZA_BELOW,
     ALIF,
     CLITIC_BASES,
     FATHA,
@@ -49,10 +45,7 @@ from arbtok.constants import (
     LAM,
     SHADDA,
     PUNCT,
-    SUKUN,
     SUN_LETTERS,
-    WAW_HAMZA,
-    YA_HAMZA,
 )
 from arbtok.stress import stress_ipa
 from arbtok.tokenizer import normalize_unicode
@@ -63,9 +56,6 @@ _ARTICLE = ALIF + LAM
 # Explicit short-vowel harakāt that, when they follow a hamza carrier,
 # already supply the syllable's vowel.
 _SHORT_HARAKAT = {FATHA, DAMMA, KASRA}
-
-# Hamza carriers whose spec grapheme bakes in a default vowel (ʔa / ʔi).
-_HAMZA_CARRIERS = {ALEF_HAMZA_ABOVE, ALEF_HAMZA_BELOW, WAW_HAMZA, YA_HAMZA}
 
 # The full set of harakāt (vowel/sukūn diacritic slots), used to strip a
 # word down to its bare consonantal skeleton in :func:`defers_to_cascade`.
@@ -189,33 +179,6 @@ class WaslRescorer(LatticeRescorer):
         return slot.candidates
 
 
-class HamzaCarrierRescorer(LatticeRescorer):
-    """Strip a hamza carrier's baked vowel before a sukūn or word edge.
-
-    The ar spec maps أ→``ʔa`` and إ→``ʔi``; the ``ar`` engine (1.64) drops
-    the baked vowel when an explicit harakah follows the carrier, so
-    أَمِير → ``ʔamīr`` needs no help here. It does *not* drop it before a
-    sukūn or at a word edge, where the carrier is the bare consonant /ʔ/
-    with no vowel: تَأْثِير → ``taʔθīr`` (carrier + sukūn), نَبَأ →
-    ``nabaʔ`` (word-final). This restores the bare /ʔ/ in exactly those
-    positions. The word-initial إ (alif-hamza-below) is left to
-    :func:`defers_to_cascade` (its waṣl-vs-qaṭʿ reading is lexical).
-    """
-
-    def rescore(
-        self, slot: SegmentSlot, context: RescoreContext,
-    ) -> Sequence[Candidate]:
-        if slot.grapheme not in _HAMZA_CARRIERS:
-            return slot.candidates
-        top = slot.top.ipa
-        if not (top.startswith("ʔ") and len(top) > 1):
-            return slot.candidates
-        nxt = context.next_slot
-        if nxt is None or nxt.grapheme == SUKUN:  # word-final or sukūn
-            return (Candidate(ipa="ʔ", cost=0.0),)
-        return slot.candidates
-
-
 #: Slots the ar spec emits for a yāʾ that continues a glide sequence — a
 #: bare geminate copy or a yāʾ fused with its own harakah. Any of these
 #: directly after a ⟨ِي⟩ mater-lectionis slot proves the yāʾ is consonantal.
@@ -298,7 +261,6 @@ class ConsonantalGlideRescorer(LatticeRescorer):
 DEFAULT_RESCORERS: List[LatticeRescorer] = [
     SunLetterRescorer(),
     WaslRescorer(),
-    HamzaCarrierRescorer(),
     ConsonantalGlideRescorer(),
 ]
 
