@@ -34,8 +34,8 @@ dependencies = [
     "numtag>=0.19.21a1",
     # `extract_timespan` and `start_datetime`, used by `textnorm`.
     "chronologia>=0.43.13a5",
-    # From 0.31.5a1: Arabic `nice_time` reads the hour as a feminine ordinal with fractions and period words.
-    "ovos-date-parser>=0.31.5a1",
+    # From 21.0.0a1: Arabic `nice_time` says «بعد الظهر» for 13:00 to 17:59, the period word that `arbtok.textnorm` reads back and tests pin.
+    "ovos-date-parser>=21.0.0a1",
     # Floor measured against the Arabic readings that `arbtok.textnorm` fallbacks and tests/test_text2spoken_fallbacks.py pin.
     "text2spoken[ar]>=0.0.2a163",
     # `RbnfEngine` and `FormatPurpose`, imported directly, exist from 2.0.0.
