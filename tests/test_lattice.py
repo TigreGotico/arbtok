@@ -114,6 +114,7 @@ def test_gemination(word, expected):
 @pytest.mark.parametrize("word, expected", [
     ("أَمِير", "ʔaˈmiːr"),   # hamza carrier + explicit fatḥa, not ʔaamīr
     ("تَأْثِير", "taʔˈθiːr"),  # carrier + sukūn
+    ("نَبَأ", "ˈnabaʔ"),       # word-final carrier
     ("يَوْم", "ˈjawm"),       # ⟨يَ⟩ onset /ja/, not the /aj/ coda diphthong
     ("بَيْت", "ˈbajt"),       # ⟨َي⟩ coda diphthong retained
 ])

@@ -55,7 +55,7 @@ HAND_PICKED = [
     # ConsonantalGlideRescorer: ⟨ُو⟩ before a vowel slot, geminate wāw and yāʾ
     "قُوِيَ", "حُوِيَ", "هُوِيَ", "دُوِيَ", "بُوى", "بُوُ", "بُوِ", "بُوٰ",
     "نَبِيّ", "عَدُوّ", "قُوَّة", "نُمُوّ", "عَرَبِيَّة",
-    # HamzaCarrierRescorer
+    # the ar spec: hamza carrier before a sukūn or at a word edge
     "سُؤَال", "مَسْؤُول", "رَئِيس", "بِئْر", "شَيْء", "قَرَأ", "مَأْكُول",
     "تَأْثِير", "نَبَأ",
     "سؤال", "مسؤول", "رئيس", "بئر", "شيء", "قرأ", "مأكول",

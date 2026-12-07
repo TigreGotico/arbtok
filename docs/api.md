@@ -311,7 +311,7 @@ contract is diacritized text:
 | --- | --- | --- |
 | `expand` | `arbtok.textnorm.normalize_for_tts` | the text prepared to be spoken |
 | `mark` | `ArbtokDiacritizer` | restore tashkeel, guarded by the lattice, with the written letters kept |
-| `rescore` | `ArbtokRescorers` | sun-letter assimilation, hamzat al-waṣl, hamza carrier, consonantal glide |
+| `rescore` | `ArbtokRescorers` | sun-letter assimilation, hamzat al-waṣl, consonantal glide |
 | `sandhi` | `ArbtokSandhi` | cross-word idghām/iqlāb, pausal case-ending drop, waṣl |
 
 Installing arbtok does not change what orthography2ipa says about Arabic. The
