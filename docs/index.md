@@ -12,10 +12,7 @@ see: README.md, AGENTS.md
 
 arbtok covers Arabic lects only. No leader language (pt-PT, pt-BR, es-CO, fr-FR, it-IT, de-DE, nl-NL, da-DK, kab, hi-IN, bn-IN, mwr) is in scope. [orthography2ipa](https://github.com/TigreGotico/orthography2ipa) covers those languages.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="img/lect-benchmark-dark.svg">
-  <img alt="PER by lect: arbtok diacritized 0.000 to 0.045, arbtok bare 0.05 to 0.18, espeak-ng 0.16 to 0.30." src="img/lect-benchmark.svg">
-</picture>
+![PER by lect: arbtok diacritized 0.000 to 0.045, arbtok bare 0.05 to 0.18, espeak-ng 0.16 to 0.30.](img/lect-benchmark.png)
 
 `img/plot_lect_benchmark.py` makes this figure from `benchmarks/lect_results.json`. The gold is LLM-generated from cited spec rules, so the figure measures agreement with the rules and not native speech. [Per-lect benchmarks](benchmarks.md) gives the full limits.
 

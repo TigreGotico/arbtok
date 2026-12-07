@@ -1,4 +1,4 @@
-"""Draw docs/img/lect-benchmark.svg: WER (the headline) and PER of each lect for the two arbtok arms and espeak-ng.
+"""Draw docs/img/lect-benchmark.png: WER (the headline) and PER of each lect for the two arbtok arms and espeak-ng.
 
 Run from the repo root: python docs/img/plot_lect_benchmark.py
 """
