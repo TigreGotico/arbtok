@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a56](https://github.com/TigreGotico/arbtok/tree/0.0.3a56) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a55...0.0.3a56)
+
+**Merged pull requests:**
+
+- fix: read the afternoon period; drop HamzaCarrierRescorer, the ar spec holds the rule [\#470](https://github.com/TigreGotico/arbtok/pull/470) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a55](https://github.com/TigreGotico/arbtok/tree/0.0.3a55) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a54...0.0.3a55)
