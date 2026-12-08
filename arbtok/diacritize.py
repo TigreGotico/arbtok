@@ -1,7 +1,7 @@
 """Diacritization as a *guarded* step, not a free generation.
 
 Which vowel follows a letter is a morphological and syntactic fact the letters do
-not show, so a model restores it: arbtok's bundled rawi ensemble
+not show, so a model restores it: the rawi ensemble of text2tashkeel
 (:mod:`arbtok._ensemble`). A model can also write a reading the orthography does not
 license, and the phonemizer would transcribe it faithfully. So the model
 **proposes** and the orthography2ipa lattice **disposes**.
@@ -279,15 +279,12 @@ class LatticeDiacritizer:
         waqf: bool = True,
         lexicon: Optional[str] = DEFAULT_LEXICON,
         dialect_lexicon: bool = True,
-        model_path: Optional[str] = None,
-        vocab_path: Optional[str] = None,
+        model: str = "rawi-ensemble",
     ) -> None:
         self.lang = lang
-        #: An alternative rawi export and its class vocabulary, or None for the
-        #: bundled pair. Here so a register-tuned model can be measured against the
-        #: bundled one without editing the library.
-        self.model_path = model_path
-        self.vocab_path = vocab_path
+        #: The text2tashkeel model name; a register-tuned model is registered
+        #: with ``text2tashkeel.register_model`` and named here.
+        self.model = model
         self.waqf = waqf
         self._diacritizer = None
         self._spec = get(lang)
@@ -313,11 +310,11 @@ class LatticeDiacritizer:
     def diacritizer(self):
         if self._diacritizer is None:
             from arbtok._ensemble import get_ensemble
-            self._diacritizer = get_ensemble(self.model_path, self.vocab_path)
+            self._diacritizer = get_ensemble(self.model)
         return self._diacritizer
 
     def _propose(self, word: str) -> str:
-        """The model's reading of *word* — constrained argmax over the bundled
+        """The model's reading of *word* — constrained argmax over the rawi
         ensemble, reduced to its pausal form when ``waqf`` is on (the transform
         the model cannot know: :func:`arbtok.waqf.pausal`)."""
         proposed = self.diacritizer.diacritize(word)

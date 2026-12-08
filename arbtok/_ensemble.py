@@ -16,7 +16,8 @@ The scorer (:mod:`arbtok.fusion`), the guarded generator
 all read this one model — they are decision rules over one distribution.
 
 Decision-time constraints (``text2tashkeel.orthography``): because the
-distribution is available, :meth:`EnsembleDiacritizer.diacritize` masks the
+distribution is available, :meth:`EnsembleDiacritizer.diacritize` (text2tashkeel's
+constrained decode with ``allow_restoration=True``) masks the
 classes the writing contradicts *before* the argmax — the model cannot rewrite a
 letter the writing spells (the madda-destruction class of errors) and cannot
 overwrite a mark a human wrote, because the classes that would do either are
@@ -28,11 +29,7 @@ from __future__ import annotations
 import unicodedata
 from functools import lru_cache
 
-import numpy as np
-from text2tashkeel import (
-    ORTHOGRAPHIC_MARKS, Diacritizer, allowed_classes, pinned_class,
-    register_model, source_marks,
-)
+from text2tashkeel import Diacritizer
 
 #: The text2tashkeel model name of the stitched flagship ensemble.
 DEFAULT_MODEL = "rawi-ensemble"
@@ -50,6 +47,8 @@ class EnsembleDiacritizer:
         # threads=1: multithreaded int8 reductions are not bit-reproducible, and
         # an argmax near-tie then flips from run to run.
         self.model = Diacritizer(model, providers=providers, threads=1)
+        self._restoring = Diacritizer(model, providers=providers, threads=1,
+                                      allow_restoration=True)
         # One call loads the session, so a wrong model fails here.
         self._classes = list(self.model.logits("\u0628")[2])
 
@@ -79,65 +78,24 @@ class EnsembleDiacritizer:
         """Recompose *bare* with one class id per character (NFC)."""
         return self.model.decode(bare, class_ids)
 
-    def _constrained_argmax(self, text: str, bare: str, logits) -> np.ndarray:
-        """Argmax under the orthographic mask of ``text2tashkeel.orthography``.
-
-        The classes that contradict the source are removed BEFORE the argmax: a
-        letter the writing spells (hamza, madda) cannot be rewritten, and a mark
-        a human already wrote is pinned to exactly what is written. Where the
-        writing is silent the model stays free — restoring a hamza to a
-        defectively-spelled alif is its documented job, not a bug.
-        """
-        src_bare, src_marks = source_marks(text, self._normalize)
-        if src_bare != bare or len(src_marks) != len(bare):
-            # The decompositions disagree, so a mask built from one cannot be
-            # trusted against the other. Decide unconstrained rather than guess.
-            return logits.argmax(-1)
-        classes = self.classes
-        out = np.empty(len(bare), dtype=np.int64)
-        for i, ch in enumerate(bare):
-            if not unicodedata.category(ch).startswith("L"):
-                out[i] = 0
-                continue
-            marks = src_marks[i]
-            if marks - ORTHOGRAPHIC_MARKS:
-                # The writing already says it. Pin to exactly what is written.
-                pin = pinned_class(classes, marks)
-                if pin >= 0:
-                    out[i] = pin
-                    continue
-            allowed = allowed_classes(classes, marks, allow_restoration=True, letter=ch)
-            row = logits[i]
-            out[i] = max(allowed, key=lambda j: row[j]) if allowed else 0
-        return out
-
     def diacritize(self, text: str) -> str:
-        """Return *text* with the ensemble's constrained-argmax reading applied.
+        """Return *text* with the ensemble's constrained reading applied.
 
-        The generator's decision rule: mask the classes the writing contradicts,
-        then take the best of what remains (:meth:`_constrained_argmax`)."""
-        bare, logits, _ = self.logits(text)
-        if not bare:
-            return text
-        return self.decode(bare, self._constrained_argmax(text, bare, logits))
+        text2tashkeel masks the classes the writing contradicts before the
+        argmax, lets the model restore a hamza on a silent letter, and keeps
+        each input character, non-Arabic marks included."""
+        return self._restoring.diacritize(text)
 
 
 @lru_cache(maxsize=None)
-def _build_ensemble(model_path, vocab_path) -> EnsembleDiacritizer:
-    if model_path is None:
-        return EnsembleDiacritizer()
-    name = f"arbtok:{model_path}"
-    register_model(name, str(model_path), None if vocab_path is None else str(vocab_path),
-                   arch="stitched")
-    return EnsembleDiacritizer(name)
+def _build_ensemble(model: str) -> EnsembleDiacritizer:
+    return EnsembleDiacritizer(model)
 
 
-def get_ensemble(model_path=None, vocab_path=None) -> EnsembleDiacritizer:
+def get_ensemble(model: str = DEFAULT_MODEL) -> EnsembleDiacritizer:
     """A shared, lazily-built ensemble reader (one session per model).
 
-    With no paths it reads text2tashkeel's ``rawi-ensemble``. *model_path* and
-    *vocab_path* name another stitched export with pre-argmax logits over the
-    same class vocabulary; it is registered in text2tashkeel under the path.
-    Cached per (model_path, vocab_path), so the default pair builds one reader.
-    """
-    return _build_ensemble(model_path, vocab_path)
+    *model* is a text2tashkeel model name; a caller with its own stitched export
+    registers it with ``text2tashkeel.register_model`` and passes that name."""
+    # A positional cache key: get_ensemble() and get_ensemble(DEFAULT_MODEL) share one reader.
+    return _build_ensemble(model)
