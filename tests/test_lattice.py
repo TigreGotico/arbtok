@@ -304,3 +304,12 @@ def test_wasl_keeps_the_glottal_reading_behind_the_helper_vowel(word):
 def test_wasl_still_chooses_the_helper_vowel(word, expected):
     """The guard: keeping the alternative must not change what is chosen."""
     assert word_ipa(word, "ar") == expected
+
+
+def test_a_word_initial_article_keeps_the_lects_own_reading():
+    """Cairene reads the article /il-/ (Abdel-Massih et al. 1979, vol. 3); the
+    spec's sun rules give that reading, and the rescorer must not write /a/ over
+    it. Behind a proclitic the spec rules do not fire, so the rescorer still acts."""
+    assert word_ipa("الشمس", "arz-EG") == "ˈiʃʃms"
+    assert word_ipa("الشمس", "arb") == "ˈaʃʃms"
+    assert word_ipa("والشمس", "arz-EG") == "ˈwaʃms"
