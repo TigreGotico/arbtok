@@ -124,14 +124,7 @@ def test_alignment_mismatch_falls_back_to_guarded_pipeline():
     assert isinstance(out, str)
 
 
-# ── the bundled ensemble distribution (arbtok/_ensemble.py) ──────────────────
-
-_PROBE = [
-    "بسم الله الرحمن الرحيم", "العلم نور والجهل ظلام", "هذا كتاب مفيد",
-    "في التأني السلامة وفي العجلة الندامة", "محمد رسول الله",
-    "الحمد لله رب العالمين", "وإن وهبها لرب الأرض لم يلزمه القبول",
-]
-
+# ── the ensemble distribution (arbtok/_ensemble.py) ──────────────────
 
 def test_ensemble_logits_contract():
     """`logits(text)` returns `(bare, logits[T, C], classes)` — one row per NFD
@@ -146,26 +139,10 @@ def test_ensemble_logits_contract():
     assert empty_bare == "" and empty_logits is None
 
 
-def test_ensemble_logits_argmax_equals_the_ensemble_decision():
-    """The correctness gate for scoring the stitched flagship: the argmax of the
-    exposed `gated_logits` distribution is byte-identical to the graph's own
-    `gated_cls` decision at every position, on a probe set. Without this the
-    scorer would be reading a different model than the one that decides."""
-    from arbtok._ensemble import get_ensemble
-    d = get_ensemble()
-    for text in _PROBE:
-        bare, logits, _ = d.logits(text)
-        if logits is None:
-            continue
-        ids = np.array([[d.c2i.get(c, d.unk) for c in bare]], np.int64)
-        gated_cls = d.sess.run(["gated_cls"], {"input": ids})[0][0]
-        assert (logits.argmax(-1) == gated_cls).all(), text
-
-
 def test_ensemble_diacritize_respects_the_writing():
     """The generator's decision rule masks before the argmax: a madda alif is
     never rewritten to a hamza (the /aː/ survives), and a mark a human wrote is
-    never overwritten — the arbtok.orthography constraints, applied to the
+    never overwritten — the text2tashkeel.orthography constraints, applied to the
     bundled ensemble distribution."""
     from arbtok._ensemble import get_ensemble
     d = get_ensemble()

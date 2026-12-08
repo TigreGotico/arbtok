@@ -220,9 +220,9 @@ class FusionDiacritizer:
 
         Returns a list (``None`` = free, ``int`` = pinned class id,
         ``set`` = allowed class ids), or ``None`` when the decompositions
-        disagree and no mask can be trusted (see arbtok.orthography).
+        disagree and no mask can be trusted (see ``text2tashkeel.orthography``).
         """
-        from arbtok.orthography import (
+        from text2tashkeel import (
             ORTHOGRAPHIC_MARKS, allowed_classes, pinned_class, source_marks,
         )
         src_bare, src_marks = source_marks(word, self.diacritizer._normalize)
@@ -239,7 +239,8 @@ class FusionDiacritizer:
                 pins.append(pin if pin >= 0 else None)
                 continue
             if marks:                            # spelled hamza/madda: restricted
-                pins.append(set(allowed_classes(classes, marks)))
+                pins.append(set(allowed_classes(classes, marks, allow_restoration=True,
+                                                letter=ch)))
                 continue
             # Silent: the model picks the vowel. It may also RESTORE a hamza the
             # writer omitted -- but only on alif, which is the case the restoration
@@ -247,7 +248,8 @@ class FusionDiacritizer:
             # a restored hamza is not a missing mark, it is a different letter: the
             # mater lectionis of الموديل becomes ؤ and the long [uː] is read [ʔ].
             pins.append(set(allowed_classes(classes, marks,
-                                            allow_restoration=ch in _HAMZA_SEATS)))
+                                            allow_restoration=ch in _HAMZA_SEATS,
+                                            letter=ch)))
         return pins
 
     def _beam_search(self, bare_word: str, word_logits: np.ndarray,

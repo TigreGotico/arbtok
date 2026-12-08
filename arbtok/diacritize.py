@@ -6,7 +6,7 @@ not show, so a model restores it: arbtok's bundled rawi ensemble
 license, and the phonemizer would transcribe it faithfully. So the model
 **proposes** and the orthography2ipa lattice **disposes**.
 
-The ensemble decodes under an orthographic constraint (:mod:`arbtok.orthography`,
+The ensemble decodes under an orthographic constraint (``text2tashkeel.orthography``,
 applied in :mod:`arbtok._ensemble`): it cannot rewrite a letter the writing spells
 or overwrite a mark a human wrote. Before the model, :mod:`arbtok.lexicon` answers
 the words somebody has written down, because which vowels a word carries is a

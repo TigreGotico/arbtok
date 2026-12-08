@@ -1,9 +1,8 @@
 """Diacritization (tashkeel) via the bundled rawi ensemble.
 
-arbtok is self-contained: diacritization runs on the stitched rawi ensemble ONNX
-shipped inside the wheel (:mod:`arbtok._ensemble` — onnxruntime + numpy, no
-network, no external diacritization package). ``TashkeelDiacritizer`` is a thin
-convenience wrapper over it.
+Diacritization runs on the stitched rawi ensemble of text2tashkeel
+(:mod:`arbtok._ensemble`); the model file is in the text2tashkeel wheel, so it
+needs no network. ``TashkeelDiacritizer`` is a thin convenience wrapper over it.
 
 ``pausal=True`` drops the word-final case and mood endings (iʿrāb), leaving the
 pausal form that is actually spoken — the model restores the full endings, which
