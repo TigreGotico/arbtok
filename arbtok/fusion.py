@@ -75,6 +75,19 @@ _HAMZA_SEATS = frozenset("\u0627")
 
 __all__ = ["FusionDiacritizer", "Hypothesis", "logprobs"]
 
+
+def _split_symbols(word: str) -> List[str]:
+    """*word* as alternating letter runs and single Unicode symbols (``So``):
+    run, symbol, run, ... A run may be empty."""
+    pieces, start = [], 0
+    for i, ch in enumerate(word):
+        if unicodedata.category(ch) == "So":
+            pieces += [word[start:i], ch]
+            start = i + 1
+    pieces.append(word[start:])
+    return pieces
+
+
 def _has_arabic_letter(word: str) -> bool:
     return any(unicodedata.category(c).startswith("L") and unicodedata.name(c, "").startswith("ARABIC")
                for c in word)
@@ -169,12 +182,8 @@ class FusionDiacritizer:
         return self._diacritizer
 
     def _is_licensed(self, word: str) -> bool:
-        # A Unicode symbol (emoji, ★) is kept in the output but is not
-        # orthography, so the tokenizer is not asked to license it.
-        letters = "".join(c for c in normalize_unicode(word)
-                          if unicodedata.category(c) != "So")
         try:
-            tokens = self._tokenizer.tokenize(letters)
+            tokens = self._tokenizer.tokenize(normalize_unicode(word))
         except Exception:
             return False
         return all(t.kind is not TokenKind.UNKNOWN for t in tokens)
@@ -423,7 +432,9 @@ class FusionDiacritizer:
         # Align by the non-empty words only; a mismatch means the safe thing is
         # the per-word guarded pipeline.
         orig_nonempty = [w for w in orig_words if w.strip()]
-        if logits is None or len(bare_words) != len(orig_nonempty):
+        if logits is None or len(bare_words) != len(orig_nonempty) or any(
+                _split_symbols(w)[1::2] != _split_symbols(b)[1::2]
+                for w, (b, _) in zip(orig_nonempty, bare_words)):
             from arbtok.diacritize import LatticeDiacritizer
             guard = LatticeDiacritizer(lang=self.lang, waqf=self.waqf,
                                        lexicon=None if self.lexicon is None
@@ -440,8 +451,22 @@ class FusionDiacritizer:
                     continue
                 bare_word, start = bare_words[bi]
                 bi += 1
-                wl = logits[start:start + len(bare_word)]
-                out.append(self._fuse_word(w, bare_word, wl))
+                orig_runs = _split_symbols(w)
+                if len(orig_runs) == 1:
+                    wl = logits[start:start + len(bare_word)]
+                    out.append(self._fuse_word(w, bare_word, wl))
+                    continue
+                # A symbol is a boundary, as a space is: fuse each letter run alone.
+                pieces = []
+                for i, (orig_run, bare_run) in enumerate(
+                        zip(orig_runs, _split_symbols(bare_word))):
+                    if i % 2 or not bare_run:
+                        pieces.append(orig_run)
+                    else:
+                        wl = logits[start:start + len(bare_run)]
+                        pieces.append(self._fuse_word(orig_run, bare_run, wl))
+                    start += len(bare_run)
+                out.append("".join(pieces))
         finally:
             self._context_words = None
         return " ".join(out)

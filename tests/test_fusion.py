@@ -217,3 +217,32 @@ def test_symbol_between_words_keeps_both_spaces():
     assert out.count(" ") == 2, out
     assert "".join(c for c in out if c not in _HARAKAT) == "كتاب 🙂 جميل"
     assert _HARAKAT & set(out.split(" ")[0]) and _HARAKAT & set(out.split(" ")[2])
+
+
+def test_symbol_inside_a_word_is_a_boundary(monkeypatch):
+    """A symbol splits the word as a space does: each letter run is fused alone,
+    and the licence check does not accept a word that holds a symbol."""
+    f = FusionDiacritizer("ar")
+    assert not f._is_licensed("كَتَاب🙂")
+    runs = []
+    fuse = f._fuse_word
+    monkeypatch.setattr(f, "_fuse_word",
+                        lambda w, b, wl: runs.append((w, b, len(wl))) or fuse(w, b, wl))
+    out = f.diacritize("كت🙂اب")
+    assert runs == [("كت", "كت", 2), ("اب", "اب", 2)]
+    assert "".join(c for c in out if c not in _HARAKAT) == "كت🙂اب"
+    assert out == "كَت🙂اب"
+
+
+@pytest.mark.parametrize("word, before, after", [
+    ("🙂كتاب", "🙂", ""),
+    ("كتاب🙂!", "", "🙂!"),
+])
+def test_symbol_at_a_word_edge_leaves_the_word_reading(word, before, after):
+    f = FusionDiacritizer("ar")
+    assert f.diacritize(word) == before + f.diacritize("كتاب") + after
+    assert f.diacritize("كتاب") == "كِتَاب"
+
+
+def test_word_of_symbols_only_is_unchanged():
+    assert FusionDiacritizer("ar").diacritize("🙂★") == "🙂★"
