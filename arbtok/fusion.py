@@ -41,7 +41,7 @@ The design, concretely:
    vowels the dialect targets would drop at pause anyway.
 
 The lexicon is consulted first: a written-down word is a lexical fact, not a thing
-to score. The bundled ensemble (:mod:`arbtok._ensemble`) knows nothing of lattices;
+to score. The rawi ensemble (:mod:`arbtok._ensemble`) knows nothing of lattices;
 this module is the one place that knows both it and orthography2ipa.
 """
 

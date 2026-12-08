@@ -115,8 +115,8 @@ spec. Cross-word sandhi is separate from the word lattice. Clitic joining,
 cross-word waṣl elision, tanwīn pausal forms, tāʾ marbūṭa and the idgham and
 iqlab nasal assimilation all live in the sentence-level orchestration. The
 `sandhi` field of the o2i `Pipeline` exposes them to plain orthography2ipa
-(`arbtok/o2i_plugins.py`, see [api.md](api.md)). The bundled rawi ensemble
-diacritizes bare text first, inside the wheel.
+(`arbtok/o2i_plugins.py`, see [api.md](api.md)). The rawi ensemble of
+text2tashkeel diacritizes bare text first, with no download.
 
 ## Related projects
 

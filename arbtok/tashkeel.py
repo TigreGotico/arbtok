@@ -1,4 +1,4 @@
-"""Diacritization (tashkeel) via the bundled rawi ensemble.
+"""Diacritization (tashkeel) via the rawi ensemble of text2tashkeel.
 
 Diacritization runs on the stitched rawi ensemble of text2tashkeel
 (:mod:`arbtok._ensemble`); the model file is in the text2tashkeel wheel, so it
@@ -21,7 +21,7 @@ class TashkeelError(Exception):
 
 
 class TashkeelDiacritizer:
-    """Add diacritics to Arabic text, using the bundled rawi ensemble.
+    """Add diacritics to Arabic text, using the rawi ensemble of text2tashkeel.
 
     The decision is a constrained argmax over the ensemble distribution: the
     model cannot rewrite a letter the writing spells and cannot overwrite a mark

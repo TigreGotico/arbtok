@@ -1,7 +1,7 @@
 # Diacritization (tashkeel)
 
 <!-- agent-hint
-covers: how arbtok restores diacritics: the bundled model, the stem lexicon and the closed-class lexicon
+covers: how arbtok restores diacritics: the text2tashkeel rawi model, the stem lexicon and the closed-class lexicon
 source: arbtok/diacritize.py, arbtok/tashkeel.py, arbtok/lexicon.py, arbtok/dialect_lexicon.py, arbtok/_ensemble.py
 generated: no
 verify: .venv/bin/python scripts/check_docs_examples.py docs/tashkeel.md

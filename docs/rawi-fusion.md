@@ -17,8 +17,8 @@ The model file is in the text2tashkeel wheel.
 
 To our knowledge, arbtok is the only Arabic phonemizer whose diacritization is
 dialect-aware. Other pipelines run an MSA-trained diacritizer and then
-phonemize whatever it wrote. arbtok turns that pipeline around. The bundled rawi
-ensemble exposes its per-character **distribution**, and arbtok scores that
+phonemize whatever it wrote. arbtok turns that pipeline around. The rawi
+ensemble of text2tashkeel exposes its per-character **distribution**, and arbtok scores that
 distribution against the phonological licensing of **each variety**: the
 orthography2ipa grapheme table and the allophone rules of the target lect. The
 chosen tashkeel is the most probable reading of the model that the orthography
@@ -45,7 +45,7 @@ has the full table.
 
 ## The problem
 
-arbtok restores tashkeel with a model (the bundled rawi ensemble) and then
+arbtok restores tashkeel with a model (the rawi ensemble of text2tashkeel) and then
 phonemizes the result with orthography2ipa's lattice. The plain generator path
 (`fusion=False`) runs these in strict sequence: rawi writes **one** vocalized
 string, the lattice **checks** it, and a word whose single guess the variety's
@@ -197,7 +197,7 @@ mean is a real dialect win, not a wash.
 
 ## Why fusion is the default
 
-Fusion scores the bundled ensemble's distribution under the variety's own
+Fusion scores the rawi ensemble's distribution under the variety's own
 licensing and beats the plain generator's mean bare-input PER (0.189 vs 0.193),
 with the margin on the dialect-divergent lects it is built for. It costs no extra
 model calls, the ensemble runs once per sentence and every hypothesis is a tensor
