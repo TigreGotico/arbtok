@@ -26,7 +26,6 @@ never choosable at all.
 
 from __future__ import annotations
 
-import unicodedata
 from functools import lru_cache
 
 from text2tashkeel import Diacritizer
@@ -38,9 +37,9 @@ DEFAULT_MODEL = "rawi-ensemble"
 class EnsembleDiacritizer:
     """Read a stitched rawi ensemble through text2tashkeel.
 
-    rawi normalizes to NFD (أ → ا + hamza) and drops Unicode symbol (``So``)
-    characters; marks (category ``Mn``) are stripped so the model always predicts
-    from a bare skeleton, and are re-applied only to letters (``L*``).
+    rawi normalizes to NFD (أ → ا + hamza) and keeps every other character;
+    marks (category ``Mn``) are stripped so the model always predicts from a bare
+    skeleton, and are re-applied only to letters (``L*``).
     """
 
     def __init__(self, model: str = DEFAULT_MODEL, providers=None) -> None:
@@ -56,13 +55,6 @@ class EnsembleDiacritizer:
     def classes(self):
         """The diacritic-class strings, indexed by class id."""
         return self._classes
-
-    @staticmethod
-    def _normalize(text: str) -> str:
-        return "".join(
-            c for c in unicodedata.normalize("NFD", text)
-            if unicodedata.category(c) != "So"
-        )
 
     def logits(self, text: str):
         """Return ``(bare, logits[T, C], classes)`` — the raw distribution, before

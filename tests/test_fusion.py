@@ -191,3 +191,29 @@ def test_ensemble_inference_is_deterministic():
         bare, logits, _ = d.logits("وإن وهبها لرب الأرض لم يلزمه القبول")
         outs.append(logits.tobytes())
     assert outs[0] == outs[1] == outs[2]
+
+
+_HARAKAT = set("ًٌٍَُِّْ")
+
+
+@pytest.mark.parametrize("word, symbol, expected", [
+    ("كتاب🙂", "🙂", "كِتَاب🙂"),
+    ("مرحبا★", "★", "مَرْحَبَا★"),
+])
+def test_symbol_in_a_word_keeps_its_place_and_the_word_is_marked(word, symbol, expected):
+    """A Unicode symbol (category So) stays in the output at its place, and the
+    letters next to it are still diacritized."""
+    out = FusionDiacritizer("ar").diacritize(word)
+    assert _HARAKAT & set(out), out
+    assert out.endswith(symbol), out
+    assert "".join(c for c in out if c not in _HARAKAT) == word
+    assert out == expected
+
+
+def test_symbol_between_words_keeps_both_spaces():
+    from arbtok.tashkeel import TashkeelDiacritizer
+    out = TashkeelDiacritizer().diacritize("كتاب 🙂 جميل")
+    assert out.split(" ")[1] == "🙂", out
+    assert out.count(" ") == 2, out
+    assert "".join(c for c in out if c not in _HARAKAT) == "كتاب 🙂 جميل"
+    assert _HARAKAT & set(out.split(" ")[0]) and _HARAKAT & set(out.split(" ")[2])

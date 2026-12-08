@@ -169,8 +169,12 @@ class FusionDiacritizer:
         return self._diacritizer
 
     def _is_licensed(self, word: str) -> bool:
+        # A Unicode symbol (emoji, ★) is kept in the output but is not
+        # orthography, so the tokenizer is not asked to license it.
+        letters = "".join(c for c in normalize_unicode(word)
+                          if unicodedata.category(c) != "So")
         try:
-            tokens = self._tokenizer.tokenize(normalize_unicode(word))
+            tokens = self._tokenizer.tokenize(letters)
         except Exception:
             return False
         return all(t.kind is not TokenKind.UNKNOWN for t in tokens)
@@ -225,7 +229,7 @@ class FusionDiacritizer:
         from text2tashkeel import (
             ORTHOGRAPHIC_MARKS, allowed_classes, pinned_class, source_marks,
         )
-        src_bare, src_marks = source_marks(word, self.diacritizer._normalize)
+        src_bare, src_marks = source_marks(word, lambda t: unicodedata.normalize("NFD", t))
         if src_bare != bare_word or len(src_marks) != len(bare_word):
             return None
         classes = self.diacritizer.classes
