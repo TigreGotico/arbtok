@@ -23,8 +23,8 @@ pip install --pre arbtok
 
 That pulls the runtime deps (`numpy`, `onnxruntime`, `orthography2ipa`,
 `quebra-frases`, `linguatag`, `ovos-number-parser`, `numtag`, `ovos-date-parser`, `chronologia`,
-`unicode-rbnf`, `ovos-utils`, `ovos-config`, `huggingface_hub`) and the bundled rawi diacritizer
-ensemble. `arbtok.__version__` is the installed version.
+`unicode-rbnf`, `ovos-utils`, `ovos-config`, `huggingface_hub`, `text2tashkeel`). The
+text2tashkeel wheel holds the rawi diacritizer ensemble. `arbtok.__version__` is the installed version.
 
 `pip install arbtok` without `--pre` gives the latest stable release, which can
 lag behind the features that these pages describe.

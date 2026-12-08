@@ -46,6 +46,8 @@ dependencies = [
     # From 9.1.1a2: the ar spec holds the hamza-carrier rule and the Classical sun-letter article rules; tests/data/ipa_golden.tsv is pinned to it.
     "orthography2ipa>=9.1.1a2",
     "huggingface_hub",
+    # From 6.1.0a1: the rawi-ensemble `logits`/`decode` contract, the orthography constraints with `letter`, and `threads=1`.
+    "text2tashkeel>=6.1.0a1",
 ]
 
 [tool.setuptools.dynamic]
@@ -71,10 +73,9 @@ Issues = "https://github.com/TigreGotico/arbtok/issues"
 include = ["arbtok*"]
 
 [tool.setuptools.package-data]
-# The stitched rawi ensemble ONNX (+ its vocab) that fusion scores directly,
-# and the hand-authored per-lect closed-class lexicons (Apache-2.0-clean,
+# The hand-authored per-lect closed-class lexicons (Apache-2.0-clean,
 # bundled rather than fetched — see arbtok.dialect_lexicon).
-arbtok = ["models/*.onnx", "models/*.json", "data/phone_plans.json", "data/rank_ordinals.tsv", "data/feminine_counted_nouns.tsv",
+arbtok = ["data/phone_plans.json", "data/rank_ordinals.tsv", "data/feminine_counted_nouns.tsv",
           "data/lexicons/*.tsv",
           "data/donor_lexicons/*.tsv", "data/tts_lexicons/*.tsv", "data/loom/*.json",
           "data/term_lexicons/*.tsv", "data/term_lexicons/*.json"]
