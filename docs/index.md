@@ -38,7 +38,7 @@ The pages below follow the reading order, from the first call to the internals a
 |---|---|
 | [Quickstart](quickstart.md) | Install arbtok and phonemize a first Arabic sentence, bare or in a dialect |
 | [Overview](overview.md) | What arbtok adds over orthography2ipa, the three capabilities and the word lattice |
-| [Diacritization](tashkeel.md) | How the bundled model and the stem lexicon restore the missing short vowels |
+| [Diacritization](tashkeel.md) | How the text2tashkeel rawi model and the stem lexicon restore the missing short vowels |
 | [Rawi-lattice fusion](rawi-fusion.md) | How the diacritizer scores the readings that a variety's orthography admits |
 | [Varieties](dialects.md) | How a language tag resolves to a variety, and where each variety's phonology comes from |
 | [Waqf](waqf.md) | The pausal and full registers, and what a dialect lect keeps |

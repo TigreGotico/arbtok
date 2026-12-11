@@ -5,7 +5,7 @@
     'kiˈtaːb dʒaˈmiːl'
 
 - ``normalize``: Unicode and diacritic order, numbers and dates as words, and
-  tashkeel restored on bare text by the bundled rawi ensemble (on failure the
+  tashkeel restored on bare text by the rawi ensemble of text2tashkeel (on failure the
   text passes through undiacritized).
 - ``transcribe_word``: an isolated word goes through the shared lattice, arbtok's
   rescorers (:mod:`arbtok.lattice`) and the variety's ``allophone_rules``. A word

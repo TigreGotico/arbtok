@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: the gap arbtok closes in orthography2ipa, the three capabilities of the engine, the word lattice underneath and the sibling projects
-source: arbtok/plugin.py, arbtok/lattice.py, arbtok/sandhi.py, arbtok/o2i_plugins.py, arbtok/_ensemble.py, tools/build_ensemble_logits_onnx.py, scripts/benchmark_gold20.py
+source: arbtok/plugin.py, arbtok/lattice.py, arbtok/sandhi.py, arbtok/o2i_plugins.py, arbtok/_ensemble.py, scripts/benchmark_gold20.py
 generated: no
 verify: .venv/bin/python scripts/check_docs_examples.py docs/overview.md
 see: tashkeel.md, rawi-fusion.md, dialects.md, waqf.md
@@ -17,13 +17,12 @@ unwritten. arbtok closes that gap.
 
 arbtok sits on the o2i lattice and adds the layer that o2i leaves out:
 
-- **A bundled neural diacritizer (rawi).** The rawi ensemble comes from
+- **A neural diacritizer (rawi).** The rawi ensemble comes from
   [text2tashkeel](https://github.com/TigreGotico/text2tashkeel), a diacritization
-  library with a family of ONNX models. arbtok stitches the ensemble into one
-  4.9 MB logits ONNX file inside the wheel (`arbtok/_ensemble.py`, built by
-  `tools/build_ensemble_logits_onnx.py`). arbtok has no runtime dependency on
-  text2tashkeel, and the model needs no network. This lets arbtok read the
-  undiacritized text that a person types.
+  library with a family of ONNX models. arbtok reads the `rawi-ensemble` model
+  and its orthography constraints from text2tashkeel (`arbtok/_ensemble.py`).
+  The model file is in the text2tashkeel wheel, so it needs no network. This
+  lets arbtok read the undiacritized text that a person types.
 - **Dialect-aware fusion, cross-word sandhi, loanword nativization and a waqf
   register switch.** These are the sentence-level, variety-specific phonology
   that the sections below describe.
@@ -116,8 +115,8 @@ spec. Cross-word sandhi is separate from the word lattice. Clitic joining,
 cross-word waṣl elision, tanwīn pausal forms, tāʾ marbūṭa and the idgham and
 iqlab nasal assimilation all live in the sentence-level orchestration. The
 `sandhi` field of the o2i `Pipeline` exposes them to plain orthography2ipa
-(`arbtok/o2i_plugins.py`, see [api.md](api.md)). The bundled rawi ensemble
-diacritizes bare text first, inside the wheel.
+(`arbtok/o2i_plugins.py`, see [api.md](api.md)). The rawi ensemble of
+text2tashkeel diacritizes bare text first, with no download.
 
 ## Related projects
 

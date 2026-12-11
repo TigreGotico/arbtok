@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a58](https://github.com/TigreGotico/arbtok/tree/0.0.3a58) (2026-12-08)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a57...0.0.3a58)
+
+**Merged pull requests:**
+
+- refactor!: read the rawi ensemble and its constraints from text2tashkeel [\#476](https://github.com/TigreGotico/arbtok/pull/476) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a57](https://github.com/TigreGotico/arbtok/tree/0.0.3a57) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a56...0.0.3a57)
@@ -330,10 +338,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a15...0.0.3a16)
 
-**Merged pull requests:**
-
-- feat: read spoken\_forms numbers, dates and clock times through text2spoken [\#346](https://github.com/TigreGotico/arbtok/pull/346) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.3a15](https://github.com/TigreGotico/arbtok/tree/0.0.3a15) (2026-11-24)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a14...0.0.3a15)
@@ -397,10 +401,6 @@
 ## [0.0.3a7](https://github.com/TigreGotico/arbtok/tree/0.0.3a7) (2026-11-19)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a6...0.0.3a7)
-
-**Merged pull requests:**
-
-- fix\(gold\): pin Chadian "email" as iːmeːl under orthography2ipa 7.124 [\#347](https://github.com/TigreGotico/arbtok/pull/347) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.3a6](https://github.com/TigreGotico/arbtok/tree/0.0.3a6) (2026-11-18)
 

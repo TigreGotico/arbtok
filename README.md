@@ -38,7 +38,7 @@ print(ArbtokG2PPlugin(lang="ar-TN").transcribe(bare))
 |------|---------|
 | [Quickstart](docs/quickstart.md) | Install, install notes, a first call in a dialect |
 | [Overview](docs/overview.md) | What arbtok adds over orthography2ipa, the capabilities, the word lattice |
-| [Diacritization](docs/tashkeel.md) | The bundled model and the stem lexicon |
+| [Diacritization](docs/tashkeel.md) | The text2tashkeel rawi model and the stem lexicon |
 | [Rawi-lattice fusion](docs/rawi-fusion.md) | Dialect-aware tashkeel |
 | [Varieties](docs/dialects.md) | Language tags, per-lect phonology, loanword nativization |
 | [Waqf](docs/waqf.md) | The register switch |

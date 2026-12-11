@@ -1,6 +1,6 @@
 # arbtok: agent guide
 
-`arbtok` is a Python package that turns Arabic text into IPA for Modern Standard Arabic, Classical Arabic and 30 or more regional varieties. It builds on the orthography2ipa lattice, and it adds a bundled diacritizer, dialect-aware fusion scoring, cross-word sandhi, loanword nativization and text normalization.
+`arbtok` is a Python package that turns Arabic text into IPA for Modern Standard Arabic, Classical Arabic and 30 or more regional varieties. It builds on the orthography2ipa lattice, and it adds a diacritizer (the rawi ensemble of text2tashkeel), dialect-aware fusion scoring, cross-word sandhi, loanword nativization and text normalization.
 
 The documentation starts at [docs/index.md](docs/index.md).
 

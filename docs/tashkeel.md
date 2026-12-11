@@ -1,27 +1,26 @@
 # Diacritization (tashkeel)
 
 <!-- agent-hint
-covers: how arbtok restores diacritics: the bundled model, the stem lexicon and the closed-class lexicon
+covers: how arbtok restores diacritics: the text2tashkeel rawi model, the stem lexicon and the closed-class lexicon
 source: arbtok/diacritize.py, arbtok/tashkeel.py, arbtok/lexicon.py, arbtok/dialect_lexicon.py, arbtok/_ensemble.py
 generated: no
 verify: .venv/bin/python scripts/check_docs_examples.py docs/tashkeel.md
 see: rawi-fusion.md, dialects.md, api.md
 -->
 
-Arabic in the wild is written without short vowels. The phonemizer needs them, no diacritics means no vowels to emit. arbtok restores diacritics with a model it
-**bundles**: the rawi stitched ensemble, one 4.9 MB int8 ONNX inside the wheel
-(`arbtok/_ensemble.py`, onnxruntime + numpy, no PyTorch, no network, no external
-diacritization package. It also restores hamza and the dagger-alef).
+Arabic in the wild is written without short vowels. The phonemizer needs them, no diacritics means no vowels to emit. arbtok restores diacritics with the
+`rawi-ensemble` model of text2tashkeel: the rawi stitched ensemble, one 4.9 MB int8
+ONNX inside the text2tashkeel wheel (`arbtok/_ensemble.py`, onnxruntime + numpy,
+no PyTorch, no network. It also restores hamza and the dagger-alef).
 
 The model's weights are the TigreGotico rawi family (rawi-v2 gate + rawi-v3
 value head, Apache-2.0, published on PyPI in the `text2tashkeel` wheel). The
-bundled re-export also emits the pre-argmax **distribution**, which is
+re-export also emits the pre-argmax **distribution**, which is
 what makes the dialect-aware fusion scorer possible
 ([rawi-fusion.md](rawi-fusion.md)) and lets the generator mask the classes the
 writing contradicts *before* the argmax, a letter the writing spells is never
-rewritten and a human's marks are never overwritten (`arbtok/orthography.py`).
-`tools/build_ensemble_logits_onnx.py` reproduces the artifact and asserts that
-the exposed distribution's argmax equals the graph's own decision.
+rewritten and a human's marks are never overwritten (`text2tashkeel.orthography`).
+text2tashkeel owns the model, its build tool and the constraint functions.
 
 ## `TashkeelDiacritizer`
 

@@ -41,7 +41,7 @@ The design, concretely:
    vowels the dialect targets would drop at pause anyway.
 
 The lexicon is consulted first: a written-down word is a lexical fact, not a thing
-to score. The bundled ensemble (:mod:`arbtok._ensemble`) knows nothing of lattices;
+to score. The rawi ensemble (:mod:`arbtok._ensemble`) knows nothing of lattices;
 this module is the one place that knows both it and orthography2ipa.
 """
 
@@ -74,6 +74,19 @@ from arbtok.waqf import pausal
 _HAMZA_SEATS = frozenset("\u0627")
 
 __all__ = ["FusionDiacritizer", "Hypothesis", "logprobs"]
+
+
+def _split_symbols(word: str) -> List[str]:
+    """*word* as alternating letter runs and single Unicode symbols (``So``):
+    run, symbol, run, ... A run may be empty."""
+    pieces, start = [], 0
+    for i, ch in enumerate(word):
+        if unicodedata.category(ch) == "So":
+            pieces += [word[start:i], ch]
+            start = i + 1
+    pieces.append(word[start:])
+    return pieces
+
 
 def _has_arabic_letter(word: str) -> bool:
     return any(unicodedata.category(c).startswith("L") and unicodedata.name(c, "").startswith("ARABIC")
@@ -220,12 +233,12 @@ class FusionDiacritizer:
 
         Returns a list (``None`` = free, ``int`` = pinned class id,
         ``set`` = allowed class ids), or ``None`` when the decompositions
-        disagree and no mask can be trusted (see arbtok.orthography).
+        disagree and no mask can be trusted (see ``text2tashkeel.orthography``).
         """
-        from arbtok.orthography import (
+        from text2tashkeel import (
             ORTHOGRAPHIC_MARKS, allowed_classes, pinned_class, source_marks,
         )
-        src_bare, src_marks = source_marks(word, self.diacritizer._normalize)
+        src_bare, src_marks = source_marks(word, lambda t: unicodedata.normalize("NFD", t))
         if src_bare != bare_word or len(src_marks) != len(bare_word):
             return None
         classes = self.diacritizer.classes
@@ -239,7 +252,8 @@ class FusionDiacritizer:
                 pins.append(pin if pin >= 0 else None)
                 continue
             if marks:                            # spelled hamza/madda: restricted
-                pins.append(set(allowed_classes(classes, marks)))
+                pins.append(set(allowed_classes(classes, marks, allow_restoration=True,
+                                                letter=ch)))
                 continue
             # Silent: the model picks the vowel. It may also RESTORE a hamza the
             # writer omitted -- but only on alif, which is the case the restoration
@@ -247,7 +261,8 @@ class FusionDiacritizer:
             # a restored hamza is not a missing mark, it is a different letter: the
             # mater lectionis of الموديل becomes ؤ and the long [uː] is read [ʔ].
             pins.append(set(allowed_classes(classes, marks,
-                                            allow_restoration=ch in _HAMZA_SEATS)))
+                                            allow_restoration=ch in _HAMZA_SEATS,
+                                            letter=ch)))
         return pins
 
     def _beam_search(self, bare_word: str, word_logits: np.ndarray,
@@ -417,7 +432,9 @@ class FusionDiacritizer:
         # Align by the non-empty words only; a mismatch means the safe thing is
         # the per-word guarded pipeline.
         orig_nonempty = [w for w in orig_words if w.strip()]
-        if logits is None or len(bare_words) != len(orig_nonempty):
+        if logits is None or len(bare_words) != len(orig_nonempty) or any(
+                _split_symbols(w)[1::2] != _split_symbols(b)[1::2]
+                for w, (b, _) in zip(orig_nonempty, bare_words)):
             from arbtok.diacritize import LatticeDiacritizer
             guard = LatticeDiacritizer(lang=self.lang, waqf=self.waqf,
                                        lexicon=None if self.lexicon is None
@@ -434,8 +451,22 @@ class FusionDiacritizer:
                     continue
                 bare_word, start = bare_words[bi]
                 bi += 1
-                wl = logits[start:start + len(bare_word)]
-                out.append(self._fuse_word(w, bare_word, wl))
+                orig_runs = _split_symbols(w)
+                if len(orig_runs) == 1:
+                    wl = logits[start:start + len(bare_word)]
+                    out.append(self._fuse_word(w, bare_word, wl))
+                    continue
+                # A symbol is a boundary, as a space is: fuse each letter run alone.
+                pieces = []
+                for i, (orig_run, bare_run) in enumerate(
+                        zip(orig_runs, _split_symbols(bare_word))):
+                    if i % 2 or not bare_run:
+                        pieces.append(orig_run)
+                    else:
+                        wl = logits[start:start + len(bare_run)]
+                        pieces.append(self._fuse_word(orig_run, bare_run, wl))
+                    start += len(bare_run)
+                out.append("".join(pieces))
         finally:
             self._context_words = None
         return " ".join(out)
