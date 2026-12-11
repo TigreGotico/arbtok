@@ -130,8 +130,8 @@ class ArbtokDiacritizer:
 class ArbtokRescorers:
     """The Arabic morpho-phonology the shared grapheme table cannot express.
 
-    Sun-letter assimilation (the lām of ⟨ال⟩ into a following coronal), hamzat
-    al-waṣl and the consonantal glides. These are rules about *words*, not about
+    Sun-letter assimilation (the lām of ⟨ال⟩ into a following coronal) and the
+    consonantal glides. These are rules about *words*, not about
     *letters*, which is why they are rescorers and not grapheme entries.
     """
 

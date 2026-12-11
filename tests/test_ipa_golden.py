@@ -14,8 +14,6 @@ from arbtok.lattice import word_ipa
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "build_ipa_golden.py"
 GOLDEN = Path(__file__).parent / "data" / "ipa_golden.tsv"
-RESCORERS = ["WaslRescorer"]
-MIN_ROWS = 1
 
 
 def _rows():
@@ -43,16 +41,6 @@ def test_every_row_is_reproduced():
     wrong = [(r["lang"], r["word"], r["ipa"], word_ipa(r["word"], r["lang"]))
              for r in ROWS if word_ipa(r["word"], r["lang"]) != r["ipa"]]
     assert wrong == []
-
-
-@pytest.mark.parametrize("name", RESCORERS)
-def test_each_rescorer_changes_the_rows_the_file_names(name, built):
-    in_file = {(r["lang"], r["word"]) for r in ROWS
-               if name in r["rescorers"].split(",")}
-    live = {(lang, word) for lang, word, _, names in built
-            if name in names.split(",")}
-    assert len(in_file) >= MIN_ROWS
-    assert live == in_file
 
 
 def test_the_glide_rescorer_changes_no_row(built):

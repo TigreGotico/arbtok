@@ -97,15 +97,19 @@ a private tokenizer fork:
 - **Sun-letter assimilation** (idghām ash-shamsiyya). The lām of the definite
   article assimilates into a following coronal (sun) letter. Moon letters keep
   the lām.
-- **Hamzat al-waṣl elision.** A word-initial prosthetic alif is silent, and its
-  harakah carries the vowel.
+- **Consonantal glides.** A yāʾ or wāw before a vowel, or before its own
+  geminate, is a consonant and not vowel length.
+
+A word-initial alif keeps its glottal stop. Bare script does not show whether
+the alif is hamzat al-waṣl or hamzat al-qaṭʿ, and waṣl elides only after a
+preceding vowel, which the cross-word sandhi rules handle (Wright I §18-19).
 
 ```python
 from arbtok.lattice import word_ipa
 
 print(word_ipa("الشَّمْس"))      # aʃˈʃams
 print(word_ipa("الْقَمَر"))      # ˈalqamar
-print(word_ipa("اِسْتِقْبَال"))   # istiqˈbaːl
+print(word_ipa("اِسْتِقْبَال"))   # ʔistiqˈbaːl
 print(word_ipa("مَرْحَبًا"))      # ˈmarħaban
 print(word_ipa("تَأْثِير"))       # taʔˈθiːr
 ```
