@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a61](https://github.com/TigreGotico/arbtok/tree/0.0.3a61) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a60...0.0.3a61)
+
+**Merged pull requests:**
+
+- refactor: drop WaslRescorer from DEFAULT\_RESCORERS [\#482](https://github.com/TigreGotico/arbtok/pull/482) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a60](https://github.com/TigreGotico/arbtok/tree/0.0.3a60) (2026-12-11)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a59...0.0.3a60)
