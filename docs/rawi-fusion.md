@@ -1,13 +1,51 @@
 # Rawi-lattice fusion: the diacritizer as a scorer, not a generator
 
+<!-- agent-hint
+covers: how fusion scores the licensed readings of a word with the model distribution, and what it measured
+source: arbtok/fusion.py, arbtok/_ensemble.py, scripts/benchmark_fusion.py
+generated: no
+verify: .venv/bin/python scripts/check_docs_examples.py docs/rawi-fusion.md
+see: tashkeel.md, dialects.md, benchmarks.md
+-->
+
 This is the mechanism behind arbtok's flagship capability, **dialect-aware
 tashkeel** for every supported variety ([dialects.md](dialects.md) lists them).
-It runs entirely on the model arbtok bundles (`arbtok/_ensemble.py`): arbtok is
-self-contained, with no external diacritization package at runtime.
+It runs on the `rawi-ensemble` model of text2tashkeel (`arbtok/_ensemble.py`).
+The model file is in the text2tashkeel wheel.
+
+## Dialect-aware tashkeel
+
+To our knowledge, arbtok is the only Arabic phonemizer whose diacritization is
+dialect-aware. Other pipelines run an MSA-trained diacritizer and then
+phonemize whatever it wrote. arbtok turns that pipeline around. The rawi
+ensemble of text2tashkeel exposes its per-character **distribution**, and arbtok scores that
+distribution against the phonological licensing of **each variety**: the
+orthography2ipa grapheme table and the allophone rules of the target lect. The
+chosen tashkeel is the most probable reading of the model that the orthography
+of the dialect admits. This holds for every supported lect, from Najdi and
+Hejazi to Tunisian, Egyptian and the qeltu Iraqi of Mosul
+([dialects.md](dialects.md)).
+
+The same bare sentence receives marks and IPA that suit the variety:
+
+```python
+from arbtok.plugin import ArbtokG2PPlugin
+
+bare = "ذهب الولد الى المدينة"
+print(ArbtokG2PPlugin(lang="ar").transcribe(bare))     # ˈðahab ˈalwalad ˈʔilaː lmaˈdiːna
+print(ArbtokG2PPlugin(lang="ar-TN").transcribe(bare))  # ˈðahab ˈalwalad ˈʔilɛː lmaˈdiːna
+```
+
+The bare-input TTS gold has 33 lects with 20 sentences each. On that gold,
+scoring the ensemble distribution under dialect licensing gives a lower mean
+phoneme error rate per sentence than running the same ensemble as a free
+generator. The margin is largest on the lects that differ most from MSA, which
+shows that the licensing does the work. [The measured result](#the-measured-result)
+has the full table.
 
 ## The problem
 
-arbtok restores tashkeel with a model (the bundled rawi ensemble) and then
+arbtok restores tashkeel with a model (the rawi ensemble of text2tashkeel) and then
 phonemizes the result with orthography2ipa's lattice. The plain generator path
 (`fusion=False`) runs these in strict sequence: rawi writes **one** vocalized
 string, the lattice **checks** it, and a word whose single guess the variety's
@@ -25,11 +63,11 @@ allophone rules, is downstream of the decision it would most like to shape.
 ## The mechanism
 
 rawi is a char-level classifier with an accessible per-character distribution
-(`(bare, logits, classes)`). arbtok reads that distribution from the **bundled
-ensemble** directly: it bundles a stitched `rawi-v2 + rawi-v3` ONNX that, unlike
-an argmax-only stitched export, also emits `gated_logits`, the
-ensemble's decision *as a distribution* (`arbtok/_ensemble.py`. The artifact is
-built by `tools/build_ensemble_logits_onnx.py`). So arbtok can turn the pipeline
+(`(bare, logits, classes)`). arbtok reads that distribution from the
+text2tashkeel `rawi-ensemble` model: a stitched `rawi-v2 + rawi-v3` ONNX that,
+unlike an argmax-only stitched export, also emits `gated_logits`, the
+ensemble's decision *as a distribution* (`Diacritizer.logits`, read in
+`arbtok/_ensemble.py`). So arbtok can turn the pipeline
 around:
 instead of taking rawi's argmax and hoping it is licensed, it **enumerates the
 licensed diacritizations of a word and lets rawi score them**, choosing the
@@ -41,18 +79,19 @@ cheap array lookups and tokenizations (`arbtok/fusion.py`).
 
 ### Scoring the ensemble, not a single head
 
-The distribution fusion scores is the bundled ensemble's, exposed as one extra
+The distribution fusion scores is the ensemble's, exposed as one extra
 ONNX output. A plain stitched export folds the gate into the graph and returns
-`gated_cls`, an argmax, only, no distribution to score. arbtok's bundled export
+`gated_cls`, an argmax, only, no distribution to score. The `rawi-ensemble` export
 carries a second output, `gated_logits`: the rawi-v3
 value-head logits with class 0 lifted just above the row max at every position the
 rawi-v2 gate zeroes. So `argmax(gated_logits)` is byte-identical to the ensemble's
 own `gated_cls` decision, the correctness gate the artifact is built and tested
 against, while every other class keeps the value head's real log-probability, so
 the scorer sees which mark the ensemble preferred, not only the one it picked.
-This is read straight from the bundled ONNX with onnxruntime (`arbtok/_ensemble.py`). The member weights are the TigreGotico rawi family (Apache-2.0, published on PyPI
-in the `text2tashkeel` wheel), and `tools/build_ensemble_logits_onnx.py`
-reproduces the re-export.
+arbtok reads it through `text2tashkeel.Diacritizer("rawi-ensemble", threads=1)`
+(`arbtok/_ensemble.py`). One intra-op thread makes the output the same on every
+run. The member weights are the TigreGotico rawi family (Apache-2.0, published on
+PyPI in the `text2tashkeel` wheel).
 
 Per word, and only where the writing is **wholly** silent. A fully-marked word
 is never touched. A *partially* vocalized word is completed by the generator's
@@ -100,7 +139,7 @@ This is the point of doing it in arbtok. rawi is one voice. The pick is
 
 - **The licensing filter (hard).** The candidate set is whatever the *variety's
   own* grapheme table admits. rawi is MSA-trained and has never seen the dialect. The spec has. This is a per-position constraint distinct from the generator's
-  own generic orthographic mask (`arbtok/orthography.py`), so fusion and the plain generator diverge on
+  own generic orthographic mask (`text2tashkeel.orthography`), so fusion and the plain generator diverge on
   real dialect words even when neither is "wrong", e.g. Tunisian `العايلة` comes
   out `الْعَائِلَة` (hamza-carrier) under o2i licensing where the generator's
   generic mask leaves `الْعَايِلَة`.
@@ -110,6 +149,20 @@ This is the point of doing it in arbtok. rawi is one voice. The pick is
   path *in that dialect* can outrank rawi's MSA-favored argmax.
 
 A free generator hears neither of these until it is too late to change its mind.
+
+The two arms read one Tunisian sentence differently. The generator and fusion pick different vowels for the verb, so the outputs differ:
+
+```python
+from arbtok.plugin import ArbtokG2PPlugin
+
+text = "ما نحبش قهوة، نحب تاي سخون برشة."
+ArbtokG2PPlugin(lang="ar-TN", fusion=False).transcribe(text)
+# 'ˈmɛː ˈnaħbaʃ ˈqahwa nuˈħibb ˈtɛːijj saˈxuːn ˈbarʃa'
+ArbtokG2PPlugin(lang="ar-TN", fusion=True).transcribe(text)
+# 'ˈmɛː ˈnaħbiʃ ˈqahwa nuˈħibb ˈtɛːijj saˈxuːn ˈbarʃa'
+```
+
+The table below says which arm scores better over the whole gold.
 
 ## The measured result
 
@@ -144,17 +197,17 @@ mean is a real dialect win, not a wash.
 
 ## Why fusion is the default
 
-Fusion scores the bundled ensemble's distribution under the variety's own
+Fusion scores the rawi ensemble's distribution under the variety's own
 licensing and beats the plain generator's mean bare-input PER (0.189 vs 0.193),
 with the margin on the dialect-divergent lects it is built for. It costs no extra
 model calls, the ensemble runs once per sentence and every hypothesis is a tensor
 lookup, so it is **on by default**. Pass `ArbtokG2PPlugin(fusion=False)` to fall
 back to the plain generator.
 
-The scorer is only as good as the distribution it scores. The bundled artifact is
-a re-export of the stitched ensemble graph that emits `gated_logits` (the gate
-folded into the value-head logits as a bias on class 0), read directly with
-onnxruntime (`arbtok/_ensemble.py`, built by `tools/build_ensemble_logits_onnx.py`),
+The scorer is only as good as the distribution it scores. The `rawi-ensemble`
+model is a re-export of the stitched ensemble graph that emits `gated_logits` (the
+gate folded into the value-head logits as a bias on class 0), read through
+text2tashkeel (`arbtok/_ensemble.py`),
 so the scorer works from the ensemble-grade distribution rather than a single
 weaker head.
 
@@ -165,4 +218,4 @@ the candidate set be the dialect's admissible vowels directly, rather than rawi'
 top-`k` filtered after the fact.
 
 ---
-[← Diacritization](tashkeel.md) · [Home](../README.md) · [Varieties →](dialects.md)
+[← Diacritization](tashkeel.md) · [Home](index.md) · [Varieties →](dialects.md)

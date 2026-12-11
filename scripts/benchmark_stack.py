@@ -262,6 +262,10 @@ def run_lect_benchmark(codes: Optional[List[str]] = None,
     if codes:
         available = {c: available[resolve(c)] for c in codes
                      if resolve(c) in available}
+    else:
+        # o2i ships gold for varieties arbtok does not read (xaa, Andalusian).
+        arabic = {resolve(code) for code in tiers}
+        available = {k: f for k, f in available.items() if k in arabic}
 
     espeak_on = with_espeak and _espeak_available()
     espeak = None
@@ -313,7 +317,19 @@ def run_lect_benchmark(codes: Optional[List[str]] = None,
         entry["espeak"] = rates("espeak") if espeak_on else None
         results[code] = entry
 
+    import importlib.metadata
+
+    from arbtok.version import VERSION_STR
+
+    revision = None
+    if lexicon and lexicon.startswith("hf://"):
+        from arbtok.lexicon import DEFAULT_LEXICON_REVISION, resolve_source
+        revision = resolve_source(lexicon, DEFAULT_LEXICON_REVISION if lexicon == DEFAULT_LEXICON
+                                  else None).parent.name
     return {
+        "arbtok_version": VERSION_STR,
+        "orthography2ipa_version": importlib.metadata.version("orthography2ipa"),
+        "lexicon_revision": revision,
         "gold": "orthography2ipa/data/gold/arabic_tts (o2i #358)",
         "provenance": "LLM-generated from cited spec rules; engine-similarity, "
                       "not native-validated ground truth",
@@ -375,7 +391,7 @@ def main() -> int:
     ap.add_argument("--full-irab", action="store_true",
                     help="--lect mode: run arbtok with pausal=False — the "
                          "full-iʿrāb passthrough register, the right mode "
-                         "against iʿrāb-keeping gold (Wright I §372 "
+                         "against iʿrāb-keeping gold (Wright II §§224–226 "
                          "pausal forms are the default)")
     ap.add_argument("--no-espeak", action="store_true",
                     help="--lect mode: skip the espeak column (arbtok never skips)")
