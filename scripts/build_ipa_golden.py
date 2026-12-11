@@ -52,14 +52,14 @@ HAND_PICKED = [
     "اللّٰه", "اللَّه", "الله",
     # WaslRescorer: a word-initial alif before no harakah and no consonant
     "ا", "او", "ايْمُنُ",
-    # ConsonantalGlideRescorer: ⟨ُو⟩ before a vowel slot, geminate wāw and yāʾ
+    # the ar spec: ⟨ُو⟩ before a vowel slot, geminate wāw and yāʾ
     "قُوِيَ", "حُوِيَ", "هُوِيَ", "دُوِيَ", "بُوى", "بُوُ", "بُوِ", "بُوٰ",
     "نَبِيّ", "عَدُوّ", "قُوَّة", "نُمُوّ", "عَرَبِيَّة",
     # the ar spec: hamza carrier before a sukūn or at a word edge
     "سُؤَال", "مَسْؤُول", "رَئِيس", "بِئْر", "شَيْء", "قَرَأ", "مَأْكُول",
     "تَأْثِير", "نَبَأ",
     "سؤال", "مسؤول", "رئيس", "بئر", "شيء", "قرأ", "مأكول",
-    # ConsonantalGlideRescorer
+    # the ar spec: a glide before a vowel or its own geminate
     "أَتْشِيُوت", "أَبْخَازِيَا", "أَحُوَل", "أَشُورِيّ", "أَرْمِيَّة", "أُبُوَّة",
     "يَوْم", "وَلَد", "دَوَاء", "دَاوُود", "فِي", "كِيف",
     "يوم", "ولد", "دواء", "داوود",

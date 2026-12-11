@@ -134,7 +134,7 @@ def test_geminate_glides_not_dropped(word, expected):
     assert word_ipa(word) == expected
 
 
-# ─── Consonantal glide vs mater lectionis (ConsonantalGlideRescorer) ──────
+# ─── Consonantal glide vs mater lectionis (rules of the ar spec) ──────────
 
 @pytest.mark.parametrize("word, expected", [
     ("أَتْشِيُوت", "ʔatʃiˈjuːt"),   # ⟨ـِيُو⟩: yāʾ bears its own ḍamma → onset /j/

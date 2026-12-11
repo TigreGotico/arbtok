@@ -7,8 +7,8 @@ lect until the divergences below were closed). Each test class here pins one
 divergence class at the layer that owned it:
 
 - the spec's inline ``word_exceptions`` were never consulted;
-- ``ConsonantalGlideRescorer`` consonantized a glide before an *empty* slot
-  (a sukūn — vacuous ``"" in vowels``) and before a bare mater glide;
+- a glide before an *empty* slot (a sukūn) or before a bare mater glide is
+  vowel length, not a consonant;
 - ``SunLetterRescorer`` invented sun assimilation the page did not write;
 - ``defers_to_cascade`` peeled a shadda-bearing letter as a clitic;
 - the diacritizer re-vocalized author-(near-)complete words, overruling the
@@ -59,12 +59,11 @@ def test_exception_key_matches_shadda_spelling():
     assert spec_word_exception("التِّلِيفُون", "ar-MR") is not None
 
 
-# ─── glide rescorer: sukūn and bare-mater neighbours ─────────────────────
+# ─── glide rules: sukūn and bare-mater neighbours ────────────────────────
 
 def test_kasra_ya_sukun_is_long_vowel():
     """⟨ِيْ⟩ is the mater /iː/, not /ij/: the following sukūn slot renders
-    nothing, and an empty rendering proves no vowel onset (the vacuous
-    ``\"\" in vowels`` read it as one)."""
+    nothing, and an empty rendering proves no vowel onset."""
     assert word_ipa("كِيْف", "ar-LB", stress=False) == "kiːf"
 
 
