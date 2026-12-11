@@ -10,8 +10,6 @@ shared ``ar`` table cannot express:
   following sun letter (``aš-šams``) and stays before a moon letter (``al-qamar``).
 - :class:`WaslRescorer`: a word-initial bare alif is hamzat al-waṣl, silent, with
   its following short vowel carrying the onset (``istiqbāl`` from اِسْتِقْبَال).
-- :class:`ConsonantalGlideRescorer`: a yāʾ or wāw before a vowel or its own
-  geminate is a consonant, not vowel length.
 
 The rescorers are word-local. Cross-word sandhi (clitic joining, waṣl elision,
 idghām, pausal forms) is in :mod:`arbtok.sandhi`.
@@ -22,8 +20,6 @@ Sources:
   *A Grammar of the Arabic Language*, 3rd ed., I §14(a), p. 15; K. Ryding,
   *A Reference Grammar of Modern Standard Arabic* (CUP 2005) §2.6.
 - Hamzat al-waṣl as a silent prosthetic vowel: Ryding §2.4; Wright I §19.
-- Mater lectionis (a glide/alif after its homorganic short vowel is
-  length, not a segment): Wright I §4.
 """
 from __future__ import annotations
 
@@ -179,89 +175,10 @@ class WaslRescorer(LatticeRescorer):
         return slot.candidates
 
 
-#: Slots the ar spec emits for a yāʾ that continues a glide sequence — a
-#: bare geminate copy or a yāʾ fused with its own harakah. Any of these
-#: directly after a ⟨ِي⟩ mater-lectionis slot proves the yāʾ is consonantal.
-_YA_ONSETS = {"ي", "يَ", "يِ", "يُ"}
-#: Same for wāw (including the wāw+fatḥa+alif coda ligature).
-_WAW_ONSETS = {"و", "وَ", "وِ", "وُ", "وَا"}
-
-#: IPA vowel onsets: a following slot starting in one of these means the
-#: glide sits between two vowels (so it must be a consonant, not length).
-_VOWEL_ONSETS = "aiueoɑə"
-
-
-class ConsonantalGlideRescorer(LatticeRescorer):
-    """Read a prevocalic/geminated glide as a consonant, not vowel length.
-
-    The ar spec's mater-lectionis digraphs ⟨ِي⟩ → ``iː`` and ⟨ُو⟩ → ``uː``
-    are correct only when the glide letter is *quiescent* (bears no vowel
-    of its own): a yāʾ/wāw after its homorganic short vowel is length
-    solely "when it closes the syllable" — otherwise it "retains its
-    consonantal power" and syllabifies as the onset of the next vowel
-    (Wright, *A Grammar of the Arabic Language*, 3rd ed., I §4; Watson,
-    *The Phonology and Morphology of Arabic*, OUP 2002, §2.6.1: onsets are
-    obligatory, so a high vowel before another vowel resolves as V.GV).
-    The spec matches the digraph greedily, so it swallows a consonantal
-    glide too; this rescorer restores the consonant in exactly the two
-    contexts that prove it:
-
-    - the next slot begins with a vowel (⟨ـِيُو⟩ ``ijuː`` in أَتْشِيُوت,
-      ⟨ـِيَا⟩ ``ijaː`` in أَبْخَازِيَا, ⟨ـُوَ⟩ ``uwa`` in أَحُوَل) —
-      length before a vowel would leave that vowel onsetless;
-    - the next slot is the glide's own geminate copy from a shadda
-      (Wright I §14: shadda doubles the semivowels too), covering the
-      nisba suffixes ـِيّ ``-ijj`` and ـِيَّة ``-ijja`` (Ryding,
-      *A Reference Grammar of Modern Standard Arabic*, CUP 2005, §5.4.1:
-      the relative adjective ends in doubled -iyy) and ـُوَّة ``-uwwa``
-      (أُبُوَّة → ``ʔubuwwa``), where the first half of the geminate is
-      consonantal by definition.
-
-    The short vowel of the digraph is kept (``ij`` / ``uw``), and a bare
-    geminate copy slot after the rescored digraph is forced to its
-    consonant reading so ⟨ـِيّ⟩ ends in ``ijj`` and not ``ijiː``. A truly
-    quiescent glide — word-final فِي → ``fiː``, preconsonantal — is left
-    to the spec's long-vowel reading.
-    """
-
-    def rescore(
-        self, slot: SegmentSlot, context: RescoreContext,
-    ) -> Sequence[Candidate]:
-        # The next slot proves a vowel onset only when it (a) actually renders
-        # one — an empty rendering (a sukūn slot: كِيْف) proves nothing, and an
-        # unguarded ``""[:1] in _VOWEL_ONSETS`` is vacuously true — and (b) is
-        # not itself a bare mater glide: a bare و/ي read as ``uː``/``iː`` is
-        # vowel *length*, and the spec resolves the sequence as hiatus
-        # (Maghrebi 1pl ⟨ـِيو⟩ → ``iːuː``, orthography2ipa's own reading), not
-        # by consonantizing the first glide. A glide bearing its own harakah
-        # (⟨يُ⟩, ⟨ُو⟩ as a digraph slot) still proves the onset.
-        nxt = context.next_slot
-        nxt_vowel_onset = (
-            nxt is not None and nxt.top.ipa
-            and nxt.top.ipa[0] in _VOWEL_ONSETS
-            and nxt.grapheme not in ("و", "ي"))
-        if slot.grapheme == KASRA + "ي" and nxt is not None and (
-                nxt.grapheme in _YA_ONSETS or nxt_vowel_onset):
-            return (Candidate(ipa="ij", cost=0.0),)
-        if slot.grapheme == DAMMA + "و" and nxt is not None and (
-                nxt.grapheme in _WAW_ONSETS or nxt_vowel_onset):
-            return (Candidate(ipa="uw", cost=0.0),)
-        # The bare geminate copy after a rescored ⟨ِي⟩/⟨ُو⟩: force the
-        # consonant so the shadda yields ``ijj``/``uww``, not ``ijiː``.
-        prev = context.prev_slot
-        if prev is not None:
-            if slot.grapheme == "ي" and prev.grapheme == KASRA + "ي":
-                return (Candidate(ipa="j", cost=0.0),)
-            if slot.grapheme == "و" and prev.grapheme == DAMMA + "و":
-                return (Candidate(ipa="w", cost=0.0),)
-        return slot.candidates
-
-
-# Rescorer pipeline: the mutually independent article/waṣl/hamza rules.
+# Rescorer pipeline: the mutually independent article and waṣl rules.
 DEFAULT_RESCORERS: List[LatticeRescorer] = [
     SunLetterRescorer(),
     WaslRescorer(),
-    ConsonantalGlideRescorer(),
 ]
 
 #: The spec code used when a caller names no variety.
