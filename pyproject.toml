@@ -43,7 +43,7 @@ dependencies = [
     # Transitive, resolver floors: ovos-config below 3.5.1a1 needs `ovos_utils.xdg_utils`, and ovos-utils 0.15.1a1 to 0.15.3a3 cap `rich<14`.
     "ovos-utils>=0.15.4a1",
     "ovos-config>=3.5.1a1",
-    # From 9.1.17a2: the Gulf specs read the bare article `al` in isolation, so SunLetterRescorer leaves a lect's own article to the spec; tests/data/ipa_golden.tsv is pinned to it.
+    # From 9.1.17a2: the Gulf specs read the bare article `al` in isolation, so the spec owns a lect's own article; tests/data/ipa_golden.tsv is pinned to it.
     "orthography2ipa>=9.1.17a2",
     "huggingface_hub",
     # From 6.1.0a1: the rawi-ensemble `logits`/`decode` contract, the orthography constraints with `letter`, and `threads=1`.

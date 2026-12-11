@@ -14,7 +14,7 @@ from arbtok.lattice import word_ipa
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "build_ipa_golden.py"
 GOLDEN = Path(__file__).parent / "data" / "ipa_golden.tsv"
-RESCORERS = ["SunLetterRescorer", "WaslRescorer"]
+RESCORERS = ["WaslRescorer"]
 MIN_ROWS = 1
 
 
