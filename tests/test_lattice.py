@@ -15,7 +15,6 @@ from orthography2ipa import LatticeRescorer
 from arbtok.constants import SUN_LETTERS
 from arbtok.lattice import (
     DEFAULT_RESCORERS,
-    SunLetterRescorer,
     WaslRescorer,
     word_ipa,
     word_lattice,
@@ -210,7 +209,7 @@ def test_rescorers_are_pure_no_ops_off_target():
     """Each flagship rescorer leaves an unrelated word byte-identical."""
     base = PhonetokTokenizer(get("ar")).ipa_lattice("قَلَم")
     base_ipa = "".join(s.top.ipa for s in base)
-    for rescorer in (SunLetterRescorer(), WaslRescorer()):
+    for rescorer in (WaslRescorer(),):
         got = PhonetokTokenizer(get("ar")).ipa_lattice(
             "قَلَم", rescorer=[rescorer])
         assert "".join(s.top.ipa for s in got) == base_ipa
@@ -226,18 +225,18 @@ def test_rescorers_are_pure_no_ops_off_target():
     ("فقالت", "faqalt", "fa-qalat — likewise, behind a proclitic"),
 ])
 def test_a_stem_internal_alif_lam_keeps_its_consonant(word, keeps, name):
-    """`SunLetterRescorer` assimilates any ⟨ال⟩ before a sun letter in an
-    unpointed word. In these the ⟨ال⟩ is stem-internal, not the article, so
-    dropping the lām deletes a root consonant: خالد reads `xad`."""
+    """In these the ⟨ال⟩ is stem-internal, not the article, so dropping the
+    lām would delete a root consonant: خالد must not read `xad`."""
     ipa = word_ipa(word, "ar")
     assert "l" in ipa, (name, word, ipa)
 
 
-def test_the_article_still_assimilates_when_it_really_is_the_article():
-    """The control. The fix must not cost the behaviour the rescorer exists
-    for, at word start or behind a proclitic."""
+def test_a_bare_article_behind_a_proclitic_keeps_its_lam():
+    """In bare script والد and والشمس look the same, so the lām stays; the
+    assimilation was a guess (orthography2ipa #3123: a bare word keeps the lām).
+    The word-initial article is still assimilated by the spec."""
+    assert word_ipa("والشمس", "ar") == "ˈwalʃms"
     assert "l" not in word_ipa("الشمس", "ar")
-    assert "l" not in word_ipa("والشمس", "ar")
 
 
 def test_a_word_with_both_keeps_the_stem_lam_and_drops_the_articles():
@@ -308,10 +307,11 @@ def test_wasl_still_chooses_the_helper_vowel(word, expected):
 
 def test_a_word_initial_article_keeps_the_lects_own_reading():
     """Cairene reads the article /il-/ (Abdel-Massih et al. 1979, vol. 3); the
-    spec's sun rules give that reading, and the rescorer must not write /a/ over
-    it. Behind a proclitic the spec rules do not fire, so the rescorer still acts."""
+    spec's sun rules give that reading, and no rescorer writes /a/ over
+    it. Behind a bare proclitic the lect's own article vowel is read, and the
+    lām stays (orthography2ipa #3123)."""
     assert word_ipa("الشمس", "arz-EG") == "ˈiʃʃms"
     assert word_ipa("الشمس", "arb") == "ˈaʃʃms"
-    assert word_ipa("والشمس", "arz-EG") == "ˈwaʃms"
+    assert word_ipa("والشمس", "arz-EG") == "ˈwilʃms"
     assert word_ipa("الشمس", "afb") == "ˈaʃʃms"
     assert word_ipa("الشمس", "afb-KW") == "ˈiʃʃms"

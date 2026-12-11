@@ -6,8 +6,6 @@ then rescores the per-position lattice
 (:meth:`~orthography2ipa.phonetok.PhonetokTokenizer.ipa_lattice`) for what the
 shared ``ar`` table cannot express:
 
-- :class:`SunLetterRescorer`: the lām of the article ⟨ال⟩ assimilates into a
-  following sun letter (``aš-šams``) and stays before a moon letter (``al-qamar``).
 - :class:`WaslRescorer`: a word-initial bare alif is hamzat al-waṣl, silent, with
   its following short vowel carrying the onset (``istiqbāl`` from اِسْتِقْبَال).
 - :class:`ConsonantalGlideRescorer`: a yāʾ or wāw before a vowel or its own
@@ -18,9 +16,6 @@ idghām, pausal forms) is in :mod:`arbtok.sandhi`.
 
 Sources:
 
-- Sun and moon letters and lām assimilation: W. Wright,
-  *A Grammar of the Arabic Language*, 3rd ed., I §14(a), p. 15; K. Ryding,
-  *A Reference Grammar of Modern Standard Arabic* (CUP 2005) §2.6.
 - Hamzat al-waṣl as a silent prosthetic vowel: Ryding §2.4; Wright I §19.
 - Mater lectionis (a glide/alif after its homorganic short vowel is
   length, not a segment): Wright I §4.
@@ -45,13 +40,9 @@ from arbtok.constants import (
     LAM,
     SHADDA,
     PUNCT,
-    SUN_LETTERS,
 )
 from arbtok.stress import stress_ipa
 from arbtok.tokenizer import normalize_unicode
-
-# The definite-article grapheme as the ar spec tokenises it (alif+lām).
-_ARTICLE = ALIF + LAM
 
 # Explicit short-vowel harakāt that, when they follow a hamza carrier,
 # already supply the syllable's vowel.
@@ -67,27 +58,6 @@ def _is_consonant_ipa(ipa: str) -> bool:
     return bool(ipa) and ipa[0] not in "aiueoɑəː"
 
 
-#: One-consonant proclitics that can stand between the word edge and a real
-#: definite article (wa-, fa-, bi-, ka-, li-, sa-). ``والشمس`` is the article
-#: behind ⟨و⟩; ``فقالت`` is ⟨ف⟩ + a stem whose ⟨ال⟩ is not.
-_ARTICLE_PROCLITICS = frozenset("وفبكلس")
-
-
-def _is_article_position(context: RescoreContext) -> bool:
-    """True when the ⟨ال⟩ at this slot can be the definite article.
-
-    The article opens its word, optionally behind one-consonant proclitics.
-    An ⟨ال⟩ anywhere else spans two stem letters — the alif and the lām of
-    خالد, مزالت, فقالت — and assimilating it deletes a root consonant.
-    ``is_word_initial`` alone is too strict: it would refuse ``والشمس``,
-    which is a real article.
-    """
-    return all(
-        all(ch in _ARTICLE_PROCLITICS for ch in s.grapheme)
-        for s in context.slots[: context.index]
-    )
-
-
 def _prefer(slot: SegmentSlot, ipa: str, keep=None) -> Sequence[Candidate]:
     """The slot's candidates with ``ipa`` made cheapest and the others kept behind
     it at cost 1.0 or more, or only the others that *keep* admits.
@@ -100,58 +70,6 @@ def _prefer(slot: SegmentSlot, ipa: str, keep=None) -> Sequence[Candidate]:
     kept += [Candidate(ipa=c.ipa, cost=max(c.cost, 1.0))
              for c in slot.candidates if c.ipa != ipa and (keep is None or keep(c.ipa))]
     return tuple(kept)
-
-
-class SunLetterRescorer(LatticeRescorer):
-    """Sun-letter assimilation of the definite article (idghām ash-shamsiyya).
-
-    When the ⟨ال⟩ article grapheme is followed by a coronal *sun* letter
-    the lām assimilates and drops, leaving the article as bare ``a``
-    (``al-šams`` → ``aš-šams``); before a *moon* letter the lām is kept
-    (``al-qamar`` → ``al-qamar``). The following sun consonant's gemination
-    is carried by the written shadda, which the ``ar`` engine geminates
-    natively. The 14 sun letters are the coronal obstruents and sonorants
-    ت ث د ذ ر ز س ش ص ض ط ظ ل ن (Wright I §14).
-
-    It acts only on an article behind a proclitic (والشمس, بالشمس). For a
-    word that opens with the article, the lect spec's own article rules
-    (``AR_SUN_ARTICLE*``, ``AR_SUN_GEMINATE_*``) give the reading, with the
-    lect's own article vowel.
-    """
-
-    def rescore(
-        self, slot: SegmentSlot, context: RescoreContext,
-    ) -> Sequence[Candidate]:
-        if slot.grapheme != _ARTICLE:
-            return slot.candidates
-        nxt = context.next_slot
-        if nxt is None:
-            return slot.candidates
-        # An article before a shadda-marked sun letter is one spec grapheme
-        # (⟨السس⟩ → ``ass``) and never reaches here. A standalone ⟨ال⟩ has no
-        # written gemination: in a vocalized word that is deliberate and the lām
-        # stays (الصْبَاح → ``alsˤbaːħ``); in a bare word the letter class is the
-        # only signal, and the classical rule applies (Wright I §14).
-        if context.index == 0 or not _is_article_position(context):
-            # A word-initial article: the spec's article rules own it. A
-            # stem-internal ⟨ال⟩: the alif and lām belong to the root, so
-            # neither assimilation nor the article reading applies.
-            return slot.candidates
-        if nxt.grapheme == LAM:
-            # ⟨ال⟩ + a lām slot is the relative/geminate-lām class — اللِي
-            # written with two lāms, or الّي whose written shadda the
-            # tokenizer's gemination expansion has already turned into that
-            # second lām (erasing the mark before this rescorer can see it).
-            # Either spelling is read /all-/ (orthography2ipa: ``alliː``);
-            # assimilating would swallow the geminate.
-            return _prefer(slot, "al")
-        if nxt.grapheme in SUN_LETTERS and not any(
-                ch in _HARAKAT or ch == SHADDA
-                for s in context.slots for ch in s.grapheme):
-            # bare word: lām assimilates, article realises as bare /a/ (the
-            # sun letter's gemination is likewise unwritten and unrealised).
-            return _prefer(slot, "a")
-        return _prefer(slot, "al")
 
 
 class WaslRescorer(LatticeRescorer):
@@ -262,9 +180,8 @@ class ConsonantalGlideRescorer(LatticeRescorer):
         return slot.candidates
 
 
-# Rescorer pipeline: the mutually independent article/waṣl/hamza rules.
+# Rescorer pipeline: the mutually independent waṣl and glide rules.
 DEFAULT_RESCORERS: List[LatticeRescorer] = [
-    SunLetterRescorer(),
     WaslRescorer(),
     ConsonantalGlideRescorer(),
 ]

@@ -31,7 +31,7 @@ ARABIC_WORD = re.compile(r"^[ء-ٰٟٱ]+$")
 
 # Hand-picked words, each group aimed at one rescorer. Bare and pointed forms.
 HAND_PICKED = [
-    # SunLetterRescorer: sun-letter articles, moon-letter controls, proclitics
+    # The spec's article rules: sun-letter articles, moon-letter controls, proclitics
     "الشَّمْس", "التَّمْر", "الدَّار", "النُّور", "السَّلَام", "الرَّجُل",
     "الشمس", "التمر", "الدار", "النور", "السلام", "الرجل",
     "القَمَر", "البَاب", "الكِتَاب", "القمر", "الباب", "الكتاب",
@@ -47,7 +47,7 @@ HAND_PICKED = [
       for noun in ("اِسْت", "اِبْنَة", "اِمْرُؤٌ", "اِثْنَتَانِ", "اِيْمُنُ", "ابْنُم",
                    "است", "ابنة", "امرؤ", "اثنتان", "ايمن", "ابنم")
       for prefix in ("", "و", "ف")],
-    # SunLetterRescorer: ⟨ال⟩ + lām (relative pronouns, the divine name)
+    # The spec's article rules: ⟨ال⟩ + lām (relative pronouns, the divine name)
     "اللِّي", "اللي", "الَّذِي", "الذي", "الَّتِي", "التي", "اللَّاتِي", "اللاتي",
     "اللّٰه", "اللَّه", "الله",
     # WaslRescorer: a word-initial alif before no harakah and no consonant
