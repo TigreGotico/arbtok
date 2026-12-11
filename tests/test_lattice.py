@@ -313,3 +313,5 @@ def test_a_word_initial_article_keeps_the_lects_own_reading():
     assert word_ipa("الشمس", "arz-EG") == "ˈiʃʃms"
     assert word_ipa("الشمس", "arb") == "ˈaʃʃms"
     assert word_ipa("والشمس", "arz-EG") == "ˈwaʃms"
+    assert word_ipa("الشمس", "afb") == "ˈaʃʃms"
+    assert word_ipa("الشمس", "afb-KW") == "ˈiʃʃms"

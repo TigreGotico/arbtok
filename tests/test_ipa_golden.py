@@ -14,7 +14,7 @@ from arbtok.lattice import word_ipa
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "build_ipa_golden.py"
 GOLDEN = Path(__file__).parent / "data" / "ipa_golden.tsv"
-RESCORERS = ["SunLetterRescorer", "WaslRescorer", "ConsonantalGlideRescorer"]
+RESCORERS = ["SunLetterRescorer", "WaslRescorer"]
 MIN_ROWS = 1
 
 
@@ -53,6 +53,13 @@ def test_each_rescorer_changes_the_rows_the_file_names(name, built):
             if name in names.split(",")}
     assert len(in_file) >= MIN_ROWS
     assert live == in_file
+
+
+def test_the_glide_rescorer_changes_no_row(built):
+    """From orthography2ipa 9.1.17a2 the spec reads the glides itself, so removing
+    the rescorer changes no pinned row."""
+    assert [r for r in ROWS if "ConsonantalGlideRescorer" in r["rescorers"].split(",")] == []
+    assert [row for row in built if "ConsonantalGlideRescorer" in row[3].split(",")] == []
 
 
 def test_the_file_is_what_the_builder_writes(built):

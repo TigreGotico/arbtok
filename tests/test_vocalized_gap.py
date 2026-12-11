@@ -91,9 +91,10 @@ def test_vocalized_word_keeps_unassimilated_article():
 @pytest.mark.parametrize("word", ["اللِي", "الّي"])
 def test_article_plus_lam_is_geminate(word):
     """The relative — two lāms written out, or one lām + shadda that the
-    gemination expansion rewrites to two — reads /all-/, never /al-/ with the
-    geminate swallowed."""
-    assert word_ipa(word, "ar-KW", stress=False).startswith("all")
+    gemination expansion rewrites to two — keeps the geminate lām. The article
+    vowel is the Kuwaiti spec's /i/ (afb-KW AR_SUN_ARTICLE, Yassin 1975 §1.4.6.2
+    p. 31)."""
+    assert word_ipa(word, "ar-KW", stress=False) == "illiː"
 
 
 def test_bare_word_still_assimilates():
