@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a59](https://github.com/TigreGotico/arbtok/tree/0.0.3a59) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a58...0.0.3a59)
+
+**Merged pull requests:**
+
+- fix: the sun-letter rescorer no longer writes al over a lect's own article [\#475](https://github.com/TigreGotico/arbtok/pull/475) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a58](https://github.com/TigreGotico/arbtok/tree/0.0.3a58) (2026-12-08)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a57...0.0.3a58)
