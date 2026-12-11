@@ -112,6 +112,11 @@ class SunLetterRescorer(LatticeRescorer):
     is carried by the written shadda, which the ``ar`` engine geminates
     natively. The 14 sun letters are the coronal obstruents and sonorants
     ت ث د ذ ر ز س ش ص ض ط ظ ل ن (Wright I §14).
+
+    It acts only on an article behind a proclitic (والشمس, بالشمس). For a
+    word that opens with the article, the lect spec's own article rules
+    (``AR_SUN_ARTICLE*``, ``AR_SUN_GEMINATE_*``) give the reading, with the
+    lect's own article vowel.
     """
 
     def rescore(
@@ -127,10 +132,10 @@ class SunLetterRescorer(LatticeRescorer):
         # written gemination: in a vocalized word that is deliberate and the lām
         # stays (الصْبَاح → ``alsˤbaːħ``); in a bare word the letter class is the
         # only signal, and the classical rule applies (Wright I §14).
-        if not _is_article_position(context):
-            # A stem-internal ⟨ال⟩: the alif and lām belong to the root, so
-            # neither assimilation nor the article reading applies. Left to
-            # the spec's own candidates rather than rescored.
+        if context.index == 0 or not _is_article_position(context):
+            # A word-initial article: the spec's article rules own it. A
+            # stem-internal ⟨ال⟩: the alif and lām belong to the root, so
+            # neither assimilation nor the article reading applies.
             return slot.candidates
         if nxt.grapheme == LAM:
             # ⟨ال⟩ + a lām slot is the relative/geminate-lām class — اللِي
