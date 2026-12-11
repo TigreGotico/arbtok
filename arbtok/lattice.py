@@ -6,17 +6,17 @@ then rescores the per-position lattice
 (:meth:`~orthography2ipa.phonetok.PhonetokTokenizer.ipa_lattice`) for what the
 shared ``ar`` table cannot express:
 
-- :class:`WaslRescorer`: a word-initial bare alif is hamzat al-waṣl, silent, with
-  its following short vowel carrying the onset (``istiqbāl`` from اِسْتِقْبَال).
 - :class:`ConsonantalGlideRescorer`: a yāʾ or wāw before a vowel or its own
   geminate is a consonant, not vowel length.
 
-The rescorers are word-local. Cross-word sandhi (clitic joining, waṣl elision,
-idghām, pausal forms) is in :mod:`arbtok.sandhi`.
+The rescorer is word-local. A word-initial alif keeps the glottal onset the spec
+gives it: bare script does not show whether the alif is hamzat al-waṣl or
+hamzat al-qaṭʿ, and waṣl elides only after a preceding vowel (Wright I §18-19).
+Cross-word sandhi (clitic joining, waṣl elision, idghām, pausal forms) is in
+:mod:`arbtok.sandhi`.
 
-Sources:
+Source:
 
-- Hamzat al-waṣl as a silent prosthetic vowel: Ryding §2.4; Wright I §19.
 - Mater lectionis (a glide/alif after its homorganic short vowel is
   length, not a segment): Wright I §4.
 """
@@ -51,55 +51,6 @@ _SHORT_HARAKAT = {FATHA, DAMMA, KASRA}
 # The full set of harakāt (vowel/sukūn diacritic slots), used to strip a
 # word down to its bare consonantal skeleton in :func:`defers_to_cascade`.
 _HARAKAT = _SHORT_HARAKAT | {"ً", "ٌ", "ٍ", "ْ"}
-
-
-def _is_consonant_ipa(ipa: str) -> bool:
-    """True for an IPA string that starts a consonant (not a vowel/length)."""
-    return bool(ipa) and ipa[0] not in "aiueoɑəː"
-
-
-def _prefer(slot: SegmentSlot, ipa: str, keep=None) -> Sequence[Candidate]:
-    """The slot's candidates with ``ipa`` made cheapest and the others kept behind
-    it at cost 1.0 or more, or only the others that *keep* admits.
-
-    A rescorer states a preference and does not delete the readings it turned down,
-    which a caller reading candidate sets (dialect attribution) needs. *keep* drops
-    the readings it has ruled out on phonological grounds.
-    """
-    kept = [Candidate(ipa=ipa, cost=0.0)]
-    kept += [Candidate(ipa=c.ipa, cost=max(c.cost, 1.0))
-             for c in slot.candidates if c.ipa != ipa and (keep is None or keep(c.ipa))]
-    return tuple(kept)
-
-
-class WaslRescorer(LatticeRescorer):
-    """Elide word-initial hamzat al-waṣl (the prosthetic connecting vowel).
-
-    A bare word-initial alif carrying hamzat al-waṣl (اِسْتِقْبَال,
-    اِجْتِمَاع) is not itself a glottal onset — it is a prosthetic support
-    whose short vowel carries the syllable. This deletes the initial
-    alif slot so the following harakah supplies the vowel (``istiqbāl``).
-    The article ⟨ال⟩ is a distinct grapheme and is untouched here
-    (Ryding §2.4; Wright I §19).
-    """
-
-    def rescore(
-        self, slot: SegmentSlot, context: RescoreContext,
-    ) -> Sequence[Candidate]:
-        if slot.grapheme != ALIF or not context.is_word_initial:
-            return slot.candidates
-        nxt = context.next_slot
-        if nxt is not None and nxt.grapheme in _SHORT_HARAKAT:
-            # An explicit harakah on the alif carries the vowel: delete it
-            # (اِسْتِقْبَال → istiqbāl).
-            return ()
-        if nxt is not None and _is_consonant_ipa(nxt.top.ipa):
-            # Bare waṣl-alif directly before a consonant takes the /i/ helper
-            # vowel (انْتِمَاء → intimāʔ). The spec's ``aː`` is wrong here, but its
-            # ``ʔi`` is the utterance-initial reading (Wright I §19; Ryding §2.4),
-            # so it stays behind the helper vowel.
-            return _prefer(slot, "i", keep=lambda ipa: ipa.startswith("ʔ"))
-        return slot.candidates
 
 
 #: Slots the ar spec emits for a yāʾ that continues a glide sequence — a
@@ -180,9 +131,8 @@ class ConsonantalGlideRescorer(LatticeRescorer):
         return slot.candidates
 
 
-# Rescorer pipeline: the mutually independent waṣl and glide rules.
+# Rescorer pipeline.
 DEFAULT_RESCORERS: List[LatticeRescorer] = [
-    WaslRescorer(),
     ConsonantalGlideRescorer(),
 ]
 

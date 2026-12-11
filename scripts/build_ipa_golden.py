@@ -37,7 +37,7 @@ HAND_PICKED = [
     "القَمَر", "البَاب", "الكِتَاب", "القمر", "الباب", "الكتاب",
     "وَالشَّمْس", "بِالشَّمْس", "لِلشَّمْس", "والشمس", "بالشمس", "للشمس",
     "فالشمس", "الثالث", "خالد",
-    # WaslRescorer: waṣl alif bare and after و/ف
+    # Bare alif word-initially, and after و/ف
     "ابْن", "اِسْم", "امْرَأَة", "اثْنَان", "اِسْتِقْبَال", "اِجْتِمَاع",
     "انْتِمَاء", "وَاسْمُه", "فَاسْتَقْبَل",
     "ابن", "اسم", "امرأة", "اثنان", "استقبل", "اجتماع", "انتماء", "واسمه",
@@ -50,7 +50,7 @@ HAND_PICKED = [
     # The spec's article rules: ⟨ال⟩ + lām (relative pronouns, the divine name)
     "اللِّي", "اللي", "الَّذِي", "الذي", "الَّتِي", "التي", "اللَّاتِي", "اللاتي",
     "اللّٰه", "اللَّه", "الله",
-    # WaslRescorer: a word-initial alif before no harakah and no consonant
+    # A word-initial alif before no harakah and no consonant
     "ا", "او", "ايْمُنُ",
     # ConsonantalGlideRescorer: ⟨ُو⟩ before a vowel slot, geminate wāw and yāʾ
     "قُوِيَ", "حُوِيَ", "هُوِيَ", "دُوِيَ", "بُوى", "بُوُ", "بُوِ", "بُوٰ",

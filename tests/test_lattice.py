@@ -15,7 +15,7 @@ from orthography2ipa import LatticeRescorer
 from arbtok.constants import SUN_LETTERS
 from arbtok.lattice import (
     DEFAULT_RESCORERS,
-    WaslRescorer,
+    ConsonantalGlideRescorer,
     word_ipa,
     word_lattice,
 )
@@ -85,14 +85,27 @@ def test_sun_letter_rescorer_only_touches_the_article():
 # ─── Hamzat al-waṣl ──────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("word, expected", [
-    ("اِسْتِقْبَال", "istiqˈbaːl"),
-    ("اِجْتِمَاع", "idʒtiˈmaːʕ"),
-    ("اِعْتِمَاد", "iʕtiˈmaːd"),
-    ("اِنْقَطَع", "ˈinqɑtˤɑʕ"),
+    ("اِسْتِقْبَال", "ʔistiqˈbaːl"),
+    ("اِجْتِمَاع", "ʔidʒtiˈmaːʕ"),
+    ("اِعْتِمَاد", "ʔiʕtiˈmaːd"),
+    ("اِنْقَطَع", "ˈʔinqɑtˤɑʕ"),
 ])
-def test_hamzat_al_wasl_elision(word, expected):
-    """Word-initial hamzat al-waṣl is silent; the harakah carries the vowel."""
+def test_a_word_initial_alif_keeps_its_glottal_onset(word, expected):
+    """The word is read alone, so the alif keeps ʔ; waṣl elides only after a
+    vowel, which is the sandhi rule's case (Wright I §18-19)."""
     assert word_ipa(word) == expected
+
+
+@pytest.mark.parametrize("word, expected", [
+    ("احمد", "ˈʔiħmd"),
+    ("اكل", "ˈʔikl"),
+    ("ابن", "ˈʔibn"),
+    ("اِسْم", "ˈʔism"),
+])
+def test_an_utterance_initial_alif_keeps_the_glottal_stop(word, expected):
+    """In bare script ⟨ا⟩ may be hamzat al-qaṭʿ (احمد, اكل), whose ʔ never
+    elides, so the word keeps ʔ on its own."""
+    assert word_ipa(word, "ar") == expected
 
 
 # ─── Gemination (shadda / tashdīd) ───────────────────────────────────────
@@ -126,7 +139,7 @@ def test_carrier_and_onset(word, expected):
 @pytest.mark.parametrize("word, expected", [
     ("عُيِّنَ", "ˈʕujjina"),    # geminate yāʾ (glide) — not dropped
     ("قَوَّاس", "qawˈwaːs"),    # geminate wāw in a coda ligature
-    ("اِفْعَوَّل", "ifˈʕawwal"),  # geminate wāw, form IX
+    ("اِفْعَوَّل", "ʔifˈʕawwal"),  # geminate wāw, form IX (the alif keeps its onset)
 ])
 def test_geminate_glides_not_dropped(word, expected):
     """Shadda geminates the semivowels ي/و too (Wright I §14; Ryding §2.3)."""
@@ -209,7 +222,7 @@ def test_rescorers_are_pure_no_ops_off_target():
     """Each flagship rescorer leaves an unrelated word byte-identical."""
     base = PhonetokTokenizer(get("ar")).ipa_lattice("قَلَم")
     base_ipa = "".join(s.top.ipa for s in base)
-    for rescorer in (WaslRescorer(),):
+    for rescorer in (ConsonantalGlideRescorer(),):
         got = PhonetokTokenizer(get("ar")).ipa_lattice(
             "قَلَم", rescorer=[rescorer])
         assert "".join(s.top.ipa for s in got) == base_ipa
@@ -274,35 +287,6 @@ def test_the_rescorers_choice_is_still_the_cheapest_candidate(word, winner):
     slot = _article_slot(word)
     best = min(slot.candidates, key=lambda c: c.cost)
     assert best.ipa == winner, (word, slot.candidates)
-
-
-# ---------------------------------------------------------------------------
-# Hamzat al-waṣl: a choice between two real readings, not a ruling
-# ---------------------------------------------------------------------------
-
-def _alif_slot(word):
-    return next(s for s in word_lattice(word, "ar") if s.grapheme == "ا")
-
-
-@pytest.mark.parametrize("word", ["اجتمع", "استقبال", "انتماء"])
-def test_wasl_keeps_the_glottal_reading_behind_the_helper_vowel(word):
-    """Waṣl elides only in connection: the same word spoken utterance-initially
-    carries the glottal onset (Wright I §19). So ``ʔi`` is an alternative, not
-    an error, and deleting it tells a consumer reading candidate sets — or a
-    CTC pass over an alternatives graph — that there was never a choice. The
-    spec's ``aː`` reading IS wrong here and stays dropped."""
-    cands = {c.ipa: c.cost for c in _alif_slot(word).candidates}
-    assert "i" in cands and cands["i"] == 0.0
-    assert any(ipa.startswith("ʔ") for ipa in cands), cands
-    assert "aː" not in cands, cands
-
-
-@pytest.mark.parametrize("word, expected", [
-    ("اجتمع", "ˈidʒtmʕ"), ("استقبال", "ˈistqbal"),
-])
-def test_wasl_still_chooses_the_helper_vowel(word, expected):
-    """The guard: keeping the alternative must not change what is chosen."""
-    assert word_ipa(word, "ar") == expected
 
 
 def test_a_word_initial_article_keeps_the_lects_own_reading():
