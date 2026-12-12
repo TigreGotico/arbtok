@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a62](https://github.com/TigreGotico/arbtok/tree/0.0.3a62) (2026-12-12)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a61...0.0.3a62)
+
+**Merged pull requests:**
+
+- refactor!: remove ConsonantalGlideRescorer, the ar spec holds its rules [\#478](https://github.com/TigreGotico/arbtok/pull/478) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a61](https://github.com/TigreGotico/arbtok/tree/0.0.3a61) (2026-12-11)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a60...0.0.3a61)
@@ -397,10 +405,6 @@
 ## [0.0.3a11](https://github.com/TigreGotico/arbtok/tree/0.0.3a11) (2026-11-22)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a10...0.0.3a11)
-
-**Merged pull requests:**
-
-- fix: keep the length mark when projecting onto the declared inventory [\#354](https://github.com/TigreGotico/arbtok/pull/354) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.3a10](https://github.com/TigreGotico/arbtok/tree/0.0.3a10) (2026-11-22)
 
