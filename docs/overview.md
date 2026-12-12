@@ -90,22 +90,22 @@ print(Sentence("ﻻ").ipa)       # ˈlaː
 print(Sentence("يَ").ipa)       # ˈja
 ```
 
-The Arabic morpho-phonology that the shared grapheme table cannot express is
-layered on as composable `LatticeRescorer` classes (`arbtok/lattice.py`), not as
-a private tokenizer fork:
+The `ar` spec of orthography2ipa holds the Arabic rules of the lattice: the
+sun-letter assimilation of the definite article and the consonantal glides (a
+yāʾ or wāw before a vowel, or before its own geminate, is a consonant and not
+vowel length). arbtok adds no lattice rescorer of its own, so `DEFAULT_RESCORERS`
+in `arbtok/lattice.py` is empty.
 
-- **Sun-letter assimilation** (idghām ash-shamsiyya). The lām of the definite
-  article assimilates into a following coronal (sun) letter. Moon letters keep
-  the lām.
-- **Hamzat al-waṣl elision.** A word-initial prosthetic alif is silent, and its
-  harakah carries the vowel.
+A word-initial alif keeps its glottal stop. Bare script does not show whether
+the alif is hamzat al-waṣl or hamzat al-qaṭʿ, and waṣl elides only after a
+preceding vowel, which the cross-word sandhi rules handle (Wright I §18-19).
 
 ```python
 from arbtok.lattice import word_ipa
 
 print(word_ipa("الشَّمْس"))      # aʃˈʃams
 print(word_ipa("الْقَمَر"))      # ˈalqamar
-print(word_ipa("اِسْتِقْبَال"))   # istiqˈbaːl
+print(word_ipa("اِسْتِقْبَال"))   # ʔistiqˈbaːl
 print(word_ipa("مَرْحَبًا"))      # ˈmarħaban
 print(word_ipa("تَأْثِير"))       # taʔˈθiːr
 ```

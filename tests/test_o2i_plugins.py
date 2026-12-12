@@ -106,7 +106,7 @@ def test_pipeline_holds_every_arbtok_step():
     p = pipeline("ar")
     assert isinstance(p, Pipeline)
     assert p.expand is not None and p.mark is not None
-    assert p.rescore and isinstance(p.sandhi, ArbtokSandhi)
+    assert p.rescore == () and isinstance(p.sandhi, ArbtokSandhi)
 
 
 @pytest.mark.parametrize("original, proposed, expected", [

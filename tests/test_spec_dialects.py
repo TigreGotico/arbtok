@@ -179,7 +179,7 @@ def test_every_variety_transcribes_through_the_cascade_too(lang):
     # variety still lands on the noun — the rescorer works on the resolved
     # inventory, not an assumed MSA /q/.
     ("ar", "الْقَمَر", "ˈalqamar", "MSA moon-letter keeps /q/"),
-    ("ar-EG", "الْقَمَر", "ˈalʔamar", "EG moon-letter with qāf→ʔ"),
+    ("ar-EG", "الْقَمَر", "ˈilʔamar", "EG moon-letter with qāf→ʔ"),
 ])
 def test_article_rescorer_reads_the_resolved_inventory(lang, article_word, expected, why):
     if expected.startswith("i") and not orthography2ipa.transcribe("الْبِيت", "arz-EG").startswith("il"):

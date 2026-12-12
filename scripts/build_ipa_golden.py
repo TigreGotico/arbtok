@@ -31,13 +31,13 @@ ARABIC_WORD = re.compile(r"^[ء-ٰٟٱ]+$")
 
 # Hand-picked words, each group aimed at one rescorer. Bare and pointed forms.
 HAND_PICKED = [
-    # SunLetterRescorer: sun-letter articles, moon-letter controls, proclitics
+    # The spec's article rules: sun-letter articles, moon-letter controls, proclitics
     "الشَّمْس", "التَّمْر", "الدَّار", "النُّور", "السَّلَام", "الرَّجُل",
     "الشمس", "التمر", "الدار", "النور", "السلام", "الرجل",
     "القَمَر", "البَاب", "الكِتَاب", "القمر", "الباب", "الكتاب",
     "وَالشَّمْس", "بِالشَّمْس", "لِلشَّمْس", "والشمس", "بالشمس", "للشمس",
     "فالشمس", "الثالث", "خالد",
-    # WaslRescorer: waṣl alif bare and after و/ف
+    # Bare alif word-initially, and after و/ف
     "ابْن", "اِسْم", "امْرَأَة", "اثْنَان", "اِسْتِقْبَال", "اِجْتِمَاع",
     "انْتِمَاء", "وَاسْمُه", "فَاسْتَقْبَل",
     "ابن", "اسم", "امرأة", "اثنان", "استقبل", "اجتماع", "انتماء", "واسمه",
@@ -47,10 +47,10 @@ HAND_PICKED = [
       for noun in ("اِسْت", "اِبْنَة", "اِمْرُؤٌ", "اِثْنَتَانِ", "اِيْمُنُ", "ابْنُم",
                    "است", "ابنة", "امرؤ", "اثنتان", "ايمن", "ابنم")
       for prefix in ("", "و", "ف")],
-    # SunLetterRescorer: ⟨ال⟩ + lām (relative pronouns, the divine name)
+    # The spec's article rules: ⟨ال⟩ + lām (relative pronouns, the divine name)
     "اللِّي", "اللي", "الَّذِي", "الذي", "الَّتِي", "التي", "اللَّاتِي", "اللاتي",
     "اللّٰه", "اللَّه", "الله",
-    # WaslRescorer: a word-initial alif before no harakah and no consonant
+    # A word-initial alif before no harakah and no consonant
     "ا", "او", "ايْمُنُ",
     # the ar spec: ⟨ُو⟩ before a vowel slot, geminate wāw and yāʾ
     "قُوِيَ", "حُوِيَ", "هُوِيَ", "دُوِيَ", "بُوى", "بُوُ", "بُوِ", "بُوٰ",

@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.0.3a61](https://github.com/TigreGotico/arbtok/tree/0.0.3a61) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a60...0.0.3a61)
+
+**Merged pull requests:**
+
+- refactor: drop WaslRescorer from DEFAULT\_RESCORERS [\#482](https://github.com/TigreGotico/arbtok/pull/482) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a60](https://github.com/TigreGotico/arbtok/tree/0.0.3a60) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a59...0.0.3a60)
+
+**Merged pull requests:**
+
+- refactor: drop SunLetterRescorer from the default rescorers [\#480](https://github.com/TigreGotico/arbtok/pull/480) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a59](https://github.com/TigreGotico/arbtok/tree/0.0.3a59) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a58...0.0.3a59)
+
+**Merged pull requests:**
+
+- fix: the sun-letter rescorer no longer writes al over a lect's own article [\#475](https://github.com/TigreGotico/arbtok/pull/475) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a58](https://github.com/TigreGotico/arbtok/tree/0.0.3a58) (2026-12-08)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a57...0.0.3a58)
@@ -382,17 +406,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a9...0.0.3a10)
 
-**Merged pull requests:**
-
-- docs: README, docs index, navigation and agent hints [\#350](https://github.com/TigreGotico/arbtok/pull/350) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.3a9](https://github.com/TigreGotico/arbtok/tree/0.0.3a9) (2026-11-21)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a8...0.0.3a9)
-
-**Merged pull requests:**
-
-- fix: floor orthography2ipa at 7.124.27a2 and declare dependencies in pyproject.toml [\#351](https://github.com/TigreGotico/arbtok/pull/351) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.3a8](https://github.com/TigreGotico/arbtok/tree/0.0.3a8) (2026-11-19)
 

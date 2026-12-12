@@ -130,9 +130,8 @@ class ArbtokDiacritizer:
 class ArbtokRescorers:
     """The Arabic morpho-phonology the shared grapheme table cannot express.
 
-    Sun-letter assimilation (the lām of ⟨ال⟩ into a following coronal) and hamzat
-    al-waṣl. These are rules about *words*, not about *letters*, which is why
-    they are rescorers and not grapheme entries.
+    The ``ar`` spec holds every such rule, so the chain is empty. The entry
+    point stays so that the ``rescore`` step of the pipeline keeps its name.
     """
 
     #: orthography2ipa's ``who_answers`` and ``get_rescorers`` sort the entry-point
