@@ -2,20 +2,17 @@
 
 Exercises :mod:`arbtok.lattice` — the shared
 :class:`~orthography2ipa.phonetok.PhonetokTokenizer` over the ``ar`` spec
-plus arbtok's :class:`~orthography2ipa.rescorer.LatticeRescorer` cascade.
-The flagship is sun-letter assimilation (idghām ash-shamsiyya) expressed
-as a rescorer over the shared lattice, with a moon-letter control.
+with an empty arbtok rescorer chain: the spec holds the rules, among them
+sun-letter assimilation (idghām ash-shamsiyya) with a moon-letter control.
 """
 import pytest
 
 from orthography2ipa import get
 from orthography2ipa import PhonetokTokenizer
-from orthography2ipa import LatticeRescorer
 
 from arbtok.constants import SUN_LETTERS
 from arbtok.lattice import (
     DEFAULT_RESCORERS,
-    ConsonantalGlideRescorer,
     word_ipa,
     word_lattice,
 )
@@ -25,7 +22,7 @@ def test_builds_on_shared_tokenizer():
     """The engine consumes orthography2ipa's tokenizer and ar spec."""
     tok = PhonetokTokenizer(get("ar"))
     assert tok.tokenize("كِتَاب")  # spec loads and tokenises Arabic
-    assert all(isinstance(r, LatticeRescorer) for r in DEFAULT_RESCORERS)
+    assert DEFAULT_RESCORERS == []
 
 
 # ─── Sun-letter assimilation (the flagship) ──────────────────────────────
@@ -146,7 +143,7 @@ def test_geminate_glides_not_dropped(word, expected):
     assert word_ipa(word) == expected
 
 
-# ─── Consonantal glide vs mater lectionis (ConsonantalGlideRescorer) ──────
+# ─── Consonantal glide vs mater lectionis (rules of the ar spec) ──────────
 
 @pytest.mark.parametrize("word, expected", [
     ("أَتْشِيُوت", "ʔatʃiˈjuːt"),   # ⟨ـِيُو⟩: yāʾ bears its own ḍamma → onset /j/
@@ -216,16 +213,6 @@ def test_lexical_and_crossword_words_defer(word):
 def test_flagship_words_do_not_defer(word):
     """The lattice-handled words are not needlessly deferred."""
     assert defers_to_cascade(word) is False
-
-
-def test_rescorers_are_pure_no_ops_off_target():
-    """Each flagship rescorer leaves an unrelated word byte-identical."""
-    base = PhonetokTokenizer(get("ar")).ipa_lattice("قَلَم")
-    base_ipa = "".join(s.top.ipa for s in base)
-    for rescorer in (ConsonantalGlideRescorer(),):
-        got = PhonetokTokenizer(get("ar")).ipa_lattice(
-            "قَلَم", rescorer=[rescorer])
-        assert "".join(s.top.ipa for s in got) == base_ipa
 
 
 # ---------------------------------------------------------------------------

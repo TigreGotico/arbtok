@@ -43,12 +43,5 @@ def test_every_row_is_reproduced():
     assert wrong == []
 
 
-def test_the_glide_rescorer_changes_no_row(built):
-    """From orthography2ipa 9.1.17a2 the spec reads the glides itself, so removing
-    the rescorer changes no pinned row."""
-    assert [r for r in ROWS if "ConsonantalGlideRescorer" in r["rescorers"].split(",")] == []
-    assert [row for row in built if "ConsonantalGlideRescorer" in row[3].split(",")] == []
-
-
 def test_the_file_is_what_the_builder_writes(built):
     assert GOLDEN.read_text(encoding="utf-8") == _builder().render(built)
