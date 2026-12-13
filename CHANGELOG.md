@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a63](https://github.com/TigreGotico/arbtok/tree/0.0.3a63) (2026-12-13)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a62...0.0.3a63)
+
+**Merged pull requests:**
+
+- refactor: carry the cross-word rules of the pipeline as IR fragments [\#485](https://github.com/TigreGotico/arbtok/pull/485) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a62](https://github.com/TigreGotico/arbtok/tree/0.0.3a62) (2026-12-12)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a61...0.0.3a62)
@@ -397,10 +405,6 @@
 ## [0.0.3a12](https://github.com/TigreGotico/arbtok/tree/0.0.3a12) (2026-11-22)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a11...0.0.3a12)
-
-**Merged pull requests:**
-
-- test: strict xfail the Arabic spoken-number gaps numtag holds [\#356](https://github.com/TigreGotico/arbtok/pull/356) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.3a11](https://github.com/TigreGotico/arbtok/tree/0.0.3a11) (2026-11-22)
 
