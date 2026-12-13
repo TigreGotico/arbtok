@@ -9,7 +9,7 @@ Arabic — which it cannot do alone, and by design: its input contract is diacri
 text and it ships no weights.
 
 The expected strings are what the named entry points
-(``plugins={"normalize": "arbtok", "sandhi": "arbtok"}``) give for the same input.
+(``plugins={"normalize": "arbtok"}``) give for the same input.
 """
 import subprocess
 import sys
@@ -18,8 +18,7 @@ import pytest
 
 from orthography2ipa import G2P, Pipeline, who_answers
 
-from arbtok.o2i_plugins import ArbtokSandhi, _keep_letters, pipeline
-from arbtok.sandhi import apply_cross_word
+from arbtok.o2i_plugins import _keep_letters, pipeline, sandhi_fragments
 
 
 # ─── the steps are PASSED, not merely installed ─────────────────────────
@@ -81,17 +80,6 @@ def test_a_pause_inside_the_sentence(text, expected):
     assert G2P("ar", pipeline=pipeline("ar")).transcribe(text) == expected
 
 
-def test_the_plugin_returns_what_apply_cross_word_returns():
-    words = ["qalamun", "kitaːbun", "waladun"]
-    surfaces = ["قَلَمٌ", "كِتَابٌ", "وَلَدٌ"]
-    rows = [(words[0], surfaces[0], False), ("", "", True),
-            (words[1], surfaces[1], False), ("", "", True),
-            (words[2], surfaces[2], False)]
-
-    assert ArbtokSandhi().apply(words, surfaces, [True, True, False], "ar") \
-        == apply_cross_word(rows, lang="ar")
-
-
 # ─── and a variety's own phonology still fires ──────────────────────────
 
 def test_a_variety_keeps_its_own_phonology():
@@ -106,7 +94,7 @@ def test_pipeline_holds_every_arbtok_step():
     p = pipeline("ar")
     assert isinstance(p, Pipeline)
     assert p.expand is not None and p.mark is not None
-    assert p.rescore == () and isinstance(p.sandhi, ArbtokSandhi)
+    assert p.rescore == () and p.sandhi is None and p.fragments == sandhi_fragments()
 
 
 @pytest.mark.parametrize("original, proposed, expected", [
@@ -129,7 +117,7 @@ def test_pipeline_mark_keeps_the_written_letters(monkeypatch):
     monkeypatch.setattr(ArbtokDiacritizer, "normalize",
                         lambda self, text, lang: "هَذِهِ مَدْرَسَةٌ")
     assert (G2P("ar", pipeline=pipeline("ar")).transcribe("هذه مدرسه")
-            == G2P("ar", pipeline=Pipeline(sandhi=ArbtokSandhi(), rescore=pipeline("ar").rescore,
+            == G2P("ar", pipeline=Pipeline(fragments=pipeline("ar").fragments, rescore=pipeline("ar").rescore,
                                            expand=pipeline("ar").expand)).transcribe("هَذِهِ مَدْرَسَهٌ"))
 
 
@@ -139,7 +127,7 @@ def test_the_entry_points_still_answer_plugins():
     """``plugins=`` warns and still runs arbtok until orthography2ipa 8.0.0, and the
     resolver checks no base class."""
     with pytest.warns(DeprecationWarning, match="plugins="):
-        g2p = G2P("ar", plugins={"normalize": "arbtok", "sandhi": "arbtok"})
+        g2p = G2P("ar", plugins={"normalize": "arbtok"})
     assert g2p.transcribe("كتب") == "ˈkatab"
     assert who_answers("ar")["rescore"] == [
         "arbtok.o2i_plugins.ArbtokRescorers (priority 50)"]

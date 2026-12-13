@@ -312,7 +312,7 @@ contract is diacritized text:
 | `expand` | `arbtok.textnorm.normalize_for_tts` | the text prepared to be spoken |
 | `mark` | `ArbtokDiacritizer` | restore tashkeel, guarded by the lattice, with the written letters kept |
 | `rescore` | `ArbtokRescorers` | no rule: the `ar` spec holds them |
-| `sandhi` | `ArbtokSandhi` | cross-word idghām/iqlāb, pausal case-ending drop, waṣl |
+| `fragments` | `sandhi_fragments()` | IR data for cross-word idghām/iqlāb, the pausal case-ending drop and waṣl ([sandhi-fragments.md](sandhi-fragments.md)) |
 
 Installing arbtok does not change what orthography2ipa says about Arabic. The
 caller passes the pipeline at the call site:
@@ -325,7 +325,7 @@ G2P("ar").transcribe("كتب")                              # 'ˈktb' — no vow
 G2P("ar", pipeline=pipeline("ar")).transcribe("كتب")    # 'ˈkatab' — arbtok restores them
 ```
 
-`pipeline(lang)` gives orthography2ipa every arbtok step: `normalize_for_tts` as `expand`, the diacritizer as `mark`, the rescorers and the cross-word sandhi. `pipeline(lang, path="fusion")` selects the fusion diacritizer.
+`pipeline(lang)` gives orthography2ipa every arbtok step: `normalize_for_tts` as `expand`, the diacritizer as `mark`, the rescorers and the cross-word sandhi fragments. `pipeline(lang, path="fusion")` selects the fusion diacritizer.
 
 ### `ArbtokDiacritizer(path="lattice")`
 
@@ -335,7 +335,7 @@ argument only, and no environment variable changes it. The measurement behind th
 default is in [dialects.md](dialects.md#which-generator-answers-a-word-nobody-has-written-down).
 `normalize(text, lang)` returns *text* with the tashkeel restored.
 
-arbtok also registers the three classes as the entry points `orthography2ipa.normalize`, `orthography2ipa.rescore` and `orthography2ipa.sandhi`, under the name `arbtok`. They serve `G2P(lang, plugins={"normalize": "arbtok"})`, which orthography2ipa deprecates. The entry points go when orthography2ipa 8.0.0 removes `plugins=`.
+arbtok also registers the two classes as the entry points `orthography2ipa.normalize` and `orthography2ipa.rescore`, under the name `arbtok`. They serve `G2P(lang, plugins={"normalize": "arbtok"})`, which orthography2ipa deprecates. The entry points go when orthography2ipa 8.0.0 removes `plugins=`.
 
 ## Where next
 
