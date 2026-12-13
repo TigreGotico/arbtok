@@ -14,8 +14,9 @@ Pipeline field   what arbtok contributes
 ``rescore``      the Arabic morpho-phonology no grapheme table can express:
                  sun-letter assimilation, hamzat al-waṣl, the consonantal
                  glide
-``sandhi``       what happens BETWEEN words: idghām/iqlāb, the pause that
-                 removes a case ending, waṣl
+``fragments``    what happens BETWEEN words: idghām/iqlāb, the pause that
+                 removes a case ending, waṣl. Plain data, not a hook:
+                 ``data/ir/sandhi_*.json`` (docs/sandhi-fragments.md)
 ===============  ========================================================
 
 Passed in a Pipeline, these make plain orthography2ipa able to transcribe
@@ -42,10 +43,10 @@ The classes are plain objects that :func:`pipeline` passes to the
 from __future__ import annotations
 
 import functools
+import json
 import unicodedata
+from pathlib import Path
 from typing import TYPE_CHECKING, List, Sequence
-
-from orthography2ipa import SandhiPlugin
 
 if TYPE_CHECKING:
     from orthography2ipa import Pipeline
@@ -53,7 +54,6 @@ if TYPE_CHECKING:
 __all__ = [
     "ArbtokDiacritizer",
     "ArbtokRescorers",
-    "ArbtokSandhi",
     "pipeline",
 ]
 
@@ -148,68 +148,6 @@ class ArbtokRescorers:
         return _arabic_codes()
 
 
-class ArbtokSandhi(SandhiPlugin):
-    """What happens between words.
-
-    A final /n/ takes the shape of what follows it — مِنْ رَبِّهِمْ is *mir
-    rabbihim*, مِنْ بَيْتِكَ is *mim bajtika*. A pause removes a case ending, and
-    takes a tāʾ marbūṭa with it, because the tāʾ was only voiced by the ending that
-    just left.
-
-    The spelling is not redundant here: whether a word ends in a case ending is a
-    fact about the page, and guessing it from the last characters of the IPA
-    confuses an ending with a stem — the ``-in`` of قَاضٍ is an ending and the
-    ``-in`` of مُؤْمِن is the word.
-    """
-
-    def apply(
-        self,
-        words: Sequence[str],
-        surfaces: Sequence[str],
-        pausal: Sequence[bool],
-        lang: str,
-    ) -> List[str]:
-        from arbtok.sandhi import apply_cross_word
-
-        # orthography2ipa places stress per word BEFORE sandhi runs, so the IPA
-        # arriving here carries a mark that arbtok's own pipeline has not applied
-        # yet: `ˈmin` is still *min*, and a rule matching on the shape of a word
-        # would miss it. Strip the marks for the match, put them back after — the
-        # rewrite is at the word's END, so a leading mark survives untouched.
-        # The mark sits INSIDE the word (maˈdiːnatun), so it has to go back where
-        # it was — not on the front. Sandhi only ever rewrites a word's END (a
-        # final /n/ assimilates; a pause removes a case ending), so the mark's
-        # index is stable, and it is dropped only if the word shrank past it.
-        stripped, marks = [], []
-        for w in words:
-            idx = next((i for i, ch in enumerate(w) if ch in "ˈˌ"), None)
-            marks.append((idx, w[idx]) if idx is not None else None)
-            stripped.append(w.replace("ˈ", "").replace("ˌ", ""))
-
-        # arbtok models the pause as a punctuation token; orthography2ipa hands it
-        # to us as a flag, because it has already dropped the punctuation.
-        rows = []
-        for ipa, surface, at_pause in zip(stripped, surfaces, pausal):
-            rows.append((ipa, surface, False))
-            if at_pause:
-                rows.append(("", "", True))   # the pause itself
-
-        rewritten = apply_cross_word(rows, lang=lang)
-
-        restored = []
-        for word, mark in zip(rewritten, marks):
-            if mark is None or mark[0] > len(word):
-                restored.append(word)
-            else:
-                idx, ch = mark
-                restored.append(word[:idx] + ch + word[idx:])
-        return restored
-
-    @property
-    def language_codes(self) -> List[str]:
-        return _arabic_codes()
-
-
 def _base(text: str) -> str:
     """*text* in NFD, without its combining marks: what orthography2ipa compares."""
     return "".join(ch for ch in unicodedata.normalize("NFD", text)
@@ -242,13 +180,23 @@ def _keep_letters(original: str, proposed: str) -> str:
     return kept if _base(kept) == _base(original) else original
 
 
+_IR_DIR = Path(__file__).parent / "data" / "ir"
+
+
+@functools.lru_cache(maxsize=1)
+def sandhi_fragments() -> tuple:
+    """The cross-word IR fragments that ship in the wheel, each scoped by its ``langs``."""
+    return tuple(json.loads(path.read_text(encoding="utf-8"))
+                 for path in sorted(_IR_DIR.glob("sandhi_*.json")))
+
+
 def pipeline(lang: str = "ar", path: str = "lattice") -> "Pipeline":
     """The orthography2ipa :class:`~orthography2ipa.Pipeline` arbtok builds for *lang*.
 
     ``expand`` is :func:`arbtok.textnorm.normalize_for_tts`. ``mark`` restores the
     tashkeel through :class:`ArbtokDiacritizer` and keeps the written letters, as
-    the ``mark`` contract requires. ``rescore`` and ``sandhi`` carry arbtok's
-    morpho-phonology and its cross-word rules::
+    the ``mark`` contract requires. ``rescore`` carries arbtok's morpho-phonology
+    and ``fragments`` carry its cross-word rules as IR data::
 
         G2P("ar", pipeline=pipeline("ar")).transcribe("كتب")
     """
@@ -269,5 +217,5 @@ def pipeline(lang: str = "ar", path: str = "lattice") -> "Pipeline":
         expand=functools.partial(normalize_for_tts, lang=lang),
         mark=mark,
         rescore=tuple(ArbtokRescorers().rescorers(lang)),
-        sandhi=ArbtokSandhi(),
+        fragments=sandhi_fragments(),
     )

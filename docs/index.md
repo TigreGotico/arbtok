@@ -42,6 +42,7 @@ The pages below follow the reading order, from the first call to the internals a
 | [Rawi-lattice fusion](rawi-fusion.md) | How the diacritizer scores the readings that a variety's orthography admits |
 | [Varieties](dialects.md) | How a language tag resolves to a variety, and where each variety's phonology comes from |
 | [Waqf](waqf.md) | The pausal and full registers, and what a dialect lect keeps |
+| [Sandhi fragments](sandhi-fragments.md) | The cross-word rules that the orthography2ipa pipeline of arbtok loads as IR data |
 | [Arabizi input](arabizi.md) | How Latin-script Arabic with digit consonants is detected and read |
 | [Text normalization](normalization.md) | Clean recognizer output for scoring, and expand written text into spoken words |
 | [Code-switched gold](gold-code-switched.md) | The gold set that pins the loanword nativization, row by row |
