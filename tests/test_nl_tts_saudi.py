@@ -73,7 +73,7 @@ def cases(topic, profile, rows):
     for n, (written, said, *extra) in enumerate(rows, 1):
         opts = extra[0] if extra else {}
         slug = f"{topic}-{profile}-{n:02d}" + (f"-convention-{opts['note']}" if "note" in opts else "")
-        marks = [pytest.mark.xfail(strict=True, reason=opts["gap"])] if "gap" in opts else []
+        marks = [pytest.mark.xfail(raises=AssertionError, strict=True, reason=opts["gap"])] if "gap" in opts else []
         out.append(pytest.param(profile, written, said, id=slug, marks=marks))
     return out
 
@@ -230,7 +230,7 @@ CLOCK = cases("clock", "colloquial", [
     ("الموعد الساعة 9.30", "الموعد الساعة تسعة ونص"),
 ]) + cases("clock", "formal", [
     ("الموعد 7:30 pm", "الموعد الساعة السابعة والنصف مساءً"),
-    ("الموعد الساعة 4:15 م", "الموعد الساعة الرابعة والربع مساءً"),
+    ("الموعد الساعة 4:15 م", "الموعد الساعة الرابعة والربع بعد الظهر"),
     ("الموعد الساعة 9:30", "الموعد الساعة التاسعة والنصف"),
 ])
 

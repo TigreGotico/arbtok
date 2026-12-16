@@ -1,0 +1,24 @@
+{
+ "ir_version": 1,
+ "langs": [
+  "afb",
+  "afb-AE",
+  "afb-KW",
+  "afb-QA"
+ ],
+ "sandhi": [
+  {
+   "scope": "word",
+   "at": "start_or_after_pause",
+   "left": "^([ˈˌ]*)[aɑi]",
+   "left_spelling": "^[اٱ][ًٌٍَُِّْٰ]*ل",
+   "left_out": "\\1a"
+  },
+  {
+   "left": "[^aeiouɑæəɛɔː]$",
+   "right": "^([ˈˌ]*)[aɑ]",
+   "right_spelling": "^[اٱ][ًٌٍَُِّْٰ]*ل",
+   "right_out": "\\1i"
+  }
+ ]
+}
