@@ -2969,9 +2969,13 @@ def _number_lang(lang: str, config: TtsNorm) -> str:
     if not config.dialect_numbers:
         return "ar" if is_arabic_lang(lang) else lang
     from arbtok.dialects import lect_code
-    from ovos_number_parser.numbers_ar import resolve_ar_lang
+    import numtag
     code = lect_code(lang) or lang
-    return code if resolve_ar_lang(code) else "ar"
+    try:
+        own = numtag.capabilities(code)["forms"]["cardinal"]["default_case"]
+    except KeyError:
+        return "ar"
+    return code if own else "ar"
 
 
 @functools.lru_cache(maxsize=64)

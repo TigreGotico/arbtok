@@ -27,3 +27,15 @@ def test_a_lect_the_parser_does_not_serve_reads_the_literary_numbers():
     config = TtsNorm(dialect_numbers=True, spoken_forms=False, canonical_unicode=False)
     for lang in ("mey-MR", "mey"):
         assert normalize_for_tts("عندي 4 كتب و 13 قلم", lang, config) == "عندي أربعة كتب و ثلاثة عشر قلم"
+
+
+def test_lect_code_resolves_without_the_number_parser_arabic_module(monkeypatch):
+    """numtag names the lects with words of their own; ovos_number_parser.numbers_ar is not needed."""
+    import sys
+    from arbtok.textnorm import _number_lang
+    monkeypatch.setitem(sys.modules, "ovos_number_parser.numbers_ar", None)
+    _number_lang.cache_clear()
+    config = TtsNorm(dialect_numbers=True)
+    assert [_number_lang(tag, config) for tag in ("ar-EG", "ar-SA", "ar-IQ", "ar")] == \
+        ["arz", "ars", "ar", "ar"]
+    _number_lang.cache_clear()
