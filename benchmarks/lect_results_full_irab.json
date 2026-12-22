@@ -1,4 +1,7 @@
 {
+  "arbtok_version": "0.0.3a48",
+  "orthography2ipa_version": "7.144.1a2",
+  "lexicon_revision": "05a7734e5ff20a567820f7134e1414a4b2daaa87",
   "gold": "orthography2ipa/data/gold/arabic_tts (o2i #358)",
   "provenance": "LLM-generated from cited spec rules; engine-similarity, not native-validated ground truth",
   "espeak": "ar (MSA) voice for every lect — no dialect voices exist",

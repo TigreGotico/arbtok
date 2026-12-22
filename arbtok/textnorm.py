@@ -642,6 +642,8 @@ _MORNING_WORDS = ("الصبح", "بالصبح", "الصباح", "بالصباح"
 #: The evening as Saudi speech says it after an hour: المغرب, at 6 and 7, as ``colloquial_clock``
 #: says it; the date parser does not read it.
 _EVENING_WORDS = ("المغرب", "بالمغرب")
+#: The afternoon as the date parser says it after an hour, two words: 13:00 to 17:59.
+_AFTERNOON = "بعد الظهر"
 
 
 def _night_hour(hour: int):
@@ -659,6 +661,8 @@ def _period_hour(hour: int, word: str, evening: bool = False):
         return hour if 1 <= hour <= 11 else None
     if _folded(word) in _EVENING_WORDS:
         return hour + 12 if evening and 5 <= hour <= 7 else None
+    if word == _AFTERNOON:
+        return hour + 12 if 1 <= hour <= 11 else 12 if hour == 12 else None
     from chronologia import extract_timespan
     read = extract_timespan(f"الساعة {hour} {word}", "ar", datetime.datetime(2000, 1, 1))
     start = read and read.span.start_datetime
@@ -687,6 +691,16 @@ def _is_day_period(word: str, evening: bool = False) -> bool:
     return bool(_ARABIC_WORD.fullmatch(word)) and (_folded(word) in _NIGHT_WORDS + _MORNING_WORDS or
         (evening and _folded(word) in _EVENING_WORDS) or
         _period_hour(1, word) not in (None, 1) or _period_hour(12, word) not in (None, 12))
+
+
+def _period_at(keys, end, evening):
+    """The period word at ``keys[end]`` and how many words it spans: بعد الظهر is two,
+    every other period word one; (None, 0) when none is said there."""
+    if keys[end:end + 2] == ["بعد", "الظهر"]:
+        return _AFTERNOON, 2
+    if end < len(keys) and _is_day_period(keys[end], evening):
+        return keys[end], 1
+    return None, 0
 
 
 def _minute_number(keys, j):
@@ -823,10 +837,10 @@ def _read_clock(keys, i, tolerant=False):
     # الواحدة with its article is the hour as Arabic tells it, though it reads as 1 alone too
     cardinal = not keys[j].startswith("ال") and _number_value(" ".join(keys[j:j + words])) == hour
     end = j + words
-    period = minutes = None
+    minutes = None
     residue = ""
-    if end < len(keys) and _is_day_period(keys[end], tolerant):
-        period, end = keys[end], end + 1
+    period, width = _period_at(keys, end, tolerant)
+    end += width
     said = _read_minutes(keys, end, j if cardinal else None)
     filler = tolerant and end + 1 < len(keys) and _ARABIC_WORD.fullmatch(keys[end]) \
         and _number_value(keys[end]) is None \
@@ -837,9 +851,10 @@ def _read_clock(keys, i, tolerant=False):
             residue = keys[end]
     if said:
         minutes, back, end = said
-        if period is None and end < len(keys) and _is_day_period(keys[end], tolerant):
-            period, end = keys[end], end + 1
-    if period is not None and end < len(keys) and _is_day_period(keys[end], tolerant):
+        if period is None:
+            period, width = _period_at(keys, end, tolerant)
+            end += width
+    if period is not None and _period_at(keys, end, tolerant)[0]:
         # a period word said twice is not read as one time, so the second still counts
         return None
     if period is None and minutes is None:
@@ -1683,7 +1698,7 @@ ASR_NORM_VERSION = _rule_set([f.name for f in dataclasses.fields(AsrNorm)], _HAR
                              _TIME_ENDS, _TERM_PROCLITIC, _LATIN_HYPHEN, _DIALECT_SPELLINGS, _MORNING_WORDS,
                              _PADDED_HOUR, _DAY_MONTH, _DATE_WORDS, _WORD_DIGIT_NAMES, _PREPOSITION_LETTERS,
                              _DECIMAL_ZEROS,
-                             _NIGHT_WORDS, _EVENING_WORDS, _PERIOD_SPELLINGS, _CLOCK_MINUTE_LOOSE, _CLOCK_WINDOW,
+                             _NIGHT_WORDS, _EVENING_WORDS, _AFTERNOON, _PERIOD_SPELLINGS, _CLOCK_MINUTE_LOOSE, _CLOCK_WINDOW,
                              _ONE_SAID, _ONE_COUNTS, _FORMAL_TEENS, _DIGIT_TIME_PERIOD, _ON_THE_HOUR,
                              _PERCENT_BEFORE, _ENGLISH_TENS,
                              _HOUR_PERIOD, _BARE_CLOCK,
@@ -2954,9 +2969,13 @@ def _number_lang(lang: str, config: TtsNorm) -> str:
     if not config.dialect_numbers:
         return "ar" if is_arabic_lang(lang) else lang
     from arbtok.dialects import lect_code
-    from ovos_number_parser.numbers_ar import resolve_ar_lang
+    import numtag
     code = lect_code(lang) or lang
-    return code if resolve_ar_lang(code) else "ar"
+    try:
+        own = numtag.capabilities(code)["forms"]["cardinal"]["default_case"]
+    except KeyError:
+        return "ar"
+    return code if own else "ar"
 
 
 @functools.lru_cache(maxsize=64)
@@ -3266,7 +3285,7 @@ def _text2spoken_tag(lang: str) -> Optional[str]:
         return None
     node, code = spec, None
     while node and code is None:
-        code, node = get(node).iso639_3, get(node).parent
+        code, node = get(node).iso639_3, get(node).inherits
     if code in (None, "ara", "arb"):
         return "ar"
     region = next((sub.upper() for tag in (spec, lang) for sub in tag.split("-x-")[0].split("-")[1:]
@@ -3379,7 +3398,7 @@ def normalize_for_tts(text: str, lang: str = "ar", config: Optional[TtsNorm] = N
     written. A time is ``h:mm`` with two-digit minutes, an
     hour of the 12-hour clock followed by "am" or "pm", or either after a written
     ``الساعة``. ص and م after ``h:mm`` or after ``الساعة`` are "am" and "pm" in Arabic:
-    ``4:15 م`` is ``الساعة الرابعة والربع مساءً``. A score written with two-digit minutes,
+    ``4:15 م`` is ``الساعة الرابعة والربع بعد الظهر``. A score written with two-digit minutes,
     ``3:10``, reads as a time too. After ``الساعة`` the minutes may follow a dot,
     ``الساعة 9.30``, unless a currency or a unit follows: ``سعر الساعة 12.50 ريال`` is a
     decimal.

@@ -34,7 +34,7 @@ Constructs an Arabic G2P engine. Every argument is a policy switch:
 | `dialect_lexicon` | `True` | Consult the lect's closed-class lexicon (function words) as a hard prior. |
 | `nativize` | `True` | Read a Latin-script run as a loanword, nativized into the lect's phonology. |
 | `arabizi` | `True` | Read a digit-guttural Latin run (`7abibi`) as Arabic (see [arabizi.md](arabizi.md)). |
-| `register` | `"pausal"` | The waqf policy by name: `"pausal"` (the TTS register, Wright I §372. Ryding 2005 §2.4) or `"full"` (continuous full-iʿrāb passthrough: waqf reductions disabled, every written ending read out, recitation/pedagogy, and MSA gold that keeps its iʿrāb). MSA/Classical only. A dialect lect has no iʿrāb to drop under either value. |
+| `register` | `"pausal"` | The waqf policy by name: `"pausal"` (the TTS register, Wright II §§224–226. Ryding 2005 §2.4) or `"full"` (continuous full-iʿrāb passthrough: waqf reductions disabled, every written ending read out, recitation/pedagogy, and MSA gold that keeps its iʿrāb). MSA/Classical only. A dialect lect has no iʿrāb to drop under either value. |
 | `pausal` | `None` | The same switch as an explicit boolean (`True` = pausal, `False` = full). Wins over `register` when passed. |
 | `fusion` | `True` | Score the diacritizer distribution under dialect licensing (see [rawi-fusion.md](rawi-fusion.md)). `False` for the plain generator. |
 
@@ -52,7 +52,7 @@ p = ArbtokG2PPlugin(lang="ar-EG")
 | `language_codes` | `List[str]` | `["ar", "arb"]`. |
 
 ```python
-p.transcribe("ذهب الولد الى المدرسة")            # 'ˈdahab ˈilwalad ˈʔilaː lˈmudrasa' — bare input, auto-diacritized
+p.transcribe("ذهب الولد الى المدينة")            # 'ˈdahab ˈilwalad ˈʔilaː lmaˈdiːna' — bare input, auto-diacritized
 p.transcribe_word("قَهْوَة")                      # 'ˈʔahwa' — single word
 p.transcribe("عِنْدِي meeting", arabizi=False)    # 'ˈʕindiː miːtinɡ' — force the loanword reading
 ```
@@ -311,8 +311,8 @@ contract is diacritized text:
 | --- | --- | --- |
 | `expand` | `arbtok.textnorm.normalize_for_tts` | the text prepared to be spoken |
 | `mark` | `ArbtokDiacritizer` | restore tashkeel, guarded by the lattice, with the written letters kept |
-| `rescore` | `ArbtokRescorers` | sun-letter assimilation, hamzat al-waṣl, hamza carrier, accusative alif |
-| `sandhi` | `ArbtokSandhi` | cross-word idghām/iqlāb, pausal case-ending drop, waṣl |
+| `rescore` | `ArbtokRescorers` | no rule: the `ar` spec holds them |
+| `fragments` | `sandhi_fragments()` | IR data for cross-word idghām/iqlāb, the pausal case-ending drop and waṣl ([sandhi-fragments.md](sandhi-fragments.md)) |
 
 Installing arbtok does not change what orthography2ipa says about Arabic. The
 caller passes the pipeline at the call site:
@@ -325,7 +325,7 @@ G2P("ar").transcribe("كتب")                              # 'ˈktb' — no vow
 G2P("ar", pipeline=pipeline("ar")).transcribe("كتب")    # 'ˈkatab' — arbtok restores them
 ```
 
-`pipeline(lang)` gives orthography2ipa every arbtok step: `normalize_for_tts` as `expand`, the diacritizer as `mark`, the rescorers and the cross-word sandhi. `pipeline(lang, path="fusion")` selects the fusion diacritizer.
+`pipeline(lang)` gives orthography2ipa every arbtok step: `normalize_for_tts` as `expand`, the diacritizer as `mark`, the rescorers and the cross-word sandhi fragments. `pipeline(lang, path="fusion")` selects the fusion diacritizer.
 
 ### `ArbtokDiacritizer(path="lattice")`
 
@@ -335,13 +335,7 @@ argument only, and no environment variable changes it. The measurement behind th
 default is in [dialects.md](dialects.md#which-generator-answers-a-word-nobody-has-written-down).
 `normalize(text, lang)` returns *text* with the tashkeel restored.
 
-arbtok also registers the three classes as the entry points `orthography2ipa.normalize`, `orthography2ipa.rescore` and `orthography2ipa.sandhi`, under the name `arbtok`. They serve `G2P(lang, plugins={"normalize": "arbtok"})`, which orthography2ipa deprecates. The entry points go when orthography2ipa 8.0.0 removes `plugins=`.
-
-## `arbtok.unicode_symbol2label` (deprecated)
-
-`UNICODE_SYMBOL_TO_LABEL` maps Unicode symbols to their Arabic names. No arbtok code
-reads it. Importing the module emits a `DeprecationWarning`, and the next major
-release removes it. Nothing replaces it.
+arbtok also registers the two classes as the entry points `orthography2ipa.normalize` and `orthography2ipa.rescore`, under the name `arbtok`. They serve `G2P(lang, plugins={"normalize": "arbtok"})`, which orthography2ipa deprecates. The entry points go when orthography2ipa 8.0.0 removes `plugins=`.
 
 ## Where next
 

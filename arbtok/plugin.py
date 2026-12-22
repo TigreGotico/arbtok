@@ -5,7 +5,7 @@
     'kiˈtaːb dʒaˈmiːl'
 
 - ``normalize``: Unicode and diacritic order, numbers and dates as words, and
-  tashkeel restored on bare text by the bundled rawi ensemble (on failure the
+  tashkeel restored on bare text by the rawi ensemble of text2tashkeel (on failure the
   text passes through undiacritized).
 - ``transcribe_word``: an isolated word goes through the shared lattice, arbtok's
   rescorers (:mod:`arbtok.lattice`) and the variety's ``allophone_rules``. A word
@@ -137,7 +137,7 @@ class ArbtokG2PPlugin:
         #: ``meeting`` and ``email`` stay loanwords.
         self.arabizi = arabizi
         #: The waqf policy (Wright, *A Grammar of the Arabic Language*, 3rd ed.,
-        #: I §372; Ryding, *A Reference Grammar of MSA*, CUP 2005, §2.4).
+        #: II §§224–226; Ryding, *A Reference Grammar of MSA*, CUP 2005, §2.4).
         #: ``True``, the TTS register: a word at a written phrase boundary takes its
         #: pausal form, and the diacritizer restores no iʿrāb. ``False``: every
         #: written ending is read and the diacritizer restores the case and mood

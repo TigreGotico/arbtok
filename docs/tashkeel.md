@@ -1,27 +1,26 @@
 # Diacritization (tashkeel)
 
 <!-- agent-hint
-covers: how arbtok restores diacritics: the bundled model, the stem lexicon and the closed-class lexicon
+covers: how arbtok restores diacritics: the text2tashkeel rawi model, the stem lexicon and the closed-class lexicon
 source: arbtok/diacritize.py, arbtok/tashkeel.py, arbtok/lexicon.py, arbtok/dialect_lexicon.py, arbtok/_ensemble.py
 generated: no
 verify: .venv/bin/python scripts/check_docs_examples.py docs/tashkeel.md
 see: rawi-fusion.md, dialects.md, api.md
 -->
 
-Arabic in the wild is written without short vowels. The phonemizer needs them, no diacritics means no vowels to emit. arbtok restores diacritics with a model it
-**bundles**: the rawi stitched ensemble, one 4.9 MB int8 ONNX inside the wheel
-(`arbtok/_ensemble.py`, onnxruntime + numpy, no PyTorch, no network, no external
-diacritization package. It also restores hamza and the dagger-alef).
+Arabic in the wild is written without short vowels. The phonemizer needs them, no diacritics means no vowels to emit. arbtok restores diacritics with the
+`rawi-ensemble` model of text2tashkeel: the rawi stitched ensemble, one 4.9 MB int8
+ONNX inside the text2tashkeel wheel (`arbtok/_ensemble.py`, onnxruntime + numpy,
+no PyTorch, no network. It also restores hamza and the dagger-alef).
 
 The model's weights are the TigreGotico rawi family (rawi-v2 gate + rawi-v3
 value head, Apache-2.0, published on PyPI in the `text2tashkeel` wheel). The
-bundled re-export also emits the pre-argmax **distribution**, which is
+re-export also emits the pre-argmax **distribution**, which is
 what makes the dialect-aware fusion scorer possible
 ([rawi-fusion.md](rawi-fusion.md)) and lets the generator mask the classes the
 writing contradicts *before* the argmax, a letter the writing spells is never
-rewritten and a human's marks are never overwritten (`arbtok/orthography.py`).
-`tools/build_ensemble_logits_onnx.py` reproduces the artifact and asserts that
-the exposed distribution's argmax equals the graph's own decision.
+rewritten and a human's marks are never overwritten (`text2tashkeel.orthography`).
+text2tashkeel owns the model, its build tool and the constraint functions.
 
 ## `TashkeelDiacritizer`
 
@@ -48,7 +47,7 @@ diac.diacritize("ذهب الطالب")   # 'ذَهَبَ الطَّالِبُ'
 
 `pausal=True` drops the word-final case and mood endings (iʿrāb), leaving the
 pausal (waqf) form that is spoken, the transform is deterministic and
-rule-cited (`arbtok/waqf.py`. Wright I §372, Ryding §2.4):
+rule-cited (`arbtok/waqf.py`. Wright II §§224–226, Ryding §2.4):
 
 ```python
 diac.diacritize("كتب", pausal=True)   # 'كَتَب'
@@ -77,11 +76,18 @@ The first line uses the default lexicon. The second names a local file, a URL, o
 an `hf://` id. The third runs the model unassisted.
 
 The default lexicon is the Hugging Face dataset
-`TigreGotico/arabic-stem-lexicon`, file `ar-stems.tsv`. The first call that
-diacritizes downloads it to the Hugging Face cache. When the file is not in the
+`TigreGotico/arabic-stem-lexicon`, file `ar-stems.tsv`, at the commit that
+`arbtok.lexicon.DEFAULT_LEXICON_REVISION` names. A change to the dataset on the
+Hub reaches users only when that pin moves in a new arbtok release. To read
+another commit, append it to the id (`hf://TigreGotico/arabic-stem-lexicon/ar-stems.tsv@<commit>`)
+or pass `revision=` to `StemLexicon`. The first call that
+diacritizes downloads the file to the Hugging Face cache. A machine with no network
+and only an older cached snapshot has no file at the pinned commit, so the call
+raises `ModelUnavailableError` and does not fall back to the older snapshot.
+When the file is not in the When the file is not in the
 cache and the Hub is offline (`HF_HUB_OFFLINE=1`) or cannot be reached, that call
-raises `arbtok.ModelUnavailableError`, a `ValueError` that names the dataset and
-the file. A lexicon you name that cannot be read for another reason, such as a
+raises `arbtok.ModelUnavailableError`, a `ValueError` that names the dataset, the
+file and the revision, and says how to pass another revision. A lexicon you name that cannot be read for another reason, such as a
 missing local file, raises its base class `arbtok.lexicon.LexiconUnavailable`. The
 engine does not fall back to the model. To run with no network, fetch the file
 once, or pass `lexicon=None`.

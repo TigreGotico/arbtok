@@ -400,8 +400,8 @@ loses to the best licensed alternative rather than throwing the whole distributi
 `ArbtokG2PPlugin` runs fusion (`fusion=False` opts out, see
 [rawi-fusion.md](rawi-fusion.md)). The orthography2ipa `normalize` step plugin, which
 answers for callers who reached arbtok through plain orthography2ipa, runs the lattice
-instead, and **that default is a measurement rather than an inheritance**. Over 881
-rows across 44 lects of the code-switched gold, scored per character position against
+instead, and **that default is a measurement rather than an inheritance**. Over a
+code-switched gold of 881 rows across 44 lects, scored per character position against
 the editor-authored vocalization:
 
 | generator | rows unscorable | positions | DER |
@@ -409,6 +409,9 @@ the editor-authored vocalization:
 | rawi alone | 67 (7.6%) | 21,292 | 0.1757 |
 | lattice | 11 (1.2%) | 22,802 | **0.0989** |
 | fusion | 11 (1.2%) | 22,809 | 0.1012 |
+
+The shipped gold has 843 rows in 46 lects, and no script in the repository repeats this
+measurement.
 
 Fusion is 52 positions in 22,800 behind the simpler path, about one standard error
 before within-sentence correlation widens the interval — this gold cannot separate them,

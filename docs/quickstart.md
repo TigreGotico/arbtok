@@ -12,7 +12,7 @@ see: tashkeel.md, dialects.md, normalization.md, api.md
 Standard Arabic, Classical, and 30+ regional varieties. The diacritizer model
 ships inside the wheel, so there is no external model to download. The default
 stem lexicon is a Hugging Face dataset: the first call that diacritizes downloads
-it to the Hugging Face cache. Pass `lexicon=None` to run with no network call (see
+it at a pinned commit to the Hugging Face cache. Pass `lexicon=None` to run with no network call (see
 [tashkeel.md](tashkeel.md#the-stem-lexicon)).
 
 ## 1. Install
@@ -23,8 +23,8 @@ pip install --pre arbtok
 
 That pulls the runtime deps (`numpy`, `onnxruntime`, `orthography2ipa`,
 `quebra-frases`, `linguatag`, `ovos-number-parser`, `numtag`, `ovos-date-parser`, `chronologia`,
-`unicode-rbnf`, `ovos-utils`, `ovos-config`, `huggingface_hub`) and the bundled rawi diacritizer
-ensemble. `arbtok.__version__` is the installed version.
+`unicode-rbnf`, `ovos-utils`, `ovos-config`, `huggingface_hub`, `text2tashkeel`). The
+text2tashkeel wheel holds the rawi diacritizer ensemble. `arbtok.__version__` is the installed version.
 
 `pip install arbtok` without `--pre` gives the latest stable release, which can
 lag behind the features that these pages describe.
@@ -43,7 +43,7 @@ short vowels for you, so **you do not have to diacritize the input first**:
 from arbtok.plugin import ArbtokG2PPlugin
 
 p = ArbtokG2PPlugin()
-print(p.transcribe("ذهب الولد الى المدرسة"))  # ˈðahab ˈalwalad ˈʔilaː lˈmudrasa
+print(p.transcribe("ذهب الولد الى المدينة"))  # ˈðahab ˈalwalad ˈʔilaː lmaˈdiːna
 ```
 
 ```python
@@ -68,8 +68,8 @@ from arbtok.plugin import ArbtokG2PPlugin
 najdi = ArbtokG2PPlugin(lang="ar-SA-x-najd")
 tunis = ArbtokG2PPlugin(lang="ar-TN")
 
-print(ArbtokG2PPlugin(lang="ar").transcribe("ذهب الولد الى المدرسة"))  # ˈðahab ˈalwalad ˈʔilaː lˈmudrasa
-print(ArbtokG2PPlugin(lang="ar-TN").transcribe("ذهب الولد الى المدرسة"))  # ˈðahab ˈalwalad ˈʔilɛː lˈmudrasa
+print(ArbtokG2PPlugin(lang="ar").transcribe("ذهب الولد الى المدينة"))  # ˈðahab ˈalwalad ˈʔilaː lmaˈdiːna
+print(ArbtokG2PPlugin(lang="ar-TN").transcribe("ذهب الولد الى المدينة"))  # ˈðahab ˈalwalad ˈʔilɛː lmaˈdiːna
 print(najdi.transcribe("يشرب القهوة في البيت"))  # ˈjaʃrab alˈɡahawa fiː lˈbeːt
 print(tunis.transcribe("يشرب القهوة في البيت"))  # ˈjaʃrab alˈqahwa fiː lˈbiːt
 ```

@@ -1,5 +1,227 @@
 # Changelog
 
+## [0.0.3a64](https://github.com/TigreGotico/arbtok/tree/0.0.3a64) (2026-12-16)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a63...0.0.3a64)
+
+**Merged pull requests:**
+
+- fix: read a lect's own number words from numtag, not numbers\_ar [\#488](https://github.com/TigreGotico/arbtok/pull/488) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a63](https://github.com/TigreGotico/arbtok/tree/0.0.3a63) (2026-12-13)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a62...0.0.3a63)
+
+**Merged pull requests:**
+
+- refactor: carry the cross-word rules of the pipeline as IR fragments [\#485](https://github.com/TigreGotico/arbtok/pull/485) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a62](https://github.com/TigreGotico/arbtok/tree/0.0.3a62) (2026-12-12)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a61...0.0.3a62)
+
+**Merged pull requests:**
+
+- refactor!: remove ConsonantalGlideRescorer, the ar spec holds its rules [\#478](https://github.com/TigreGotico/arbtok/pull/478) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a61](https://github.com/TigreGotico/arbtok/tree/0.0.3a61) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a60...0.0.3a61)
+
+**Merged pull requests:**
+
+- refactor: drop WaslRescorer from DEFAULT\_RESCORERS [\#482](https://github.com/TigreGotico/arbtok/pull/482) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a60](https://github.com/TigreGotico/arbtok/tree/0.0.3a60) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a59...0.0.3a60)
+
+**Merged pull requests:**
+
+- refactor: drop SunLetterRescorer from the default rescorers [\#480](https://github.com/TigreGotico/arbtok/pull/480) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a59](https://github.com/TigreGotico/arbtok/tree/0.0.3a59) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a58...0.0.3a59)
+
+**Merged pull requests:**
+
+- fix: the sun-letter rescorer no longer writes al over a lect's own article [\#475](https://github.com/TigreGotico/arbtok/pull/475) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a58](https://github.com/TigreGotico/arbtok/tree/0.0.3a58) (2026-12-08)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a57...0.0.3a58)
+
+**Merged pull requests:**
+
+- refactor!: read the rawi ensemble and its constraints from text2tashkeel [\#476](https://github.com/TigreGotico/arbtok/pull/476) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a57](https://github.com/TigreGotico/arbtok/tree/0.0.3a57) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a56...0.0.3a57)
+
+**Merged pull requests:**
+
+- docs: the two benchmark figures are one white PNG each [\#473](https://github.com/TigreGotico/arbtok/pull/473) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a56](https://github.com/TigreGotico/arbtok/tree/0.0.3a56) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a55...0.0.3a56)
+
+**Merged pull requests:**
+
+- fix: read the afternoon period; drop HamzaCarrierRescorer, the ar spec holds the rule [\#470](https://github.com/TigreGotico/arbtok/pull/470) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a55](https://github.com/TigreGotico/arbtok/tree/0.0.3a55) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a54...0.0.3a55)
+
+**Merged pull requests:**
+
+- fix: read LanguageSpec.inherits, not the deprecated parent alias [\#467](https://github.com/TigreGotico/arbtok/pull/467) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a54](https://github.com/TigreGotico/arbtok/tree/0.0.3a54) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a53...0.0.3a54)
+
+**Merged pull requests:**
+
+- refactor!: remove the deprecated symbol table, dead shims and unused dependencies [\#464](https://github.com/TigreGotico/arbtok/pull/464) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a53](https://github.com/TigreGotico/arbtok/tree/0.0.3a53) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a52...0.0.3a53)
+
+**Merged pull requests:**
+
+- refactor: the ensemble build tool stitches the int8 members only [\#461](https://github.com/TigreGotico/arbtok/pull/461) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a52](https://github.com/TigreGotico/arbtok/tree/0.0.3a52) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a51...0.0.3a52)
+
+**Merged pull requests:**
+
+- fix: pin the IPA golden to orthography2ipa 7.148.3a2 [\#459](https://github.com/TigreGotico/arbtok/pull/459) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a51](https://github.com/TigreGotico/arbtok/tree/0.0.3a51) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a50...0.0.3a51)
+
+**Merged pull requests:**
+
+- test: an IPA golden for every rescorer [\#457](https://github.com/TigreGotico/arbtok/pull/457) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a50](https://github.com/TigreGotico/arbtok/tree/0.0.3a50) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a49...0.0.3a50)
+
+**Merged pull requests:**
+
+- fix: pin the lexicon revision, plot the register table, commit the IqraEval results [\#453](https://github.com/TigreGotico/arbtok/pull/453) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a49](https://github.com/TigreGotico/arbtok/tree/0.0.3a49) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a48...0.0.3a49)
+
+**Merged pull requests:**
+
+- docs: record versions in the benchmark results and refresh the table [\#452](https://github.com/TigreGotico/arbtok/pull/452) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a48](https://github.com/TigreGotico/arbtok/tree/0.0.3a48) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a47...0.0.3a48)
+
+**Merged pull requests:**
+
+- fix: list the stub lects on an orthography2ipa that hides stubs by default [\#449](https://github.com/TigreGotico/arbtok/pull/449) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a47](https://github.com/TigreGotico/arbtok/tree/0.0.3a47) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a46...0.0.3a47)
+
+**Merged pull requests:**
+
+- fix: pin the long-ī reading of طَوِيلًا in the parity fixtures [\#447](https://github.com/TigreGotico/arbtok/pull/447) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- docs: correct the gold counts, the test.py pointer and the README example [\#446](https://github.com/TigreGotico/arbtok/pull/446) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a46](https://github.com/TigreGotico/arbtok/tree/0.0.3a46) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a45...0.0.3a46)
+
+**Merged pull requests:**
+
+- test: mark seven parity rows that differ on orthography2ipa dev as xfail [\#440](https://github.com/TigreGotico/arbtok/pull/440) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a45](https://github.com/TigreGotico/arbtok/tree/0.0.3a45) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a44...0.0.3a45)
+
+## [0.0.3a44](https://github.com/TigreGotico/arbtok/tree/0.0.3a44) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a43...0.0.3a44)
+
+**Merged pull requests:**
+
+- refactor: drop AccusativeAlifRescorer \(the ar spec reads the alif\) [\#437](https://github.com/TigreGotico/arbtok/pull/437) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- ci: run build tests on push to dev [\#436](https://github.com/TigreGotico/arbtok/pull/436) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a43](https://github.com/TigreGotico/arbtok/tree/0.0.3a43) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a42...0.0.3a43)
+
+**Merged pull requests:**
+
+- fix\(sandhi\): nūn assimilates before و; cite Wright for iqlāb and silent tāʾ marbūṭa [\#435](https://github.com/TigreGotico/arbtok/pull/435) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a42](https://github.com/TigreGotico/arbtok/tree/0.0.3a42) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a41...0.0.3a42)
+
+**Merged pull requests:**
+
+- docs: cite Wright I §14 for sun letters and II §224 for pause forms [\#432](https://github.com/TigreGotico/arbtok/pull/432) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a41](https://github.com/TigreGotico/arbtok/tree/0.0.3a41) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a40...0.0.3a41)
+
+**Merged pull requests:**
+
+- test\(gold\): skip the known-defect rows ar-AE/ar-QA cs-014 \(\#431\) [\#430](https://github.com/TigreGotico/arbtok/pull/430) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a40](https://github.com/TigreGotico/arbtok/tree/0.0.3a40) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a39...0.0.3a40)
+
+**Merged pull requests:**
+
+- docs: the lect figure shows WER, the headline, beside PER [\#428](https://github.com/TigreGotico/arbtok/pull/428) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a39](https://github.com/TigreGotico/arbtok/tree/0.0.3a39) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a38...0.0.3a39)
+
+**Merged pull requests:**
+
+- test: the Cairene sun-letter article reads iʃˈʃams \(orthography2ipa\#2805\) [\#426](https://github.com/TigreGotico/arbtok/pull/426) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a38](https://github.com/TigreGotico/arbtok/tree/0.0.3a38) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a37...0.0.3a38)
+
+**Merged pull requests:**
+
+- test\(gold\): re-pin the Egyptian code-switched gold to the Cairene article il- [\#424](https://github.com/TigreGotico/arbtok/pull/424) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a37](https://github.com/TigreGotico/arbtok/tree/0.0.3a37) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a36...0.0.3a37)
+
+**Merged pull requests:**
+
+- feat: loom sandhi fragments: the bare conjunction, and the article after a consonant [\#414](https://github.com/TigreGotico/arbtok/pull/414) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a36](https://github.com/TigreGotico/arbtok/tree/0.0.3a36) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a35...0.0.3a36)
@@ -164,10 +386,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a15...0.0.3a16)
 
-**Merged pull requests:**
-
-- feat: read spoken\_forms numbers, dates and clock times through text2spoken [\#346](https://github.com/TigreGotico/arbtok/pull/346) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.3a15](https://github.com/TigreGotico/arbtok/tree/0.0.3a15) (2026-11-24)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a14...0.0.3a15)
@@ -188,57 +406,29 @@
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a12...0.0.3a13)
 
-**Merged pull requests:**
-
-- build: require numtag 0.19.21a1, which reads the spoken teens [\#358](https://github.com/TigreGotico/arbtok/pull/358) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.3a12](https://github.com/TigreGotico/arbtok/tree/0.0.3a12) (2026-11-22)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a11...0.0.3a12)
-
-**Merged pull requests:**
-
-- test: strict xfail the Arabic spoken-number gaps numtag holds [\#356](https://github.com/TigreGotico/arbtok/pull/356) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.3a11](https://github.com/TigreGotico/arbtok/tree/0.0.3a11) (2026-11-22)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a10...0.0.3a11)
 
-**Merged pull requests:**
-
-- fix: keep the length mark when projecting onto the declared inventory [\#354](https://github.com/TigreGotico/arbtok/pull/354) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.3a10](https://github.com/TigreGotico/arbtok/tree/0.0.3a10) (2026-11-22)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a9...0.0.3a10)
-
-**Merged pull requests:**
-
-- docs: README, docs index, navigation and agent hints [\#350](https://github.com/TigreGotico/arbtok/pull/350) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.3a9](https://github.com/TigreGotico/arbtok/tree/0.0.3a9) (2026-11-21)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a8...0.0.3a9)
 
-**Merged pull requests:**
-
-- fix: floor orthography2ipa at 7.124.27a2 and declare dependencies in pyproject.toml [\#351](https://github.com/TigreGotico/arbtok/pull/351) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.3a8](https://github.com/TigreGotico/arbtok/tree/0.0.3a8) (2026-11-19)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a7...0.0.3a8)
 
-**Merged pull requests:**
-
-- fix: send bare article-shaped words like الى to the diacritizer [\#345](https://github.com/TigreGotico/arbtok/pull/345) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.3a7](https://github.com/TigreGotico/arbtok/tree/0.0.3a7) (2026-11-19)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a6...0.0.3a7)
-
-**Merged pull requests:**
-
-- fix\(gold\): pin Chadian "email" as iːmeːl under orthography2ipa 7.124 [\#347](https://github.com/TigreGotico/arbtok/pull/347) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.3a6](https://github.com/TigreGotico/arbtok/tree/0.0.3a6) (2026-11-18)
 
@@ -256,28 +446,13 @@
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a2...0.0.3a3)
 
-**Merged pull requests:**
-
-- fix: declare unicode-rbnf, which arbtok.util imports [\#340](https://github.com/TigreGotico/arbtok/pull/340) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: the plugin raises a lexicon it cannot read [\#339](https://github.com/TigreGotico/arbtok/pull/339) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: a digit-only lexicon term does not match inside a grouped figure [\#338](https://github.com/TigreGotico/arbtok/pull/338) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: ask the number parser only for a code it serves [\#337](https://github.com/TigreGotico/arbtok/pull/337) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.3a2](https://github.com/TigreGotico/arbtok/tree/0.0.3a2) (2026-11-16)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a1...0.0.3a2)
 
-**Merged pull requests:**
-
-- docs: sync README and docs with dev [\#333](https://github.com/TigreGotico/arbtok/pull/333) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.3a1](https://github.com/TigreGotico/arbtok/tree/0.0.3a1) (2026-11-16)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.2...0.0.3a1)
-
-**Merged pull requests:**
-
-- fix: keep ajt on aeb-TN and read every form of ajp as apc-JO [\#334](https://github.com/TigreGotico/arbtok/pull/334) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.2](https://github.com/TigreGotico/arbtok/tree/0.0.2) (2026-11-16)
 
@@ -287,25 +462,13 @@
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.2a81...0.0.2a82)
 
-**Merged pull requests:**
-
-- test: pin the bare ajp tag to apc-JO [\#329](https://github.com/TigreGotico/arbtok/pull/329) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [0.0.2a81](https://github.com/TigreGotico/arbtok/tree/0.0.2a81) (2026-11-12)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.2a80...0.0.2a81)
 
-**Merged pull requests:**
-
-- fix: raise ModelUnavailableError when the stem lexicon cannot be fetched [\#325](https://github.com/TigreGotico/arbtok/pull/325) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [0.0.2a80](https://github.com/TigreGotico/arbtok/tree/0.0.2a80) (2026-11-12)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.2a79...0.0.2a80)
-
-**Merged pull requests:**
-
-- refactor: deprecate the unused unicode\_symbol2label module [\#323](https://github.com/TigreGotico/arbtok/pull/323) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.2a79](https://github.com/TigreGotico/arbtok/tree/0.0.2a79) (2026-11-12)
 
@@ -315,83 +478,41 @@
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.2a77...0.0.2a78)
 
-**Merged pull requests:**
-
-- fix: tag follow-ups of \#319: linear parse, non-Arabic tags, extlang and ajp [\#326](https://github.com/TigreGotico/arbtok/pull/326) ([JarbasAl](https://github.com/JarbasAl))
-- fix: normalize text in the plugin's lect, not in ar [\#324](https://github.com/TigreGotico/arbtok/pull/324) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [0.0.2a77](https://github.com/TigreGotico/arbtok/tree/0.0.2a77) (2026-11-12)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.2a76...0.0.2a77)
-
-**Merged pull requests:**
-
-- refactor: pass arbtok steps as Pipeline fields, not stage plugin bases [\#321](https://github.com/TigreGotico/arbtok/pull/321) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.2a76](https://github.com/TigreGotico/arbtok/tree/0.0.2a76) (2026-11-11)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.2a75...0.0.2a76)
 
-**Merged pull requests:**
-
-- fix: read language tags through linguatag [\#319](https://github.com/TigreGotico/arbtok/pull/319) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [0.0.2a75](https://github.com/TigreGotico/arbtok/tree/0.0.2a75) (2026-11-10)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.2a74...0.0.2a75)
-
-**Merged pull requests:**
-
-- fix: find the bundled donor lexicon by the spec the donor code names [\#317](https://github.com/TigreGotico/arbtok/pull/317) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.2a74](https://github.com/TigreGotico/arbtok/tree/0.0.2a74) (2026-11-09)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.2a73...0.0.2a74)
 
-**Merged pull requests:**
-
-- fix: hold the donor lexicons in the donor engine, not the process registry [\#315](https://github.com/TigreGotico/arbtok/pull/315) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [0.0.2a73](https://github.com/TigreGotico/arbtok/tree/0.0.2a73) (2026-11-06)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.2a72...0.0.2a73)
-
-**Merged pull requests:**
-
-- feat: build an orthography2ipa Pipeline with arbtok.o2i\_plugins.pipeline [\#313](https://github.com/TigreGotico/arbtok/pull/313) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.2a72](https://github.com/TigreGotico/arbtok/tree/0.0.2a72) (2026-11-06)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.2a70...0.0.2a72)
 
-**Merged pull requests:**
-
-- fix: read a pause inside a sentence in ArbtokSandhi [\#311](https://github.com/TigreGotico/arbtok/pull/311) ([JarbasAl](https://github.com/JarbasAl))
-- fix: read a bare ar-TR as orthography2ipa reads it [\#309](https://github.com/TigreGotico/arbtok/pull/309) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [0.0.2a70](https://github.com/TigreGotico/arbtok/tree/0.0.2a70) (2026-11-04)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.2a69...0.0.2a70)
-
-**Merged pull requests:**
-
-- fix: exclude the no-gold lects by the key orthography2ipa registers [\#307](https://github.com/TigreGotico/arbtok/pull/307) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.2a69](https://github.com/TigreGotico/arbtok/tree/0.0.2a69) (2026-11-03)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.2a68...0.0.2a69)
 
-**Merged pull requests:**
-
-- fix: find Arabic lects by declared language and resolve every key [\#305](https://github.com/TigreGotico/arbtok/pull/305) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.2a68](https://github.com/TigreGotico/arbtok/tree/0.0.2a68) (2026-10-21)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.2a67...0.0.2a68)
-
-**Merged pull requests:**
-
-- fix\(textnorm\): say F unpointed in spelled codes and let a table change move TTS\_NORM\_VERSION [\#303](https://github.com/TigreGotico/arbtok/pull/303) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.2a67](https://github.com/TigreGotico/arbtok/tree/0.0.2a67) (2026-10-19)
 

@@ -7,8 +7,8 @@ lect until the divergences below were closed). Each test class here pins one
 divergence class at the layer that owned it:
 
 - the spec's inline ``word_exceptions`` were never consulted;
-- ``ConsonantalGlideRescorer`` consonantized a glide before an *empty* slot
-  (a sukūn — vacuous ``"" in vowels``) and before a bare mater glide;
+- a glide before an *empty* slot (a sukūn) or before a bare mater glide is
+  vowel length, not a consonant;
 - ``SunLetterRescorer`` invented sun assimilation the page did not write;
 - ``defers_to_cascade`` peeled a shadda-bearing letter as a clitic;
 - the diacritizer re-vocalized author-(near-)complete words, overruling the
@@ -59,12 +59,11 @@ def test_exception_key_matches_shadda_spelling():
     assert spec_word_exception("التِّلِيفُون", "ar-MR") is not None
 
 
-# ─── glide rescorer: sukūn and bare-mater neighbours ─────────────────────
+# ─── glide rules: sukūn and bare-mater neighbours ────────────────────────
 
 def test_kasra_ya_sukun_is_long_vowel():
     """⟨ِيْ⟩ is the mater /iː/, not /ij/: the following sukūn slot renders
-    nothing, and an empty rendering proves no vowel onset (the vacuous
-    ``\"\" in vowels`` read it as one)."""
+    nothing, and an empty rendering proves no vowel onset."""
     assert word_ipa("كِيْف", "ar-LB", stress=False) == "kiːf"
 
 
@@ -91,9 +90,10 @@ def test_vocalized_word_keeps_unassimilated_article():
 @pytest.mark.parametrize("word", ["اللِي", "الّي"])
 def test_article_plus_lam_is_geminate(word):
     """The relative — two lāms written out, or one lām + shadda that the
-    gemination expansion rewrites to two — reads /all-/, never /al-/ with the
-    geminate swallowed."""
-    assert word_ipa(word, "ar-KW", stress=False).startswith("all")
+    gemination expansion rewrites to two — keeps the geminate lām. The article
+    vowel is the Kuwaiti spec's /i/ (afb-KW AR_SUN_ARTICLE, Yassin 1975 §1.4.6.2
+    p. 31)."""
+    assert word_ipa(word, "ar-KW", stress=False) == "illiː"
 
 
 def test_bare_word_still_assimilates():
@@ -226,7 +226,7 @@ def test_dialect_keeps_lexicalized_tanwin_adverb():
 
 
 def test_msa_pausal_tanwin_still_lengthens():
-    """The reference register keeps Wright I §372: written -an at a pause
+    """The reference register keeps Wright II §225: written -an at a pause
     lengthens on its alif."""
     ipa = Sentence("رَأَيْتُ كِتَابًا.", lang="ar", stress=False).ipa
     assert ipa.endswith("kitaːbaː")
@@ -244,7 +244,7 @@ def test_dialect_min_keeps_its_nun():
 def test_pausal_tanwin_fath_on_ta_marbuta_drops():
     """مَدِينَةً at a pause is *madīna*: the tāʾ marbūṭa has no carrying alif,
     so nothing lengthens — degrading the mark to a fatḥa would voice the tāʾ
-    (*madīnata*), a form no register produces (Wright I §372)."""
+    (*madīnata*), a form no register produces (Wright II §226)."""
     assert pausal("مَدِينَةً") == "مَدِينَة"
 
 

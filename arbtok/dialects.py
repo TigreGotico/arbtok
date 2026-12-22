@@ -197,6 +197,13 @@ _DIALECT_NAME_ALIASES = {
 }
 
 
+def _all_codes() -> List[str]:
+    """Every orthography2ipa code, stub specs included."""
+    from orthography2ipa import available_codes
+
+    return list(available_codes(include_stubs=True))
+
+
 @functools.lru_cache(maxsize=None)
 def _arabic_codes() -> Tuple[str, ...]:
     """Available Arabic spec codes, ordered to steer ``closest_lang`` ties.
@@ -214,9 +221,9 @@ def _arabic_codes() -> Tuple[str, ...]:
     :func:`spec_for_lang` together, and the registry does not change after it
     loads.
     """
-    from orthography2ipa import available_codes, resolve
+    from orthography2ipa import resolve
 
-    codes = [c for c in available_codes() if _is_arabic_code(c)]
+    codes = [c for c in _all_codes() if _is_arabic_code(c)]
     defaults = {resolve(c) for c in _REGION_DEFAULTS}
     return tuple(sorted(
         codes,
@@ -510,7 +517,7 @@ def lect_code(lang: str) -> Optional[str]:
         if code in languages:
             return languages[code]
         seen.add(code)
-        code = get(code).parent
+        code = get(code).inherits
     return None
 
 
@@ -561,7 +568,7 @@ def _is_arabic_code(code: str) -> bool:
     while node and node not in seen and language is None:
         seen.add(node)
         spec = get(node)
-        language, node = spec.iso639_3, spec.parent
+        language, node = spec.iso639_3, spec.inherits
     return (is_arabic_lang(language or code)
             and (_reads_script(code, "Arab") or _reads_script(code, "Latn")))
 
@@ -582,11 +589,11 @@ def supported_lects() -> List[Lect]:
     >>> next(l.tier for l in lects if l.code == "ar")
     'research'
     """
-    from orthography2ipa import available_codes, get
+    from orthography2ipa import get
 
     return sorted(
         (Lect(code, get(code).quality.value)
-         for code in available_codes() if _is_arabic_code(code)),
+         for code in _all_codes() if _is_arabic_code(code)),
         key=lambda lect: lect.code,
     )
 

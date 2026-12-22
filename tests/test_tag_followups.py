@@ -1,7 +1,6 @@
 """Tag resolution: linear work on long tags, non-Arabic tags, extlang forms and
-retired codes. Each expected lect comes from linguatag, langcodes (CLDR), the
+retired codes. Each expected lect comes from linguatag, the
 ISO 639-3 tables or orthography2ipa, never from arbtok."""
-import langcodes
 import pytest
 from linguatag import standardize_lang
 from orthography2ipa import WordContext, available_codes, get, resolve
@@ -44,8 +43,8 @@ def test_a_long_tag_reads_as_its_language():
     assert spec_for_lang("-".join(["acm", "Latn", *_letters(LONG)])) == resolve("acm")
 
 
-def test_cldr_reads_und_latn_ma_as_french_so_it_has_no_arabic_lect():
-    assert langcodes.Language.get("und-Latn-MA").maximize().language == "fr"
+def test_und_latn_ma_has_no_arabic_lect():
+    """CLDR reads ``und-Latn-MA`` as French."""
     for tag in ("und-Latn-MA", "und_Latn_MA"):
         with pytest.raises(ValueError):
             spec_for_lang(tag)
