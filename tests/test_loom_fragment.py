@@ -2,7 +2,12 @@
 import sys
 from pathlib import Path
 
+import pytest
 from orthography2ipa import resolve
+from orthography2ipa.ir.compiler import build_ir
+from orthography2ipa.ir.interpreter import Interpreter
+
+from arbtok import translit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import loom_fragment  # noqa: E402
@@ -18,9 +23,11 @@ def test_the_egyptian_fragment_carries_the_egyptian_map():
     assert part["donor"] == resolve("en-GB")
 
 
-def test_the_donor_words_are_the_bundled_lexicon():
+def test_the_donor_words_are_the_donor_engine_reading_of_the_bundled_lexicon():
     part = loom_fragment.fragment(resolve("ar-EG"))["contact"][0]
-    assert part["donor_words"]["a"] == "eɪ"
+    # en-GB (RP): the article "a" is weak /ə/, not the letter name /eɪ/, and "your" has no /r/.
+    assert part["donor_words"]["a"] == "ə"
+    assert part["donor_words"]["your"].replace("ˈ", "") == "jɔː"
     assert len(part["donor_words"]) == 74318
 
 
@@ -31,8 +38,24 @@ def test_a_diphthong_maps_as_one_segment():
 
 
 def test_every_segment_of_the_donor_lexicon_has_a_map_entry():
-    from arbtok import translit
     part = loom_fragment.fragment(resolve("ar-EG"))["contact"][0]
     segments = {s for ipa in part["donor_words"].values()
                 for s in translit.segment_ipa(ipa.replace("ˈ", "").replace("ˌ", ""))}
     assert segments - {"ŋ", "ː"} <= set(part["map"])
+
+
+@pytest.mark.parametrize("tag", ["arz-EG", "apc", "ary"])
+def test_the_compiled_fragment_reads_as_transliterate(tag):
+    lect = resolve(tag)
+    fragment = loom_fragment.fragment(lect)
+    part = fragment["contact"][0]
+    donor = Interpreter(build_ir(part["donor"]))
+    reader = Interpreter(build_ir(lect, fragments=[fragment]),
+                         donors={part["donor"]: (donor, part["donor_words"])})
+    # Words the o2i en-GB exceptions and the bundled lexicon read differently, a spread
+    # of the lexicon, the established loans, and words outside the lexicon.
+    words = ["a", "an", "are", "live", "prove", "there", "were", "where", "your",
+             *sorted(part["donor_words"])[::400], *part["words"], "blorptastic", "zoomify"]
+    differences = {w: (reader.transcribe_word(w, 1).ipa, translit.transliterate(w, lect))
+                   for w in words if reader.transcribe_word(w, 1).ipa != translit.transliterate(w, lect)}
+    assert differences == {}
