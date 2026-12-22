@@ -7,7 +7,7 @@ from orthography2ipa import resolve
 from orthography2ipa.ir.compiler import build_ir
 from orthography2ipa.ir.interpreter import Interpreter
 
-from arbtok import translit
+from arbtok import supported_lects, translit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import loom_fragment  # noqa: E402
@@ -42,6 +42,30 @@ def test_every_segment_of_the_donor_lexicon_has_a_map_entry():
     segments = {s for ipa in part["donor_words"].values()
                 for s in translit.segment_ipa(ipa.replace("ˈ", "").replace("ˌ", ""))}
     assert segments - {"ŋ", "ː"} <= set(part["map"])
+
+
+def test_ng_is_the_reading_of_a_lect_without_g():
+    # MSA has no /ɡ/: arbtok reads the English "singing" with /k/ after both nasals.
+    assert translit.transliterate("singing", "ar") == "sinkink"
+    part = loom_fragment.fragment(resolve("ar"))["contact"][0]
+    assert part["map"]["ŋ"] == "nk"
+
+
+#: Lects where arbtok reads a donor segment as a phone that the compiled spec lacks.
+NOT_EXPORTABLE = {
+    "abh", "acq", "acx-OM", "acy", "adf-OM", "ar-x-maghrebi", "ar-x-mashriqi", "auz",
+    "ayh", "ayn-YE", "ayn-YE-x-highland", "ayn-YE-x-manakha", "shu-NG", "ssh",
+}
+
+
+@pytest.mark.parametrize("code", [lect.code for lect in supported_lects()])
+def test_every_lect_compiles_or_says_why_it_cannot_be_exported(code):
+    if code in NOT_EXPORTABLE:
+        message = f"lect {code} cannot be exported: .* is not in the phoneme set"
+        with pytest.raises(ValueError, match=message):
+            loom_fragment.fragment(code)
+    else:
+        build_ir(code, fragments=[loom_fragment.fragment(code)])
 
 
 @pytest.mark.parametrize("tag", ["arz-EG", "apc", "ary"])

@@ -14,6 +14,7 @@ import json
 from pathlib import Path
 
 from orthography2ipa import phoneme_set, resolve
+from orthography2ipa.ir.compiler import build_ir
 
 from arbtok import translit
 from arbtok.donor_lexicon import bundled_path, donor_engine
@@ -45,10 +46,22 @@ def phone_map(lect: str, donor: str, words: dict) -> dict:
     return {seg: "".join(translit._map_segments([seg], lect)) for seg in sorted(segments)}
 
 
+def ng_reading(lect: str) -> str:
+    """arbtok's reading of donor ŋ: its ŋ mapping, then the projection that
+    `translit.transliterate` applies to a symbol the lect does not declare."""
+    segments = translit.segment_ipa(translit.nativize("ŋ", lect))
+    return "".join(translit._project(seg, lect) for seg in segments)
+
+
 def fragment(lect: str) -> dict:
+    """The fragment for *lect*.
+
+    Raises:
+        ValueError: orthography2ipa refuses the fragment, so the lect cannot be exported.
+    """
     donor = resolve(translit.DONOR_BY_SCRIPT["Latin"])
     lexicon = donor_words(donor)
-    return {
+    doc = {
         "ir_version": IR_VERSION,
         "langs": [lect],
         "contact": [{
@@ -57,9 +70,14 @@ def fragment(lect: str) -> dict:
             "words": dict(sorted(translit.ESTABLISHED_LOANS.get(donor, {}).items())),
             "donor_words": dict(sorted(lexicon.items())),
             "rewrite": [{"pattern": "ŋ(?=k)", "template": "n"}],
-            "map": {**phone_map(resolve(lect), donor, lexicon), "ŋ": "nɡ"},
+            "map": {**phone_map(resolve(lect), donor, lexicon), "ŋ": ng_reading(resolve(lect))},
         }],
     }
+    try:
+        build_ir(resolve(lect), fragments=[doc])
+    except ValueError as error:
+        raise ValueError(f"lect {lect} cannot be exported: {error}") from error
+    return doc
 
 
 def main() -> None:
@@ -67,7 +85,10 @@ def main() -> None:
     parser.add_argument("--lect", required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    doc = fragment(args.lect)
+    try:
+        doc = fragment(args.lect)
+    except ValueError as error:
+        parser.error(str(error))
     part = doc["contact"][0]
     args.out.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"{args.lect}: {len(part['words'])} loans, {len(part['donor_words'])} donor words, "
