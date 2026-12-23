@@ -17,8 +17,8 @@ words. A lexicon on the config maps such spellings back to the terms they are, a
 become words, and the string takes the canonical Unicode form the tokenizer
 reads.
 
-This module imports nothing beyond the standard library at import time; the number
-parser is imported when ``spoken_numbers_to_digits`` first runs.
+This module imports nothing beyond the standard library at import time; numtag
+is imported when ``spoken_numbers_to_digits`` first runs.
 """
 import dataclasses
 import datetime
@@ -127,22 +127,14 @@ def _describe_lexicon(entries: Tuple[Tuple[str, str], ...]) -> str:
     return f"; lexicon {len(entries)} entries sha256:{hashlib.sha256(body.encode('utf-8')).hexdigest()[:16]}"
 
 
-def _describe_parser() -> str:
+def _describe_package(name: str) -> str:
     # A description is written beside a result after the work is done; it names what it
     # can and never costs the caller that result.
     from importlib.metadata import PackageNotFoundError, version
     try:
-        return f"; ovos-number-parser {version('ovos-number-parser')}"
+        return f"; {name} {version(name)}"
     except PackageNotFoundError:
-        return "; ovos-number-parser unknown"
-
-
-def _describe_date_parser() -> str:
-    from importlib.metadata import PackageNotFoundError, version
-    try:
-        return f"; ovos-date-parser {version('ovos-date-parser')}"
-    except PackageNotFoundError:
-        return "; ovos-date-parser unknown"
+        return f"; {name} unknown"
 
 
 @functools.lru_cache(maxsize=None)
@@ -241,7 +233,7 @@ class AsrNorm:
     number_forms: bool = False
     #: Write number words as digits: ``خمسة وأربعون ألف`` becomes ``45000``. Runs after
     #: the lexicon, so a term spelled with a number word is a term first. Arabic-Indic
-    #: digits the parser meets come back as ASCII, and the words of a text it changed
+    #: digits numtag meets come back as ASCII, and the words of a text it changed
     #: come back single-spaced.
     #: In Arabic, a clock time spoken after الساعة is written in the digits
     #: :func:`normalize_for_tts` reads as one: ``الساعة الثامنة والربع`` becomes
@@ -315,14 +307,14 @@ class AsrNorm:
 
         A lexicon is named by its entry count and a digest of its sorted entries, so two
         runs that used different term lists do not describe themselves alike. When
-        numbers are read or recognizer errors repaired, the parser whose word tables they
-        use is named with its version.
+        numbers are read or recognizer errors repaired, numtag, whose word tables they
+        use, is named with its version, and so is chronologia when clock times are read.
         """
         on = [f.name for f in dataclasses.fields(self) if getattr(self, f.name) is True]
         return (f"arbtok-asr-norm {ASR_NORM_VERSION}: {','.join(on) or 'none'}"
                 + _describe_lexicon(self.lexicon)
-                + (_describe_date_parser() if self.spoken_numbers_to_digits else "")
-                + (_describe_parser() if self.spoken_numbers_to_digits or self.fix_asr_errors else ""))
+                + (_describe_package("chronologia") if self.spoken_numbers_to_digits else "")
+                + (_describe_package("numtag") if self.spoken_numbers_to_digits or self.fix_asr_errors else ""))
 
 
 # The conjunction و "and" is said wu, w or u in Saudi and Gulf speech. Margaret K. Omar,
@@ -333,7 +325,7 @@ class AsrNorm:
 # (archive.org micro_IA41153126_0326). A recognizer writes the u- as the separate word او,
 # which in Arabic writing is "or", so "ست مية او عشرة الف" is 610,000 as it was said. The
 # او spelling is the recognizer's, not the language's, so it is repaired here, on the
-# transcript, and not in the number parser, which reads written Arabic.
+# transcript, and not in numtag, which reads written Arabic.
 _OR = "او"
 _ALEF_TABLE = str.maketrans(_ALEF)
 # A recognizer writes the Saudi "hundred" as ماية: "اربعماية الف" is 400,000. Written
@@ -367,7 +359,7 @@ def _spoken_variants(text: str) -> str:
 # A spoken clock time, read back to the digits ``الساعة 7:30`` that :func:`normalize_for_tts`
 # speaks. Words are read without marks, since the date parser's ``nice_time`` writes ربعاً
 # with its tanween, and matched against the tables below in one letter form, since a
-# recognizer writes الساعه for الساعة. The number parser reads the word as written.
+# recognizer writes الساعه for الساعة. numtag reads the word as written.
 _CLOCK_MARKS = str.maketrans({_TATWEEL: None, **{chr(c): None for c in range(0x064B, 0x0653)}})
 _CLOCK_FOLD = str.maketrans({**_ALEF, **_TA_MARBUTA, **_ALEF_MAQSURA})
 #: الساعة "the hour", alone or after و, ف, ب or ل. ساعة without the article is a duration.
@@ -382,11 +374,11 @@ _HOUR_FRACTIONS = {"ربع": 15, "ربعا": 15, "ثلث": 20, "ثلثا": 20, "
 _EXCEPT = "الا"
 #: The minute words ``nice_time`` writes: دقيقة alone is one minute and the dual two.
 _MINUTE_WORDS = {"دقيقه": 1, "دقيقتان": 2, "دقيقتين": 2, "دقائق": None, "دقايق": None}
-#: Hour twelve said with ليلا is midnight, 0 on the 24-hour clock; the date parser reads
+#: Hour twelve said with ليلا is midnight, 0 on the 24-hour clock; chronologia reads
 #: ليلا as the afternoon words and gives 12.
 _NIGHT = "ليلا"
 #: Words after a bare hour that end the time rather than continue a noun phrase:
-#: "الساعة الثامنة تماماً", "الساعة الثامنة يوم الخميس". A day the date parser reads,
+#: "الساعة الثامنة تماماً", "الساعة الثامنة يوم الخميس". A day chronologia reads,
 #: اليوم or غدا, ends it too. Any other word may make الساعة "the hour" or "the watch":
 #: "الساعة الأولى من العلاج", "الساعة الثانية اللي اشتريتها".
 _TIME_ENDS = ("تماما", "بالضبط", "يوم")
@@ -483,14 +475,18 @@ def _apply_lexicon(text: str, config: AsrNorm) -> str:
 
 
 def _numbers_to_digits(text: str, lang: str) -> str:
-    """The parser reads words and hands back words joined by single spaces, whether or
-    not it found a number. Text it found nothing in is returned as it came; text it
-    changed keeps its leading and trailing whitespace."""
-    from ovos_number_parser import numbers_to_digits
+    """``text`` with its number words as digits and its words joined by single spaces.
+    Text with no number in it is returned as it came, and so is every text of a language
+    numtag does not read; text that changes keeps its leading and trailing whitespace.
+    Every Arabic variety is read with the literary table, as :func:`_number_value` reads."""
+    from numtag import UnsupportedLanguageError, numbers_to_digits
     words = text.split()
     if not words:
         return text
-    read = numbers_to_digits(" ".join(words), lang=lang)
+    try:
+        read = numbers_to_digits(" ".join(words), "ar" if is_arabic_lang(lang) else lang)
+    except UnsupportedLanguageError:
+        return text
     if read.split() == words:
         return text
     return text[:len(text) - len(text.lstrip())] + read + text[len(text.rstrip()):]
@@ -498,10 +494,10 @@ def _numbers_to_digits(text: str, lang: str) -> str:
 
 @functools.lru_cache(maxsize=1 << 16)
 def _number_value(words: str):
-    """What the number parser reads ``words`` as, or None when it reads no number."""
-    from ovos_number_parser import extract_number
-    value = extract_number(words, lang="ar")
-    return None if value is False else value
+    """The first number that is no ordinal in ``words``, or None when numtag reads none."""
+    from numtag import Kind, tag_numbers
+    return next((mention.number for mention in tag_numbers(words, "ar", native_digits=True)
+                 if mention.kind is not Kind.ORDINAL and mention.number is not None), None)
 
 
 #: The construct forms of three to nine that a hundred is built on (thalath-miya …
@@ -566,7 +562,7 @@ def _or_as_and(text: str) -> str:
     other او is "or": "الف او خمسمية", "الفين او ثلاثة", "مية او اثنين",
     "تسعمية او عشرة ملايين" and "ثلاثة او اربعة" are two numbers each.
 
-    A word is classed by the value the number parser reads in it: 100 to 900 in
+    A word is classed by the value numtag reads in it: 100 to 900 in
     hundreds is a hundreds word, 1 to 99 a unit, ten or teen, 1000 the thousands word,
     and a million or more a larger part of the same number.
     """
@@ -629,20 +625,20 @@ def _folded(word: str) -> str:
 @functools.lru_cache(maxsize=1 << 12)
 def _hour_value(words: str):
     """The hour ``words`` name, read as an ordinal or a cardinal: الثامنة and ثمانية are 8."""
-    from ovos_number_parser import extract_number
-    value = extract_number(words, lang="ar", ordinals=True)
-    return None if value is False else value
+    from numtag import tag_numbers
+    return next((mention.number for mention in tag_numbers(words, "ar", native_digits=True)
+                 if mention.number is not None), None)
 
 
-#: The night as Saudi speech says it after an hour, which the date parser does not read:
+#: The night as Saudi speech says it after an hour, which chronologia does not read:
 #: بالليل covers 8 in the evening to 4 in the morning, as ``colloquial_clock`` says it.
 _NIGHT_WORDS = ("بالليل", "الليل", "بليل")
-#: The morning as Saudi speech says it after an hour: الصبح, which the date parser does not read.
+#: The morning as Saudi speech says it after an hour: الصبح, which chronologia does not read.
 _MORNING_WORDS = ("الصبح", "بالصبح", "الصباح", "بالصباح")
 #: The evening as Saudi speech says it after an hour: المغرب, at 6 and 7, as ``colloquial_clock``
-#: says it; the date parser does not read it.
+#: says it; chronologia does not read it.
 _EVENING_WORDS = ("المغرب", "بالمغرب")
-#: The afternoon as the date parser says it after an hour, two words: 13:00 to 17:59.
+#: The afternoon as ``nice_time`` says it after an hour, two words: 13:00 to 17:59.
 _AFTERNOON = "بعد الظهر"
 
 
@@ -652,7 +648,7 @@ def _night_hour(hour: int):
 
 @functools.lru_cache(maxsize=1 << 12)
 def _period_hour(hour: int, word: str, evening: bool = False):
-    """The hour of the day the date parser reads in ``الساعة <hour> <word>``, or None
+    """The hour of the day chronologia reads in ``الساعة <hour> <word>``, or None
     when it leaves ``word`` unread. With ``evening``, which ``number_forms`` asks for,
     المغرب places hours 5 to 7 in the evening."""
     if _folded(word) in _NIGHT_WORDS:
@@ -671,7 +667,7 @@ def _period_hour(hour: int, word: str, evening: bool = False):
 
 @functools.lru_cache(maxsize=1 << 12)
 def _is_day(word: str) -> bool:
-    """Whether the date parser reads ``word`` alone as a day: اليوم, غدا, الخميس."""
+    """Whether chronologia reads ``word`` alone as a day: اليوم, غدا, الخميس."""
     from chronologia import extract_timespan
     read = extract_timespan(word, "ar", datetime.datetime(2000, 1, 1))
     return read is not None and read.span.start_datetime is not None and not read.remainder.strip()
@@ -686,7 +682,7 @@ def _ends_time(keys, end) -> bool:
 
 def _is_day_period(word: str, evening: bool = False) -> bool:
     """Whether ``word`` places an hour of the 12-hour clock in the day: مساء, صباحا, ظهرا,
-    ليلا and the other words the date parser reads that way, and with ``evening`` المغرب.
+    ليلا and the other words chronologia reads that way, and with ``evening`` المغرب.
     A word it reads as a day, اليوم or غدا, moves no hour and is not one."""
     return bool(_ARABIC_WORD.fullmatch(word)) and (_folded(word) in _NIGHT_WORDS + _MORNING_WORDS or
         (evening and _folded(word) in _EVENING_WORDS) or
@@ -706,7 +702,7 @@ def _period_at(keys, end, evening):
 def _minute_number(keys, j):
     """The minutes a run of number words from ``keys[j]`` says, with the conjunction
     written onto its first word or not, and the index after the run; None when the run
-    says no whole number of minutes. A run is words the number parser reads as one
+    says no whole number of minutes. A run is words numtag reads as one
     number, each word changing what it reads, and the longest one wins: وإحدى عشرة is 11
     though إحدى alone is no number, and in خمسة كيلو the number is خمسة."""
     words = []
@@ -728,9 +724,9 @@ def _minute_number(keys, j):
 
 @functools.lru_cache(maxsize=1 << 12)
 def _one_number(words: str):
-    """The whole number the parser writes ``words`` as, when it writes them as one."""
-    from ovos_number_parser import numbers_to_digits
-    read = numbers_to_digits(words, lang="ar")
+    """The whole number numtag writes ``words`` as, when it writes them as one."""
+    from numtag import numbers_to_digits
+    read = numbers_to_digits(words, "ar")
     return int(read) if read.isascii() and read.isdigit() else None
 
 
@@ -794,7 +790,7 @@ def _read_minutes(keys, j, cardinal_hour):
         return None
     minutes, end = said
     if cardinal_hour is not None and _one_number(" ".join(keys[cardinal_hour:end])) is not None:
-        # ثمانية وخمسين is fifty-eight: the parser writes the hour and the "minutes" as one number
+        # ثمانية وخمسين is fifty-eight: numtag writes the hour and the "minutes" as one number
         return None
     if end < len(keys) and _folded(keys[end]) in _MINUTE_WORDS:
         end += 1
@@ -885,9 +881,8 @@ def _clock_times(text: str, tolerant: bool = False) -> str:
     reads as one: ``الساعة الثامنة والربع`` is ``الساعة 8:15``, and with a period word,
     ``الساعة السادسة مساء ودقيقة خمسة واربعين``, the 24-hour ``الساعة 18:45``.
 
-    The hour is the number parser's, as an ordinal or a cardinal; the minutes are its
-    cardinals, or the quarter, third and half of the hour; the period words are the date
-    parser's. An ordinal is a digit here only as the hour after الساعة: "الطابق الثامن"
+    numtag reads the hour, as an ordinal or a cardinal, and the minutes, as cardinals or
+    the quarter, third and half of the hour; chronologia reads the period words. An ordinal is a digit here only as the hour after الساعة: "الطابق الثامن"
     stays as written. A cardinal hour with nothing after it, "الساعة ثمانية", is left to
     the number pass, since "الساعة" is also "the watch" and "ثمانية الاف" its price.
     """
@@ -981,9 +976,9 @@ def _dialect_spelling(word: str):
     return None
 
 
-#: Spellings of number words that the number parser does not read, written in one it does.
-#: ونص is the spoken half the parser reads as ونصف; اطناش and اتناش are twelve said with t,
-#: as the parser's اثناش is; ثلثمية is three hundred written without the long a; تالاف and
+#: Spellings of number words that numtag does not read, written in one it does.
+#: ونص is the spoken half numtag reads as ونصف; اطناش and اتناش are twelve said with t,
+#: as numtag's اثناش is; ثلثمية is three hundred written without the long a; تالاف and
 #: تلاف are the thousands said with t; التامنة and التالتة are the ordinals said with t.
 #: Recognizers write each of them for Saudi agents' speech.
 _NUMBER_SPELLINGS = {"ونص": "ونصف", "اطناش": "اثناش", "اتناش": "اثناش", "ثلثميه": "ثلاثميه",
@@ -995,7 +990,7 @@ _NUMBER_SPELLINGS_PROCLITIC = ("اطناش", "اتناش", "ثلثميه", "ثل
 #: is also "unit" or, in وحده, "alone".
 _ONE_SAID = "وحده"
 _ONE_COUNTS = ("الساعه", "مره", "ومره", "بالساعه")
-#: The formal eleven and twelve, two words, and the one word the parser reads for each.
+#: The formal eleven and twelve, two words, and the one word numtag reads for each.
 _FORMAL_TEENS = {("احد", "عشر"): "احداش", ("احدي", "عشره"): "احداش", ("اثنا", "عشر"): "اثناش",
                  ("اثني", "عشر"): "اثناش", ("اثنتا", "عشره"): "اثناش", ("اثنتي", "عشره"): "اثناش"}
 
@@ -1121,10 +1116,10 @@ def _number_words(text: str) -> str:
 _GROUPED_DIGITS = re.compile(r"(?<![0-9٠-٩.,٬٫])([0-9]{1,3}(?:[,٬][0-9]{3})+|[٠-٩]{1,3}(?:[,٬][٠-٩]{3})+)"
                              r"(?![0-9٠-٩]|[,٬][0-9٠-٩])")
 _ARABIC_DECIMAL = re.compile(r"(?<=[0-9٠-٩])٫(?=[0-9٠-٩])")
-#: The fraction words, which the number parser reads alone as 0.25, 0.33... and 0.5.
+#: The fraction words, which numtag reads alone as 0.25, 0.33... and 0.5.
 _FRACTIONS = ("ربع", "ثلث", "نص", "نصف", "وربع", "وثلث", "ونصف", "الربع", "الثلث", "النص", "النصف",
               "والربع", "والثلث", "والنص", "والنصف")
-#: Private-use characters hold a fraction word the parser must not read.
+#: Private-use characters hold a fraction word numtag must not read.
 _HELD_FRACTION = 0xE100
 #: The months, in the spellings written Arabic and Gulf speech use: the Gregorian names, the
 #: Levantine ones, and the English names Gulf speech says. Written folded.
@@ -1195,8 +1190,8 @@ def _held(word: str) -> str:
 
 
 def _hold_fractions(text: str) -> str:
-    """Each fraction word that follows no number held from the parser: ``ربع ساعة`` is a
-    quarter of an hour, and the parser would write it 0.25."""
+    """Each fraction word that follows no number held from numtag: ``ربع ساعة`` is a
+    quarter of an hour, and numtag would write it 0.25."""
     parts = _WORDS_AND_GAPS.split(text)
     words = parts[::2]
     for i, word in enumerate(words):
@@ -1217,7 +1212,7 @@ _HUNDRED_PERCENT = re.compile(r"(?<![^\s\W])(?:مي[ةه]|مئ[ةه]|مائ[ةه
 
 
 def _percent_words(text: str) -> str:
-    """بالمية or في المية after a number word as ``٪``, before the parser reads its مية as a
+    """بالمية or في المية after a number word as ``٪``, before numtag reads its مية as a
     hundred: ``خمسة وعشرين في المية`` is 25%. After any other word it is "in the water".
     A hundred before it, ``مية بالمية``, is 100%, unless the hundred is a part of a larger
     number said before it, as in ``خمس مية بالمية``."""
@@ -1250,7 +1245,7 @@ def _definite_count(word: str) -> bool:
 
 
 def _numbers_read_apart(text: str, lang: str) -> str:
-    """The parser's digits for ``text``, read in pieces where a definite cardinal from three to
+    """numtag's digits for ``text``, read in pieces where a definite cardinal from three to
     ten stands before the singular thousands word: three to ten thousand take the plural, so
     in ``الاربعة الف وستمية``, "the four, 1600", the two are two numbers."""
     parts = _WORDS_AND_GAPS.split(text)  # words at even positions, the gaps between them at odd
@@ -1332,7 +1327,7 @@ def _every_word_counts(span, value) -> bool:
 def _ordinal_day(words, i):
     """The day of the month the ordinal from ``words[i]`` names when a month follows it, and
     the index after the ordinal; None otherwise. The first word must be no cardinal: الاثنين,
-    which the parser reads as two, is Monday."""
+    which numtag reads as two, is Monday."""
     for n in (3, 2, 1):
         end = i + n
         month_at = end + 1 if end < len(words) and words[end] == "من" else end
@@ -1396,7 +1391,7 @@ def _unit_names():
 
 
 def _written_numbers(text: str) -> str:
-    """The rules of ``number_forms`` that read digits: before the parser and after it."""
+    """The rules of ``number_forms`` that read digits: before numtag and after it."""
     text = _GROUPED_DIGITS.sub(lambda m: re.sub("[,٬]", "", m.group(1)), text)
     text = _ARABIC_DECIMAL.sub(".", text)
     text = _ISO_DATE.sub(_iso_date, _DIGIT_DATE.sub(_digit_date, text.translate(_EASTERN_DIGITS)))
@@ -2248,8 +2243,7 @@ _RANK_NOUNS = _rank_nouns()
 # A rank noun, definite, and the whole number written directly after it. The article is
 # required: the proclitic before the noun ends in it (الطابق, والطابق, بالطابق) or is
 # ل joined to it (للطابق). The number is an integer of one or two digits in one script,
-# not part of a decimal or a longer run: from 100 the parser has no feminine or oblique
-# ordinal, and the number stays a cardinal.
+# not part of a decimal or a longer run: from 100 the number stays a cardinal.
 _RANK_NUMBER = re.compile(r"(?<![^\s\W])(ف?" + _PROCLITIC + ")(" + "|".join(map(re.escape, _RANK_NOUNS))
                           + r")(\s+)([0-9]{1,2}|[٠-٩]{1,2})(?![0-9٠-٩A-Za-z]|[.,٫٬،][0-9٠-٩])")
 
@@ -2737,7 +2731,7 @@ class TtsNorm:
         speaks = self.cardinal_numbers or self.spoken_forms or self.dialect_numbers
         return (f"arbtok-tts-norm {TTS_NORM_VERSION}: {','.join(on) or 'none'}"
                 + _describe_lexicon(self.lexicon) + (_describe_phone_plans() if self.phone_regions else "")
-                + (_describe_parser() if speaks else ""))
+                + (_describe_package("ovos-number-parser") if speaks else ""))
 
 
 _ANY_DIGIT = re.compile("[0-9٠-٩۰-۹]")
@@ -3141,15 +3135,15 @@ def _rank_ordinal(m: re.Match, config: TtsNorm) -> str:
     """The rank noun ``m`` matched with the number after it said as an ordinal agreeing
     with the noun, or the match unchanged when the noun has no article or the number is
     0. Ordinals show case only in the tens, which take the
-    register ``oblique_numbers`` gives the cardinals."""
+    register ``oblique_numbers`` gives the cardinals: genitive or nominative."""
     proclitic, noun, gap, number = m.groups()
     value = int(number.translate(_EASTERN_DIGITS))
     if not proclitic.endswith(("ال", "لل")) or value == 0:
         return m.group(0)
-    from ovos_number_parser import pronounce_ordinal
-    from ovos_number_parser.util import GrammaticalGender
-    return proclitic + noun + gap + pronounce_ordinal(value, lang="ar", gender=GrammaticalGender(_RANK_NOUNS[noun]),
-                                                      case=_number_case(config))
+    from numtag import spell
+    ordinal = spell(value, "ar", form="ordinal", gender=_RANK_NOUNS[noun],
+                    case="genitive" if config.oblique_numbers else "nominative", first=True)[0].text
+    return proclitic + noun + gap + ordinal
 
 
 def _spoken_date(m: re.Match, lang: str, config: TtsNorm, hold) -> str:

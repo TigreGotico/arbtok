@@ -31,10 +31,19 @@ def test_one_number_is_a_whole_number_of_digits(words, value):
 
 @pytest.mark.parametrize("text, written", [
     ("  خمسة  ست  ", "  5 6  "), ("ثلث", "0.3333333333333333"), ("١٢٣٤", "1234"),
-    ("الاول", "الاول"), ("x_1", "x_1"), ("كتاب", "كتاب"), ("", ""),
+    ("يوم الاثنين خمسة مايو", "يوم الاثنين 5 مايو"), ("الاول", "الاول"), ("x_1", "x_1"), ("كتاب", "كتاب"), ("", ""),
 ])
 def test_numbers_to_digits(text, written):
     assert _numbers_to_digits(text, "ar") == written
+
+
+@pytest.mark.parametrize("text, lang, written", [
+    ("خمسة", "arz-EG", "5"), ("twenty one", "en_US", "21"), ("vinte e um", "pt-BR", "21"),
+    # the decimal mark of the language, not the Arabic one between Western digits
+    ("١٢٫٥", "de", "12,5"), ("١٢٫٥", "en", "12.5"),
+])
+def test_numbers_to_digits_reads_the_words_of_the_language(text, lang, written):
+    assert _numbers_to_digits(text, lang) == written
 
 
 def test_a_language_numtag_has_no_words_for_is_left_as_written():

@@ -136,6 +136,6 @@ def test_the_clock_is_read_only_with_spoken_numbers_to_digits_and_only_in_arabic
     assert normalize_asr("الساعة الثامنة ونص", spoken_numbers_to_digits=True, lang="fa") == "الساعة الثامنة ونص"
 
 
-def test_the_description_names_the_date_parser_that_reads_the_period_words():
-    assert "; ovos-date-parser " in AsrNorm(spoken_numbers_to_digits=True).describe()
-    assert "ovos-date-parser" not in AsrNorm(fix_asr_errors=True).describe()
+def test_the_description_names_chronologia_that_reads_the_period_words():
+    assert "; chronologia " in AsrNorm(spoken_numbers_to_digits=True).describe()
+    assert "chronologia" not in AsrNorm(fix_asr_errors=True).describe()

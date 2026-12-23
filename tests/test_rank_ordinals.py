@@ -44,7 +44,7 @@ def test_a_number_after_a_rank_noun_is_an_agreeing_ordinal(text, oblique, nomina
     ("الفئة 5.5", "الفئة خمسة فاصلة خمسة", "الفئة خمسة فاصلة خمسة"),
     # a count, with no rank noun before it
     ("3 طوابق", "ثلاثة طوابق", "ثلاثة طوابق"),
-    # from 100 the parser has no feminine or oblique ordinal
+    # from 100 the number stays a cardinal
     ("الطابق 100", "الطابق مئة", "الطابق مئة"),
     ("الطابق 250", "الطابق مئتين وخمسين", "الطابق مئتان وخمسون"),
     ("الطابق 0", "الطابق صفر", "الطابق صفر"),

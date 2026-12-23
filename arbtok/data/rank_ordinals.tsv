@@ -1,8 +1,7 @@
 # Rank nouns after which a number is said as an ordinal, and the ordinal's gender.
 # A whole number from 1 to 99 written directly after one of these nouns is spoken as the
 # ordinal that agrees with the noun: الطابق 3 is الطابق الثالث and الفئة 5 is الفئة الخامسة.
-# A number of 100 or more stays a cardinal: ovos-number-parser, which gives the words,
-# implements the feminine and oblique Arabic ordinals above 99 for 100 and 1000 only.
+# A number of 100 or more stays a cardinal.
 #
 # Agreement: Karin C. Ryding, "A Reference Grammar of Modern Standard Arabic" (Cambridge
 # University Press, 2005), chapter 15, section 2, read at archive.org item
@@ -13,7 +12,7 @@
 # fourth rank). Section 2.3 gives the teens, eleventh to nineteenth, and section 2.4 the
 # tens: "Both parts of the tens ordinal agree in case and definiteness with the modified
 # noun", with "l-Haadii wa-l-cishriina" glossed "in the twenty-first century". The words
-# come from ovos-number-parser's pronounce_ordinal.
+# come from numtag's Arabic ordinals.
 #
 # Columns: the noun with its article; the gender of the noun, which the ordinal takes; the
 # source, an Arabic Wikipedia revision; the sentence from that revision. Each sentence shows
