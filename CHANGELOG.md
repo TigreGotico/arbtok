@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a65](https://github.com/TigreGotico/arbtok/tree/0.0.3a65) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a64...0.0.3a65)
+
+**Merged pull requests:**
+
+- ci: start fewer workflow runs for a pull request [\#491](https://github.com/TigreGotico/arbtok/pull/491) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a64](https://github.com/TigreGotico/arbtok/tree/0.0.3a64) (2026-12-16)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a63...0.0.3a64)
@@ -397,10 +405,6 @@
 ## [0.0.3a14](https://github.com/TigreGotico/arbtok/tree/0.0.3a14) (2026-11-23)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a13...0.0.3a14)
-
-**Merged pull requests:**
-
-- docs: sync the docs with dev [\#360](https://github.com/TigreGotico/arbtok/pull/360) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.3a13](https://github.com/TigreGotico/arbtok/tree/0.0.3a13) (2026-11-22)
 
