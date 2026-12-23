@@ -81,6 +81,23 @@ def test_a_lect_that_declares_the_interdentals_keeps_them(lect):
     assert translit.transliterate("mother", lect).count("ð") == 1
 
 
+@pytest.mark.parametrize("affricate, stop, fricative", [("ts", "t", "s"), ("dz", "d", "z")])
+def test_an_undeclared_affricate_lands_on_its_fricative(
+        monkeypatch, affricate, stop, fricative):
+    """The fricative wins, as Alhoody (2019) table 9 has it for /tʃ/ → [ʃ].
+
+    The distance is replaced because orthography2ipa releases differ on it: a release
+    whose feature table has affricates puts the stop nearest.
+    """
+    monkeypatch.setattr(translit, "segment_distance",
+                        lambda a, b: {stop: 0.1, fricative: 0.2}.get(b, 1.0))
+    translit._project.cache_clear()
+    try:
+        assert translit._project(affricate, "ar") == fricative
+    finally:
+        translit._project.cache_clear()
+
+
 # ---------------------------------------------------------------------------
 # No tie is decided by sort order
 # ---------------------------------------------------------------------------
@@ -145,6 +162,8 @@ def test_no_reachable_tie_resolves_by_alphabetical_order():
                 base = piece[:-1] if piece.endswith("ː") else piece
                 raised = translit._RAISED.get(base)
                 if raised and got and got.startswith(raised):
+                    continue
+                if got is not None and got == translit._DEAFFRICATED.get(piece):
                     continue
                 alphabetical.append((lect, piece, got))
 
