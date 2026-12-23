@@ -51,24 +51,25 @@ def test_ng_is_the_reading_of_a_lect_without_g():
     assert part["map"]["ŋ"] == "nk"
 
 
-#: Lects where arbtok reads a donor segment as a phone that the compiled spec lacks.
+#: Lects whose compiled reader cannot give arbtok's reading: arbtok reads a donor segment
+#: or an established loan with a phone that the compiled spec lacks.
 NOT_EXPORTABLE = {
     "abh", "acq", "acx-OM", "acy", "adf-OM", "ar-x-maghrebi", "ar-x-mashriqi", "auz",
-    "ayh", "ayn-YE", "ayn-YE-x-highland", "ayn-YE-x-manakha", "shu-NG", "ssh",
+    "ayh", "ayn-YE", "ayn-YE-x-highland", "ayn-YE-x-manakha", "pga", "shu-NG", "ssh",
 }
 
 
 @pytest.mark.parametrize("code", [lect.code for lect in supported_lects()])
 def test_every_lect_compiles_or_says_why_it_cannot_be_exported(code):
     if code in NOT_EXPORTABLE:
-        message = f"lect {code} cannot be exported: .* is not in the phoneme set"
+        message = f"lect {code} cannot be exported: "
         with pytest.raises(ValueError, match=message):
             loom_fragment.fragment(code)
     else:
         build_ir(code, fragments=[loom_fragment.fragment(code)])
 
 
-@pytest.mark.parametrize("tag", ["arz-EG", "apc", "ary"])
+@pytest.mark.parametrize("tag", ["arz-EG", "apc", "ary", "ar"])
 def test_the_compiled_fragment_reads_as_transliterate(tag):
     lect = resolve(tag)
     fragment = loom_fragment.fragment(lect)
@@ -79,6 +80,7 @@ def test_the_compiled_fragment_reads_as_transliterate(tag):
     # Words the o2i en-GB exceptions and the bundled lexicon read differently, a spread
     # of the lexicon, the established loans, and words outside the lexicon.
     words = ["a", "an", "are", "live", "prove", "there", "were", "where", "your",
+             "singing",
              *sorted(part["donor_words"])[::400], *part["words"], "blorptastic", "zoomify"]
     differences = {w: (reader.transcribe_word(w, 1).ipa, translit.transliterate(w, lect))
                    for w in words if reader.transcribe_word(w, 1).ipa != translit.transliterate(w, lect)}

@@ -15,6 +15,7 @@ from pathlib import Path
 
 from orthography2ipa import phoneme_set, resolve
 from orthography2ipa.ir.compiler import build_ir
+from orthography2ipa.ir.interpreter import Interpreter
 
 from arbtok import translit
 from arbtok.donor_lexicon import bundled_path, donor_engine
@@ -53,11 +54,17 @@ def ng_reading(lect: str) -> str:
     return "".join(translit._project(seg, lect) for seg in segments)
 
 
+@functools.lru_cache(maxsize=None)
+def donor_reader(code: str) -> Interpreter:
+    return Interpreter(build_ir(code))
+
+
 def fragment(lect: str) -> dict:
     """The fragment for *lect*.
 
     Raises:
-        ValueError: orthography2ipa refuses the fragment, so the lect cannot be exported.
+        ValueError: orthography2ipa refuses the fragment or changes an established
+            loan, so the lect cannot be exported.
     """
     donor = resolve(translit.DONOR_BY_SCRIPT["Latin"])
     lexicon = donor_words(donor)
@@ -74,9 +81,17 @@ def fragment(lect: str) -> dict:
         }],
     }
     try:
-        build_ir(resolve(lect), fragments=[doc])
+        ir = build_ir(resolve(lect), fragments=[doc])
     except ValueError as error:
         raise ValueError(f"lect {lect} cannot be exported: {error}") from error
+    # The compiled reader applies the segment map to an established loan too, and
+    # `translit.transliterate` returns the loan as it stands.
+    reader = Interpreter(ir, donors={donor: (donor_reader(donor), lexicon)})
+    for word, loan in doc["contact"][0]["words"].items():
+        reading = reader.transcribe_word(word, 1).ipa
+        if reading != loan:
+            raise ValueError(f"lect {lect} cannot be exported: the established loan "
+                             f"{word!r} is {loan!r}, and the fragment reads it {reading!r}")
     return doc
 
 
