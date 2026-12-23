@@ -542,6 +542,13 @@ def _targets(lang: str) -> Tuple[str, ...]:
 #: داونلود, موبايل, أوكي. A lect that declares a mid vowel never reaches here.
 _RAISED = {"o": "u", "ɔ": "u", "e": "i", "ɛ": "i", "ø": "i", "œ": "i"}
 
+#: An alveolar affricate the matrix lacks keeps its frication and loses its closure.
+#: No source read counts /ts/ or /dz/; the value is inferred from the affricate that is
+#: counted: Alhoody (2019) §5.1.6, table 9 (p. 66), has /tʃ/ → [ʃ] in 8 of 13 tokens,
+#: a kept [tʃ] in the other 5 and the bare stop in none. The metric cannot decide it,
+#: because a feature table that has affricates puts /ts/ nearest to [t].
+_DEAFFRICATED = {"ts": "s", "dz": "z"}
+
 
 @functools.lru_cache(maxsize=4096)
 def _project(segment: str, lang: str) -> Optional[str]:
@@ -568,6 +575,9 @@ def _project(segment: str, lang: str) -> Optional[str]:
         cited = table.get(segment)
         if cited is not None and cited in targets:
             return cited
+    fricative = _DEAFFRICATED.get(segment)
+    if fricative in targets:
+        return fricative
     scored = [(segment_distance(segment, t), t) for t in targets]
     best = min(d for d, _ in scored)
     tied = sorted(t for d, t in scored if d == best)
