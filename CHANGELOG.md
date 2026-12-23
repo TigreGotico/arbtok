@@ -1,8 +1,8 @@
 # Changelog
 
-## [0.0.3a66](https://github.com/TigreGotico/arbtok/tree/0.0.3a66) (2026-12-23)
+## [0.0.3a67](https://github.com/TigreGotico/arbtok/tree/0.0.3a67) (2026-12-23)
 
-[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a65...0.0.3a66)
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a65...0.0.3a67)
 
 **Merged pull requests:**
 
