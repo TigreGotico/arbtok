@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.0.3a66](https://github.com/TigreGotico/arbtok/tree/0.0.3a66) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a65...0.0.3a66)
+
+**Merged pull requests:**
+
+- fix: project an undeclared ts or dz on its fricative [\#493](https://github.com/TigreGotico/arbtok/pull/493) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- feat: write the loom contact fragment of a lect from the loanword tables [\#411](https://github.com/TigreGotico/arbtok/pull/411) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a65](https://github.com/TigreGotico/arbtok/tree/0.0.3a65) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a64...0.0.3a65)
@@ -397,10 +406,6 @@
 ## [0.0.3a15](https://github.com/TigreGotico/arbtok/tree/0.0.3a15) (2026-11-24)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a14...0.0.3a15)
-
-**Merged pull requests:**
-
-- refactor: make the arbtok modules easier to read [\#364](https://github.com/TigreGotico/arbtok/pull/364) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.3a14](https://github.com/TigreGotico/arbtok/tree/0.0.3a14) (2026-11-23)
 
