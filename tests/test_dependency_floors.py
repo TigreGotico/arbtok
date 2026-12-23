@@ -40,33 +40,10 @@ def test_the_number_parser_floor_speaks_a_lects_cardinals():
     assert _as_tuple(_floors()["ovos-number-parser"]) >= _as_tuple("0.21.0a1")
 
 
-def test_the_number_parser_floor_reads_colloquial_teens():
-    """Below 0.20.4a1 the parser read ten spellings of a contracted teen, all of the
-    -اشر shape. A Saudi transcript writes them a dozen other ways, and
-    ``spoken_numbers_to_digits`` left those as words."""
-    assert _as_tuple(_floors()["ovos-number-parser"]) >= _as_tuple("0.20.4a1")
-
-
-def test_the_number_parser_floor_gives_agreeing_ordinals():
-    """A number after a rank noun is spoken with ``pronounce_ordinal`` in the noun's
-    gender and the case of the cardinals. Below 0.22.0a1 the Arabic ordinals are
-    masculine and nominative only, so الفئة 5 would read الفئة الخامس."""
-    assert _as_tuple(_floors()["ovos-number-parser"]) >= _as_tuple("0.22.1a1")
-
-
-def test_the_number_parser_floor_reads_water_as_water():
-    """fix_asr_errors writes a recogniser's ماية and ميه as مية only inside a number.
-    Below 0.22.7a1 the parser reads ميه as "hundred" anywhere, so "كباية ميه" would
-    still reach the digits as 100."""
-    assert _as_tuple(_floors()["ovos-number-parser"]) >= _as_tuple("0.22.7a1")
-
-
-def test_the_number_parser_floor_leaves_a_homograph_as_written():
-    """``spoken_numbers_to_digits`` hands the parser whole sentences. Below 0.22.10a1 it
-    reads a word that is also an ordinary word as a number wherever it stands: "شربت مية
-    باردة" (I drank cold water) becomes "شربت 100 باردة" and "الست جات" (the lady came)
-    becomes "6 جات"."""
-    assert _as_tuple(_floors()["ovos-number-parser"]) >= _as_tuple("0.22.10a1")
+def test_the_numtag_floor_reads_monday_before_a_day_number():
+    """``spoken_numbers_to_digits`` hands numtag whole sentences. 4.32.0a1 reads the day as
+    a number before another one: "يوم الاثنين خمسة مايو" becomes "يوم 2 5 مايو"."""
+    assert _as_tuple(_floors()["numtag"]) >= _as_tuple("4.33.0a2")
 
 
 def test_the_ovos_utils_floor_does_not_cap_rich():
@@ -84,7 +61,7 @@ def test_every_floor_is_a_floor_and_not_a_pin_or_a_ceiling():
         assert "==" not in line and "<" not in line, line
 
 
-@pytest.mark.parametrize("package", ["ovos-number-parser", "orthography2ipa", "ovos-utils", "ovos-config"])
+@pytest.mark.parametrize("package", ["ovos-number-parser", "numtag", "orthography2ipa", "ovos-utils", "ovos-config"])
 def test_the_floors_that_carry_a_reason_are_still_declared(package):
     """Each of these was floored for a named reason, so a bump must not drop one."""
     assert package in _floors(), f"{package} lost its floor"

@@ -27,7 +27,7 @@ APART = [
 
 
 def test_the_parser_under_test_is_named():
-    print("ovos-number-parser", version("ovos-number-parser"))
+    print("numtag", version("numtag"))
 
 
 @pytest.mark.parametrize("heard, repaired, digits", JOINED, ids=[d for _, _, d in JOINED])
@@ -68,7 +68,7 @@ def test_the_repair_is_arabic_only_and_off_by_default():
     assert [b for b in bundles if b.fix_asr_errors] == [textnorm.CER_CANONICAL]
     assert normalize_asr("ست مية او عشرة الف", fix_asr_errors=True, lang="fa") == "ست مية او عشرة الف"
     described = AsrNorm(fix_asr_errors=True).describe()
-    assert ": fix_asr_errors;" in described and "; ovos-number-parser " in described
+    assert ": fix_asr_errors;" in described and "; numtag " in described
 
 
 @pytest.mark.parametrize("fused, digits", [("ثلاثمية", "300"), ("تسعمائة", "900")])

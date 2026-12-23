@@ -350,7 +350,7 @@ def test_a_description_is_still_written_when_the_parsers_version_cannot_be_read(
     def absent(name):
         raise importlib.metadata.PackageNotFoundError(name)
     monkeypatch.setattr(importlib.metadata, "version", absent)
-    assert AsrNorm(spoken_numbers_to_digits=True).describe().endswith("; ovos-number-parser unknown")
+    assert AsrNorm(spoken_numbers_to_digits=True).describe().endswith("; chronologia unknown; numtag unknown")
     assert VOICE_AGENT.describe().endswith("; ovos-number-parser unknown")
 
 
@@ -362,10 +362,12 @@ def test_the_version_names_the_rules_and_the_description_names_the_configuration
     assert all(f"arbtok-tts-norm {textnorm.TTS_NORM_VERSION}: " in d for d in descriptions)
 
 
-def test_a_description_names_the_number_parser_when_numbers_are_read():
-    assert "ovos-number-parser " in AsrNorm(spoken_numbers_to_digits=True).describe()
-    assert "ovos-number-parser" not in CER_NORM.describe()
-    assert "ovos-number-parser " in VOICE_AGENT.describe()
+def test_a_description_names_the_package_that_reads_or_speaks_the_numbers():
+    from importlib.metadata import version
+    assert AsrNorm(spoken_numbers_to_digits=True).describe().endswith(
+        f"; chronologia {version('chronologia')}; numtag {version('numtag')}")
+    assert "numtag" not in CER_NORM.describe()
+    assert VOICE_AGENT.describe().endswith(f"; ovos-number-parser {version('ovos-number-parser')}")
 
 
 SAID = {"BMW": "بِي إِمْ دَبَلْيُو", "X5": "إِكْسْ فَيْفْ", "X5 M": "إِكْسْ فَيْفْ إِمْ"}

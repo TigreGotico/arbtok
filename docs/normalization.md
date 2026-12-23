@@ -100,8 +100,8 @@ normalize_asr("الف او خمسمية", fix_asr_errors=True, spoken_numbers_to
 # '1000 او 500'
 ```
 
-Some spoken numbers read wrong or read no number. ovos-number-parser reads the
-number words through numtag, and each of these gaps is an open numtag issue:
+Some spoken numbers read wrong or read no number. numtag reads the number words, and
+each of these gaps is an open numtag issue:
 
 - The spoken teens احداشر and احداش (11), اطناش, اثناش and ثنعش (12), ثلطعش (13),
   ثمنطعش and ثمنتاشر (18) read no number
@@ -291,9 +291,10 @@ flags are on, a lexicon, and for `normalize_for_tts` the phone regions, phone
 shapes, phone prefixes and identifier words (`ARAB_PHONE_REGIONS`,
 `IDENTIFIER_WORDS` or your own). `describe()` names each of those, the tuples and
 the lexicon by a digest of their content, so two runs that differ in any of them
-describe themselves differently while sharing one version. If the number parser's
-version cannot be read, `describe()` says `ovos-number-parser unknown` and still
-returns.
+describe themselves differently while sharing one version. It also names the packages
+that read or write the numbers, with their versions: `AsrNorm` names numtag, and
+chronologia when it reads clock times, and `TtsNorm` names ovos-number-parser. If a
+version cannot be read, `describe()` says `unknown` in its place and still returns.
 
 ### Every rule
 
