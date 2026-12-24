@@ -1,8 +1,20 @@
 # Changelog
 
+## [0.0.3a68](https://github.com/TigreGotico/arbtok/tree/0.0.3a68) (2026-12-24)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a67...0.0.3a68)
+
+**Merged pull requests:**
+
+- fix: read spoken numbers and speak rank ordinals with numtag [\#498](https://github.com/TigreGotico/arbtok/pull/498) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a67](https://github.com/TigreGotico/arbtok/tree/0.0.3a67) (2026-12-23)
 
-[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a65...0.0.3a67)
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a66...0.0.3a67)
+
+## [0.0.3a66](https://github.com/TigreGotico/arbtok/tree/0.0.3a66) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a65...0.0.3a66)
 
 **Merged pull requests:**
 
@@ -387,17 +399,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a17...0.0.3a18)
 
-**Merged pull requests:**
-
-- fix: read every language tag through linguatag [\#372](https://github.com/TigreGotico/arbtok/pull/372) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.3a17](https://github.com/TigreGotico/arbtok/tree/0.0.3a17) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a16...0.0.3a17)
-
-**Merged pull requests:**
-
-- refactor: read day words and day parts through chronologia directly [\#370](https://github.com/TigreGotico/arbtok/pull/370) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.3a16](https://github.com/TigreGotico/arbtok/tree/0.0.3a16) (2026-11-25)
 
