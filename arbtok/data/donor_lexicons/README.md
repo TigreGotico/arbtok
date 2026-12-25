@@ -65,7 +65,7 @@ that can be checked by eye, and an open-class French dictionary is not.
 
 **Provenance.** Every reading is a pronunciation the French MFA dictionary v3.0.0
 (McAuliffe and Sonderegger 2024) gives for the word, distributed under CC BY 4.0. It is the
-dictionary's highest-probability pronunciation, except for a word with sandhi forms:
+dictionary's highest-probability pronunciation, except for three words (below) and for a word with sandhi forms:
 variants that differ only by a final consonant, which French sounds or drops by what
 follows. *six* is [si] before a consonant, [siz] before a vowel and [sis] before a pause,
 and the dictionary ranks [si] first. A lexicon consulted one word at a time reads each word
@@ -102,11 +102,10 @@ before the lookup, so this applies to single-word readings such as the ones
 `arbtok.translit.transliterate` asks for. *là-bas* and *peut-être* are not in the dictionary
 and are left out.
 
-**What the file changes.** It holds 217 entries. Read by the `fr-FR` rules alone, 157 of them
-already come out as the dictionary gives them. Of the other 60, three are overridden by the spec
-(below), so 57 entries change the donor reading, and 56 change what
-`transliterate(word, "ar-MA", donor="fr-FR")` returns (*euh* changes from `ø` to `œ`, which
-Moroccan Arabic adapts to the same vowel).
+**Three listed readings.** The dictionary ranks `lø`, `mø` and `ijɛʁ` first for *le*, *me* and
+*hier*, and also lists `lə`, `mə` and `jɛʁ`. This file takes the second set. *le* and *me* then have the
+schwa that the dictionary gives *ce*, *de*, *je*, *ne*, *que*, *se* and *te*, and *hier* has the reading
+of the `fr-FR` spec. `LISTED` in the build script names them.
 
-The `fr-FR` spec's own inline word readings outrank any lexicon. For these entries the spec's
-reading is what is spoken, not the dictionary's: *le*, *me*, *hier*.
+**What the file changes.** It holds 217 entries, and the donor engine reads each one as the file
+gives it.

@@ -25,8 +25,8 @@ IR_VERSION = 1
 
 @functools.lru_cache(maxsize=None)
 def donor_words(code: str) -> dict:
-    """arbtok's donor reading of each word of the bundled lexicon: the donor spec's own
-    word exceptions win over the lexicon, so a lexicon row is not the reading."""
+    """arbtok's donor reading of each word of the bundled lexicon. The donor engine gives it,
+    because a weak form of the spec, such as English *a*, comes before the lexicon row."""
     path = bundled_path(code)
     if path is None:
         return {}
