@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a70](https://github.com/TigreGotico/arbtok/tree/0.0.3a70) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a69...0.0.3a70)
+
+**Merged pull requests:**
+
+- fix: garage, massage and three more loans end in a fricative in the English lexicon [\#502](https://github.com/TigreGotico/arbtok/pull/502) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a69](https://github.com/TigreGotico/arbtok/tree/0.0.3a69) (2026-12-25)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a68...0.0.3a69)
@@ -390,10 +398,6 @@
 ## [0.0.3a20](https://github.com/TigreGotico/arbtok/tree/0.0.3a20) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a19...0.0.3a20)
-
-**Merged pull requests:**
-
-- chore: pin linguatag\>=0.4.5a1 [\#379](https://github.com/TigreGotico/arbtok/pull/379) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.3a19](https://github.com/TigreGotico/arbtok/tree/0.0.3a19) (2026-11-25)
 
