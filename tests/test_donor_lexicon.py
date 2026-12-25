@@ -136,8 +136,9 @@ def test_without_the_lexicon_a_reading_is_not_reached(monkeypatch):
     assert transliterate("cello", "ar") != with_lexicon
 
 
-@pytest.mark.parametrize("word", ["barrage", "camouflage", "garage", "massage", "sabotage"])
-def test_french_age_loans_end_in_a_fricative(word):
-    """CMUdict gives ZH for the five words; Britfone gives [ʒ] for camouflage, garage and massage."""
+def test_french_age_loans_have_a_fricative():
+    """CMUdict gives ZH for barrage, camouflage, garage, massage and sabotage; Britfone gives [ʒ] for
+    camouflage, garage and massage. The two derived words follow their stems."""
     rows = dict(line.split("\t") for line in (DATA / "en-GB.tsv").read_text(encoding="utf-8").splitlines())
-    assert rows[word].endswith("ɑːʒ")
+    words = ["barrage", "camouflage", "garage", "garaging", "hydromassage", "massage", "sabotage"]
+    assert [w for w in words if "ɑːʒ" not in rows[w]] == []
