@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a69](https://github.com/TigreGotico/arbtok/tree/0.0.3a69) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a68...0.0.3a69)
+
+**Merged pull requests:**
+
+- test: accept the dictionary readings of garage and offers from orthography2ipa [\#500](https://github.com/TigreGotico/arbtok/pull/500) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a68](https://github.com/TigreGotico/arbtok/tree/0.0.3a68) (2026-12-24)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a67...0.0.3a68)
@@ -390,10 +398,6 @@
 ## [0.0.3a19](https://github.com/TigreGotico/arbtok/tree/0.0.3a19) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a18...0.0.3a19)
-
-**Merged pull requests:**
-
-- docs: keep the README short and move the details into docs/ [\#377](https://github.com/TigreGotico/arbtok/pull/377) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.3a18](https://github.com/TigreGotico/arbtok/tree/0.0.3a18) (2026-11-25)
 
