@@ -130,7 +130,7 @@ target count:
   (`ar-EG`), the Iraqi lects (`ar-IQ`, `ar-IQ-x-qeltu`), Najdi (`ar-SA-x-najd`),
   Chadian (`ar-TD`) and the whole Levantine branch declare /ɡ/, the mid long
   vowels /eː oː/, and /ʒ/ or /dʒ/, so *meeting*
-  `miːtinɡ`, *email* `iːmeːl` and *garage* `ɡaraːdʒ`/`ɡaraːɡ` all come out whole.
+  `miːtinɡ`, *email* `iːmeːl` and *garage* `ɡaraːdʒ`/`ɡaraːʒ` all come out whole.
 - **Three-vowel / no-/ɡ/ lects show the projection instead.** MSA (`ar`) and
   Classical (`arb`) have neither /ɡ/ nor /eː/, so *meeting* reads `miːtink`,
   *garage* `karaːdʒ` and *email* `iːmiːl`, while *manager* needs nothing they lack

@@ -55,8 +55,8 @@ def test_the_donor_engine_holds_the_bundled_lexicon():
 def test_no_other_engine_reads_the_bundled_lexicon():
     """The donor engine holds the lexicon. An engine the caller builds for the
     same code reads the rules, as the orthography2ipa contract requires."""
-    assert transliterate("engine", "ar") == "indʒin"
-    assert G2P(BUNDLED_DONOR).transcribe_word("engine") != donor_engine().transcribe_word("engine")
+    assert donor_engine().transcribe_word("cello").replace("ˈ", "") == "tʃɛləʊ"
+    assert G2P(BUNDLED_DONOR).transcribe_word("cello").replace("ˈ", "") != "tʃɛləʊ"
     assert G2P(BUNDLED_DONOR).pipeline.lexicon is None
 
 
@@ -106,12 +106,11 @@ def test_a_code_that_names_a_spec_only_by_guessing_finds_no_lexicon():
 def test_a_callers_own_lexicon_wins(tmp_path, process_lexicons):
     """A caller who set a process-wide English lexicon keeps it."""
     mine = tmp_path / "en-GB.tsv"
-    mine.write_text("engine\tˈtɛst\n", encoding="utf-8")
+    mine.write_text("cello\tˈtɛst\n", encoding="utf-8")
     with pytest.warns(DeprecationWarning):
         o2i.register_lexicon(BUNDLED_DONOR, str(mine))
     assert donor_engine().pipeline.lexicon is None
-    assert transliterate("engine", "ar") is not None
-    assert "dʒ" not in transliterate("engine", "ar")
+    assert transliterate("cello", "ar") == "tist"
 
 
 @pytest.mark.parametrize("word, reading", [
@@ -124,14 +123,14 @@ def test_a_callers_own_lexicon_wins(tmp_path, process_lexicons):
 ])
 def test_a_loanword_takes_its_documented_reading(word, reading):
     """These are the readings this repository's own gold `notes` column
-    documents. Without the lexicon the rule spec reaches a different one for
-    every entry here — `engine` came out `inkajn`, `machine` `maʃajn` —
-    because English spelling does not determine them."""
+    documents. English spelling does not determine them, so they come from the
+    lexicon or from a word row of the English spec."""
     assert transliterate(word, "ar") == reading
 
 
-def test_without_the_lexicon_those_readings_are_not_reached(monkeypatch):
-    """The guard that keeps the test above from passing vacuously: it must be
-    the lexicon producing these, not the rules."""
+def test_without_the_lexicon_a_reading_is_not_reached(monkeypatch):
+    """The lexicon gives the reading of a word that the English spec does not
+    hold."""
+    with_lexicon = transliterate("cello", "ar")
     monkeypatch.setattr(dl, "bundled_path", lambda code=BUNDLED_DONOR: None)   # ship nothing
-    assert transliterate("engine", "ar") != "indʒin"
+    assert transliterate("cello", "ar") != with_lexicon
