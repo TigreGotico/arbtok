@@ -46,6 +46,14 @@ _KNOWN_DEFECT_ROWS = {"ar-AE-cs-014": "#431", "ar-QA-cs-014": "#431"}
 # Rows with ⟨طَوِيلًا⟩: orthography2ipa before the long-ī glide fix reads it ˈwijlan.
 _GLIDE_YAA_ROWS = {"ar-cs-005"}
 
+# Rows with garage or offers: an orthography2ipa whose en-GB has no reading of
+# its own for them reads garage with a final [dʒ] and offers with a final [s].
+_ENGLISH_READING_ROWS = {
+    "ar-EG-cs-008", "ar-EG-x-bedawi-cs-021", "ar-EG-x-fayyum-cs-021",
+    "ar-EG-x-saidi-cs-021", "ar-JO-cs-007", "ar-NG-cs-007", "ar-PS-cs-010",
+    "ar-TR-x-cukurova-cs-021",
+}
+
 
 def _engine_has_il_article():
     import orthography2ipa
@@ -55,6 +63,11 @@ def _engine_has_il_article():
 def _engine_reads_glide_kasra_yaa_long():
     import orthography2ipa
     return orthography2ipa.transcribe("طَوِيلًا", "ar").endswith("wiːlan")
+
+
+def _engine_reads_garage_with_a_fricative():
+    from orthography2ipa import G2P
+    return G2P("en-GB").transcribe_word("garage").endswith("ɑːʒ")
 
 
 @pytest.mark.parametrize("lect", _lects())
@@ -86,6 +99,8 @@ def test_gold_matches_pipeline(lect):
         status = (r.get("pipeline_status") or "pinned").strip()
         if status == "pinned":
             if rid in _GLIDE_YAA_ROWS and not _engine_reads_glide_kasra_yaa_long():
+                continue
+            if rid in _ENGLISH_READING_ROWS and not _engine_reads_garage_with_a_fricative():
                 continue
             if rid not in _KNOWN_DEFECT_ROWS:
                 assert plugin.transcribe(r["sentence"]) == r["ipa"], \
