@@ -134,3 +134,11 @@ def test_without_the_lexicon_a_reading_is_not_reached(monkeypatch):
     with_lexicon = transliterate("cello", "ar")
     monkeypatch.setattr(dl, "bundled_path", lambda code=BUNDLED_DONOR: None)   # ship nothing
     assert transliterate("cello", "ar") != with_lexicon
+
+
+def test_french_age_loans_have_a_fricative():
+    """CMUdict gives ZH for barrage, camouflage, garage, massage and sabotage; Britfone gives [ʒ] for
+    camouflage, garage and massage. The two derived words follow their stems."""
+    rows = dict(line.split("\t") for line in (DATA / "en-GB.tsv").read_text(encoding="utf-8").splitlines())
+    words = ["barrage", "camouflage", "garage", "garaging", "hydromassage", "massage", "sabotage"]
+    assert [w for w in words if "ɑːʒ" not in rows[w]] == []

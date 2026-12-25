@@ -21,7 +21,7 @@ word-to-IPA map with no part-of-speech channel. Rebuild with
 wrong input to loanword adaptation into Arabic, which has /r/ and writes these loans
 with the rāʾ: كارت, كارد, برنتر, تشارجر, كونسرت. The readings are rhoticised on the
 way out — `scripts/build_donor_lexicon.py --rhoticise <tsv>` performs the transform
-and reproduces this file byte-for-byte from its unrhoticised predecessor.
+and leaves this file unchanged.
 
 Checked against misaki's `us_gold.json`, which is General American and therefore an
 independent rhotic reference: of the 66,431 words in both, the rhotic count agrees on
@@ -43,6 +43,12 @@ are in `us_gold` (*aluminum*, *analog*, *aging*) and 591 are in neither (the `-i
 family: *accessorise*, *acclimatise*, *agonise*). Their origin is not established.
 Rebuilding from `gb_gold` alone would therefore drop those 1,487 words, which is why
 the rhoticisation was applied in place rather than by a rebuild.
+
+**French ⟨-age⟩.** `gb_gold` writes a final [dʒ] in *barrage*, *camouflage*, *garage*,
+*massage* and *sabotage*. This file writes [ʒ]. Britfone 3.0.1 (MIT licence, entries
+CAMOUFLAGE, GARAGE(1), MASSAGE) and the CMU Pronouncing Dictionary (all five entries, ZH) give
+the fricative. *garaging* and *hydromassage* follow their stems. `FRICATIVE_AGE` in
+`scripts/build_donor_lexicon.py` holds the seven words, so a rebuild keeps them.
 
 ## fr-FR.tsv — the French closed-class donor lexicon
 

@@ -8,6 +8,7 @@ from orthography2ipa.ir.compiler import build_ir
 from orthography2ipa.ir.interpreter import Interpreter
 
 from arbtok import supported_lects, translit
+from arbtok.donor_lexicon import donor_engine
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import loom_fragment  # noqa: E402
@@ -25,9 +26,11 @@ def test_the_egyptian_fragment_carries_the_egyptian_map():
 
 def test_the_donor_words_are_the_donor_engine_reading_of_the_bundled_lexicon():
     part = loom_fragment.fragment(resolve("ar-EG"))["contact"][0]
-    # en-GB (RP): the article "a" is weak /ə/, not the letter name /eɪ/, and "your" has no /r/.
+    # en-GB: the article "a" is weak /ə/, not the letter name /eɪ/.
     assert part["donor_words"]["a"] == "ə"
-    assert part["donor_words"]["your"].replace("ˈ", "") == "jɔː"
+    engine = donor_engine()
+    for word in ("your", "live", "garage"):
+        assert part["donor_words"][word] == engine.transcribe_word(word)
     assert len(part["donor_words"]) == 74318
 
 
