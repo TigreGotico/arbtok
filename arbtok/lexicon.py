@@ -42,7 +42,7 @@ from typing import Dict, Optional
 
 from arbtok.tokenizer import normalize_unicode
 
-__all__ = ["StemLexicon", "DEFAULT_LEXICON", "AMBIGUOUS_SHARE", "MIN_CONTEXT_WORDS",
+__all__ = ["StemLexicon", "DEFAULT_LEXICON", "DEFAULT_LEXICON_REVISION", "AMBIGUOUS_SHARE", "MIN_CONTEXT_WORDS",
            "LexiconUnavailable", "ModelUnavailableError", "resolve_source"]
 
 
@@ -60,26 +60,38 @@ class ModelUnavailableError(LexiconUnavailable, ValueError):
 #: The lexicon arbtok reaches for when the caller names none.
 DEFAULT_LEXICON = "hf://TigreGotico/arabic-stem-lexicon/ar-stems.tsv"
 
+#: The commit of the dataset that the default lexicon is read from.
+DEFAULT_LEXICON_REVISION = "05a7734e5ff20a567820f7134e1414a4b2daaa87"
+
 CACHE_DIR = Path(
     os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")
 ) / "arbtok" / "lexicons"
 
 
-def resolve_source(source: str) -> Path:
-    """Turn a path, a URL, or an ``hf://repo/file`` id into a local file."""
+def resolve_source(source: str, revision: Optional[str] = None) -> Path:
+    """Turn a path, a URL, or an ``hf://repo/file`` id into a local file.
+
+    *revision* is the dataset commit of an ``hf://`` id; ``None`` reads the newest. An id
+    may carry its commit as ``hf://repo/file@<commit>`` instead. The cache path of the
+    result is ``.../snapshots/<commit>/<file>``.
+    """
     if source.startswith("hf://"):
         org, name, *path = source[len("hf://"):].split("/")
+        if "@" in path[-1]:
+            path[-1], revision = path[-1].split("@", 1)
         from huggingface_hub import hf_hub_download
         from huggingface_hub.utils import LocalEntryNotFoundError
         try:
             return Path(hf_hub_download(f"{org}/{name}", "/".join(path),
-                                        repo_type="dataset"))
+                                        repo_type="dataset", revision=revision))
         except LocalEntryNotFoundError as exc:
             raise ModelUnavailableError(
                 f"{source!r}, the file {'/'.join(path)!r} of the Hugging Face dataset "
-                f"{org}/{name}, is not in the local cache and cannot be fetched: the Hub "
-                f"is offline or cannot be reached. Fetch it once with the network on, or "
-                f"pass lexicon=None to run the diacritizer without it."
+                f"{org}/{name} at revision {revision or 'main'}, is not in the local cache and "
+                f"cannot be fetched: the Hub is offline or cannot be reached. Fetch it once "
+                f"with the network on, name another cached commit with "
+                f"StemLexicon(source, revision=...) or as 'hf://{org}/{name}/{'/'.join(path)}@<commit>', "
+                f"or pass lexicon=None to run the diacritizer without it."
             ) from exc
     if source.startswith(("http://", "https://")):
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
@@ -152,8 +164,11 @@ class StemLexicon:
     """
 
     def __init__(self, source: str = DEFAULT_LEXICON,
-                 ambiguous_share: Optional[float] = AMBIGUOUS_SHARE) -> None:
+                 ambiguous_share: Optional[float] = AMBIGUOUS_SHARE,
+                 revision: Optional[str] = None) -> None:
         self.source = source
+        #: The default lexicon reads its pinned commit; any other source reads what it names.
+        self.revision = revision or (DEFAULT_LEXICON_REVISION if source == DEFAULT_LEXICON else None)
         #: None consults the lexicon for every spelling, ambiguous or not.
         self.ambiguous_share = ambiguous_share
         self._entries: Optional[Dict[str, str]] = None
@@ -167,7 +182,7 @@ class StemLexicon:
 
     def _load(self) -> None:
         try:
-            path = resolve_source(self.source)
+            path = resolve_source(self.source, self.revision)
             text = path.read_text(encoding="utf-8")
         except ModelUnavailableError:
             raise

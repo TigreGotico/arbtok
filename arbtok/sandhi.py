@@ -13,14 +13,8 @@ no word-level engine can see it:
 * **waṣl** — the article's vowel elides after a proclitic or a vowel-final word:
   فِي الْبَيْت is *fiː lbajt*.
 
-These used to live inside the character cascade, which is why the cascade could
-not be replaced wholesale by the lattice: doing so silently dropped them. They
-are cross-word rules, so they belong here — applied to the assembled words, where
-each one can actually see its neighbour.
-
-Keeping them separate is also what makes them testable. Inside the cascade they
-were conditions on a character's ``prev_token.prev_token``; here they are rules
-about words, which is what they are.
+They are rules about words, so they apply to the assembled words, where each one
+can see its neighbour.
 """
 
 from __future__ import annotations
@@ -28,13 +22,12 @@ from __future__ import annotations
 import re
 from typing import List, Optional, Sequence, Tuple
 
-# The closed class of words whose final short vowel is lexical (part of the
-# word) rather than iʿrāb, and so survives the pause — pronouns,
-# demonstratives, relatives and a few particles. arbtok.waqf owns the list
-# (it applies the same Wright §372 transform at the orthographic layer);
-# importing it keeps the two libraries from drifting.
+# The closed class of words whose final short vowel is lexical, not iʿrāb, and
+# survives the pause. arbtok.waqf owns the list and applies the same Wright II §§224–226
+# transform at the orthographic layer.
 from arbtok.waqf import LEXICAL_FINAL_VOWEL
 from arbtok.constants import ALIF, LAM, HAMZAT_AL_WASL
+from arbtok.stress import stress_ipa
 
 __all__ = ["apply_cross_word", "NUN_ASSIMILATION"]
 
@@ -42,6 +35,10 @@ __all__ = ["apply_cross_word", "NUN_ASSIMILATION"]
 #: character. A trailing length mark ``ː`` counts too — it is the tail of a
 #: long vowel. Used to decide whether a following word's hamzat al-waṣl elides.
 _IPA_VOWELS = set("aeiouɑæəɛɔ")
+
+#: The harakāt, tanwīn, shadda, sukūn and dagger alif.
+_MARKS = "ًٌٍَُِّْٰ"
+
 
 def _ends_in_vowel(ipa: str) -> bool:
     """Does this **spoken** word end on a vowel? — the waṣl trigger.
@@ -55,31 +52,22 @@ def _ends_in_vowel(ipa: str) -> bool:
     return bool(ipa) and (ipa[-1] in _IPA_VOWELS or ipa.endswith("ː"))
 
 
+def _has_article(surface: str) -> bool:
+    """True when the word opens on the definite article ``الـ`` (bare, with no
+    proclitic in front — a proclitic + article is one token whose waṣl is
+    already resolved inside the word lattice)."""
+    letters = [c for c in surface if c not in _MARKS]
+    return (len(letters) >= 2 and letters[0] in (ALIF, HAMZAT_AL_WASL)
+            and letters[1] == LAM)
+
+
 def _is_bare_wasl_alif(surface: str) -> bool:
     """True when the word opens on a bare hamzat al-**waṣl** alif that is not the
     definite article — اِشْتَرَى, اِنْتَ, اِسْم. Its onset is the connecting alif,
     written but silent in connected speech, surfacing as ``ʔV`` at an utterance
     edge (Ryding 2005 §2.4). ``أ``/``إ`` (hamzat al-qaṭʿ) and the article are
     excluded — the article is handled by :func:`_elide_article`."""
-    if not surface:
-        return False
-    first = surface[0]
-    if first not in (ALIF, HAMZAT_AL_WASL):
-        return False
-    # the definite article (ال) is a waṣl alif too, but it elides its *seat
-    # vowel* rather than restoring a glottal onset — handled separately.
-    letters = [c for c in surface if c not in "ًٌٍَُِّْٰ"]
-    return not (len(letters) >= 2 and letters[0] in (ALIF, HAMZAT_AL_WASL)
-                and letters[1] == LAM)
-
-
-def _has_article(surface: str) -> bool:
-    """True when the word opens on the definite article ``الـ`` (bare, with no
-    proclitic in front — a proclitic + article is one token whose waṣl is
-    already resolved inside the word lattice)."""
-    letters = [c for c in surface if c not in "ًٌٍَُِّْٰ"]
-    return (len(letters) >= 2 and letters[0] in (ALIF, HAMZAT_AL_WASL)
-            and letters[1] == LAM)
+    return surface[:1] in (ALIF, HAMZAT_AL_WASL) and not _has_article(surface)
 
 
 def _restore_wasl_onset(ipa: str) -> str:
@@ -103,14 +91,33 @@ def _restore_wasl_onset(ipa: str) -> str:
     return ipa
 
 
-def _elide_article(ipa: str) -> str:
+#: Lects whose article vowel is i wherever it is kept: Cairene, "In EA, the definite
+#: article is /il-/" (Abdel-Massih et al. 1979, "Definite article: form"); Lebanese,
+#: "l- ('el-, 'l-) … partout invariable" (Feghali 1919, §VI).
+ARTICLE_I = frozenset({"arz-EG", "apc-LB"})
+#: Lects whose article is al- at the start of an utterance and il- after a consonant:
+#: Gulf, "If the article prefix is preceded by a consonant, the 'a … changes into i"
+#: (Qafisheh 1970, Basic Gulf Arabic, pp. 20-21).
+ARTICLE_I_AFTER_CONSONANT = frozenset({"afb", "afb-AE", "afb-KW", "afb-QA"})
+
+
+def _article_vowel(ipa: str, vowel: str) -> str:
+    """Set the seat vowel of the article, after an optional stress mark."""
+    head = ipa[:1] if ipa[:1] in "ˈˌ" else ""
+    body = ipa[len(head):]
+    if body[:1] in ("a", "ɑ", "i"):
+        return head + vowel + body[1:]
+    return ipa
+
+
+def _elide_article(ipa: str, vowels: tuple = ("a", "ɑ")) -> str:
     """Drop the definite article's seat vowel: ``aljawm`` → ``ljawm``.
 
     Applied only after a vowel-final word (waṣl): فِي الْبَيْت is *fiː lbajt*,
     عَلَى الشَّمْس is *ʕalaː ʃʃams* (Ryding 2005 §2.10, o2i ``AR_HAMZAT_WASL``).
     Only the leading short ``a``/``ɑ`` seat vowel is removed; the lām (or its
     sun-letter assimilate) stays and carries the article."""
-    if ipa[:1] in ("a", "ɑ"):
+    if ipa[:1] in vowels:
         return ipa[1:]
     return ipa
 
@@ -118,8 +125,12 @@ def _elide_article(ipa: str) -> str:
 #: nūn that a following sonorant swallows.
 _NUN_WORDS = {"min", "man"}
 
-#: What a final /n/ becomes before each following onset (Wright I §14; the
-#: recitation terms are idghām for the sonorants and iqlāb for the labial).
+#: What a final /n/ becomes before each following onset. Idghām: Wright I
+#: §14(b), p. 15, lists ر ل م و ي «after n with ǵezm»; the table holds r, l, j
+#: and w (m is left out, see below). Iqlāb: Wright I p. 7 says nūn followed
+#: by ب with no vowel between takes the sound of m (جنب ǵèmb, عنبر ʿambar).
+#: That passage covers nūn inside a word; tanwīn before b would be an
+#: extension by analogy. The table applies only to مِن and مَن.
 #: The nasal target /m/ is deliberately absent: idghām of /n/ into a following
 #: /m/ is a recitation register, and everyday speech keeps the two nasals
 #: distinct (مَن مَعِي is *man maʕiː*, not *mam maʕiː*), which is what the
@@ -128,21 +139,16 @@ NUN_ASSIMILATION = {
     "r": "r",   # idghām: min rabbihim → mir rabbihim
     "j": "j",   # idghām: man jaquːlu  → maj jaquːlu
     "l": "l",   # idghām: min lisaːn   → mil lisaːn
+    "w": "w",   # idghām: min walad    → miw walad
     "b": "m",   # iqlāb:  min bajtika  → mim bajtika
 }
 
 
 def _assimilate_nun(ipa: str, next_ipa: str) -> str:
     """A final /n/ takes the shape of what follows it."""
-    if not ipa.endswith("n") or ipa not in _NUN_WORDS:
+    if ipa not in _NUN_WORDS or not next_ipa:
         return ipa
-    if not next_ipa:
-        return ipa
-    onset = next_ipa[0]
-    surface = NUN_ASSIMILATION.get(onset)
-    if surface is None:
-        return ipa
-    return ipa[:-1] + surface
+    return ipa[:-1] + NUN_ASSIMILATION.get(next_ipa[0], "n")
 
 
 #: The tanwīn. A word ends in one or it does not, and the ORTHOGRAPHY says
@@ -156,18 +162,18 @@ _TA_MARBUTA = "ة"
 _SHORT_VOWEL_IPA = {"َ": "a", "ُ": "u", "ِ": "i"}
 
 #: The run of harakāt at the very end of a written word.
-_TRAILING_MARKS = re.compile(r"[ًٌٍَُِّْٰ]+$")
+_TRAILING_MARKS = re.compile(f"[{_MARKS}]+$")
 
 
 def _pausal(ipa: str, surface: str) -> str:
-    """A word at a pause takes its pausal (waqf) form — Wright I §372.
+    """A word at a pause takes its pausal (waqf) form — Wright II §§224–226.
 
     The pause drops the case and mood endings (iʿrāb): a final short vowel
     goes, tanwīn ḍamm/kasr go with their /n/, and tanwīn al-fatḥ is the
     exception — it does not vanish, it lengthens, the written alif carrying
     it: كِتَابًا is *kitaːbaː*. A tāʾ marbūṭa voiced only by its ending falls
     silent with it: مَدِينَةٌ is [madiːnatun] in full and [madiːna] at a
-    pause. (Wright, *A Grammar of the Arabic Language*, 3rd ed., I §372;
+    pause. (Wright, *A Grammar of the Arabic Language*, 3rd ed., II §§224–226;
     Ryding, *A Reference Grammar of MSA*, CUP 2005, §2.4.)
 
     Driven by the **spelling**, not by the IPA. A tanwīn or a final harakah is
@@ -180,7 +186,8 @@ def _pausal(ipa: str, surface: str) -> str:
     (:data:`arbtok.waqf.LEXICAL_FINAL_VOWEL`).
 
     Unmodeled: the construct-state tāʾ marbūṭa, which pausally keeps /t/
-    before its annex in careful renditions (Wright I §372 rem.); arbtok has
+    before its annex in careful renditions (UNSOURCED here; Wright II §226
+    gives only -ah, more rarely -at, for the feminine ending in pause); arbtok has
     no morphosyntax to detect iḍāfa, and a written pause after a construct
     head is itself unusual, so the plain pausal /a/ is used throughout.
     """
@@ -206,7 +213,7 @@ def _pausal(ipa: str, surface: str) -> str:
         return ipa[:-2]
 
     # A plain final short vowel — fatḥa, ḍamma, kasra — is the case or mood
-    # ending, and the pause drops it (Wright I §372). Only when the page
+    # ending, and the pause drops it (Wright II §224). Only when the page
     # actually writes it word-finally, and only when the transcription ends
     # in the very vowel that mark writes.
     trailing = _TRAILING_MARKS.search(surface)
@@ -234,7 +241,6 @@ def _article_vowel_is_stressed(ipa: str, lang: str) -> bool:
     *before* sandhi (its elision regex is anchored ``^[aɑ]`` and a leading ``ˈ``
     blocks the match); arbtok stresses last, so it asks the same question here.
     """
-    from arbtok.stress import stress_ipa
     return stress_ipa(ipa, lang)[:1] == "ˈ"
 
 
@@ -242,6 +248,7 @@ def apply_cross_word(
     words: Sequence[Tuple[str, str, bool]],
     pausal: bool = True,
     lang: str = "ar",
+    preceding: Optional[str] = None,
 ) -> List[str]:
     """Apply the between-word rules to ``(ipa, surface, is_punct)`` words.
 
@@ -254,7 +261,7 @@ def apply_cross_word(
 
     ``pausal`` is arbtok's declared waqf policy switch. ``True`` (the TTS
     default) renders a word standing at a written pause in its pausal form
-    (Wright I §372 — see :func:`_pausal`); ``False`` is the full-iʿrāb
+    (Wright II §224 — see :func:`_pausal`); ``False`` is the full-iʿrāb
     passthrough: every written ending is read out, the recitation/pedagogical
     register. Both modes see the same word IPA — the pause is the only thing
     the flag changes, so the two cannot drift.
@@ -267,7 +274,7 @@ def apply_cross_word(
     out = [ipa for ipa, _, _ in words]
 
     # The iʿrāb-driven rules are facts about the REFERENCE register only.
-    # Waqf drops *case endings* (Wright I §372) and a dialect has none: its
+    # Waqf drops *case endings* (Wright II §224) and a dialect has none: its
     # final short vowels and its -an adverbs (أَهْلًا وَسَهْلًا → ahlan
     # wasahlan) are lexical, written because they are said, and the gold for
     # every dialect lect keeps them — as does orthography2ipa, which applies
@@ -305,7 +312,7 @@ def apply_cross_word(
     #
     #  * the definite article's seat vowel elides after a vowel-final word
     #    (فِي الْبَيْت → *fiː lbajt*); utterance-initial or after a consonant it
-    #    stays (*aljawm*).
+    #    stays. ARTICLE_I and ARTICLE_I_AFTER_CONSONANT set its vowel.
     #  * a bare hamzat al-waṣl word regains its glottal onset (اِنْتَ → *ʔinta*).
     #    The word lattice reads the connecting alif as a bare helper vowel — the
     #    mid-utterance connected form; here it is restored to the ʔV the varieties
@@ -326,10 +333,14 @@ def apply_cross_word(
             if out[j]:
                 prev_spoken = out[j]
                 break
+        else:
+            prev_spoken = preceding
         after_vowel = (prev_spoken is not None and not prev_was_pause
                        and _ends_in_vowel(prev_spoken))
 
         if _has_article(surface):
+            if lang in ARTICLE_I or (lang in ARTICLE_I_AFTER_CONSONANT and not after_vowel):
+                out[i] = _article_vowel(out[i], "i" if lang in ARTICLE_I or prev_spoken else "a")
             if after_vowel and not _article_vowel_is_stressed(out[i], lang):
                 # The article's seat vowel elides after a vowel only when it is
                 # unstressed — a stressed vowel cannot be deleted. This is how
@@ -338,7 +349,7 @@ def apply_cross_word(
                 # leading stress mark. So aldʒiˈdiːda and ʃˈʃams (stress off the
                 # article) elide after a vowel, while ˈalqalam, ˈallahu,
                 # ˈaʃʃamis and ˈattmnija (stress on the article syllable) keep it.
-                out[i] = _elide_article(out[i])
+                out[i] = _elide_article(out[i], ("a", "ɑ", "i") if lang in ARTICLE_I else ("a", "ɑ"))
         elif _is_bare_wasl_alif(surface):
             out[i] = _restore_wasl_onset(out[i])
 

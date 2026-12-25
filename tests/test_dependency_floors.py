@@ -5,19 +5,18 @@ because the claim is invisible at import time: a resolver that satisfies an old 
 gives a package that imports cleanly, reports a healthy version, and quietly does less.
 """
 import re
+import tomllib
 from pathlib import Path
 
 import pytest
 
-REQUIREMENTS = Path(__file__).resolve().parents[1] / "requirements.txt"
+ROOT = Path(__file__).resolve().parents[1]
+DEPENDENCIES = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["dependencies"]
 
 
 def _floors():
     floors = {}
-    for line in REQUIREMENTS.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#"):
-            continue
+    for line in DEPENDENCIES:
         match = re.fullmatch(r"([A-Za-z0-9._-]+)>=([0-9a-zA-Z.]+)", line)
         if match:
             floors[match.group(1).lower()] = match.group(2)
@@ -41,33 +40,10 @@ def test_the_number_parser_floor_speaks_a_lects_cardinals():
     assert _as_tuple(_floors()["ovos-number-parser"]) >= _as_tuple("0.21.0a1")
 
 
-def test_the_number_parser_floor_reads_colloquial_teens():
-    """Below 0.20.4a1 the parser read ten spellings of a contracted teen, all of the
-    -اشر shape. A Saudi transcript writes them a dozen other ways, and
-    ``spoken_numbers_to_digits`` left those as words."""
-    assert _as_tuple(_floors()["ovos-number-parser"]) >= _as_tuple("0.20.4a1")
-
-
-def test_the_number_parser_floor_gives_agreeing_ordinals():
-    """A number after a rank noun is spoken with ``pronounce_ordinal`` in the noun's
-    gender and the case of the cardinals. Below 0.22.0a1 the Arabic ordinals are
-    masculine and nominative only, so الفئة 5 would read الفئة الخامس."""
-    assert _as_tuple(_floors()["ovos-number-parser"]) >= _as_tuple("0.22.1a1")
-
-
-def test_the_number_parser_floor_reads_water_as_water():
-    """fix_asr_errors writes a recogniser's ماية and ميه as مية only inside a number.
-    Below 0.22.7a1 the parser reads ميه as "hundred" anywhere, so "كباية ميه" would
-    still reach the digits as 100."""
-    assert _as_tuple(_floors()["ovos-number-parser"]) >= _as_tuple("0.22.7a1")
-
-
-def test_the_number_parser_floor_leaves_a_homograph_as_written():
-    """``spoken_numbers_to_digits`` hands the parser whole sentences. Below 0.22.10a1 it
-    reads a word that is also an ordinary word as a number wherever it stands: "شربت مية
-    باردة" (I drank cold water) becomes "شربت 100 باردة" and "الست جات" (the lady came)
-    becomes "6 جات"."""
-    assert _as_tuple(_floors()["ovos-number-parser"]) >= _as_tuple("0.22.10a1")
+def test_the_numtag_floor_reads_monday_before_a_day_number():
+    """``spoken_numbers_to_digits`` hands numtag whole sentences. 4.32.0a1 reads the day as
+    a number before another one: "يوم الاثنين خمسة مايو" becomes "يوم 2 5 مايو"."""
+    assert _as_tuple(_floors()["numtag"]) >= _as_tuple("4.33.0a2")
 
 
 def test_the_ovos_utils_floor_does_not_cap_rich():
@@ -81,17 +57,37 @@ def test_the_ovos_utils_floor_does_not_cap_rich():
 
 def test_every_floor_is_a_floor_and_not_a_pin_or_a_ceiling():
     """Floor pins only: a ceiling here becomes an unsatisfiable install downstream."""
-    for line in REQUIREMENTS.read_text(encoding="utf-8").splitlines():
-        line = line.split("#")[0].strip()
-        if not line:
-            continue
+    for line in DEPENDENCIES:
         assert "==" not in line and "<" not in line, line
 
 
-@pytest.mark.parametrize("package", ["ovos-number-parser", "orthography2ipa", "ovos-utils", "ovos-config"])
+@pytest.mark.parametrize("package", ["ovos-number-parser", "numtag", "orthography2ipa", "ovos-utils", "ovos-config"])
 def test_the_floors_that_carry_a_reason_are_still_declared(package):
     """Each of these was floored for a named reason, so a bump must not drop one."""
     assert package in _floors(), f"{package} lost its floor"
+
+
+def test_every_package_the_code_imports_is_declared():
+    """A package the code imports and does not declare arrives only while another
+    dependency happens to bring it, and the import breaks when that one stops."""
+    import ast
+    import importlib.metadata
+    import sys
+
+    package = ROOT / "arbtok"
+    imported = set()
+    for source in package.rglob("*.py"):
+        for node in ast.walk(ast.parse(source.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Import):
+                imported |= {alias.name.split(".")[0] for alias in node.names}
+            elif isinstance(node, ast.ImportFrom) and node.level == 0:
+                imported.add(node.module.split(".")[0])
+    third_party = imported - set(sys.stdlib_module_names) - {"arbtok"}
+    declared = {re.split(r"[<>=!~\[ ;]", line)[0].lower().replace("_", "-") for line in DEPENDENCIES}
+    distributions = importlib.metadata.packages_distributions()
+    undeclared = {module: distributions.get(module) for module in third_party
+                  if not {name.lower().replace("_", "-") for name in distributions.get(module, [module])} & declared}
+    assert not undeclared, undeclared
 
 
 def test_the_version_comparison_orders_alphas_before_their_release():

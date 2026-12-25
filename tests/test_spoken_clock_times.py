@@ -29,6 +29,20 @@ HEARD = [
     ("الساعة الثامنة صباحا", "الساعة 8:00"),
     ("الساعة الثامنة صباحاً والربع", "الساعة 8:15"),
     ("الساعة الثانية عشرة ظهرا", "الساعة 12:00"),
+    # بعد الظهر, two words, places an hour of 1 to 11 after noon, and 12 stays 12
+    ("الساعة الواحدة بعد الظهر", "الساعة 13:00"),
+    ("الساعة الرابعة والربع بعد الظهر", "الساعة 16:15"),
+    ("الساعة الخامسة بعد الظهر", "الساعة 17:00"),
+    ("الساعة الخامسة بعد الظهرِ", "الساعة 17:00"),
+    ("الساعة الثانية عشرة بعد الظهر", "الساعة 12:00"),
+    # with إلا the period word places the time said, an hour before the one named
+    ("الساعة الخامسة إلا عشر دقائق بعد الظهر", "الساعة 16:50"),
+    ("الساعة السادسة إلا ربعاً بعد الظهر", "الساعة 17:45"),
+    ("الساعة الواحدة إلا خمس دقائق ظهراً", "الساعة 12:55"),
+    ("الساعة الواحدة إلا خمس دقائق ظهرًا", "الساعة 12:55"),
+    ("الساعة الثانية عشرة إلا خمس دقائق صباحاً", "الساعة 11:55"),
+    # بعد الظهر with no clock time before it is left alone
+    ("نلتقي بعد الظهر", "نلتقي بعد الظهر"),
     # a cardinal hour means what it meant
     ("الساعة ستة مساء", "الساعة 18:00"),
     ("الساعة ثمانية وخمسة عشر", "الساعة 8:15"),
@@ -122,6 +136,6 @@ def test_the_clock_is_read_only_with_spoken_numbers_to_digits_and_only_in_arabic
     assert normalize_asr("الساعة الثامنة ونص", spoken_numbers_to_digits=True, lang="fa") == "الساعة الثامنة ونص"
 
 
-def test_the_description_names_the_date_parser_that_reads_the_period_words():
-    assert "; ovos-date-parser " in AsrNorm(spoken_numbers_to_digits=True).describe()
-    assert "ovos-date-parser" not in AsrNorm(fix_asr_errors=True).describe()
+def test_the_description_names_chronologia_that_reads_the_period_words():
+    assert "; chronologia " in AsrNorm(spoken_numbers_to_digits=True).describe()
+    assert "chronologia" not in AsrNorm(fix_asr_errors=True).describe()

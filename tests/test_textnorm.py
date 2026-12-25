@@ -326,6 +326,14 @@ def test_the_tts_rule_set_name_covers_the_code_reading():
         assert textnorm._rule_set(flags, rule) != textnorm._rule_set(flags)
 
 
+def test_the_tts_rule_set_name_covers_the_text2spoken_step():
+    """c26368bec639 named the set that read ``spoken_forms`` through arbtok.util alone."""
+    assert textnorm.TTS_NORM_VERSION != "c26368bec639"
+    flags = [f.name for f in dataclasses.fields(TtsNorm)]
+    for rule in (textnorm._ANY_DIGIT, textnorm._LEFT_FOR_UTIL):
+        assert textnorm._rule_set(flags, rule) != textnorm._rule_set(flags)
+
+
 def test_the_rule_set_name_is_the_same_in_every_process():
     """A rule kept in a set would name a different rule set in each process, because a
     set's repr follows the hash seed. Two runs of the same code must agree on it."""
@@ -342,7 +350,7 @@ def test_a_description_is_still_written_when_the_parsers_version_cannot_be_read(
     def absent(name):
         raise importlib.metadata.PackageNotFoundError(name)
     monkeypatch.setattr(importlib.metadata, "version", absent)
-    assert AsrNorm(spoken_numbers_to_digits=True).describe().endswith("; ovos-number-parser unknown")
+    assert AsrNorm(spoken_numbers_to_digits=True).describe().endswith("; chronologia unknown; numtag unknown")
     assert VOICE_AGENT.describe().endswith("; ovos-number-parser unknown")
 
 
@@ -354,10 +362,12 @@ def test_the_version_names_the_rules_and_the_description_names_the_configuration
     assert all(f"arbtok-tts-norm {textnorm.TTS_NORM_VERSION}: " in d for d in descriptions)
 
 
-def test_a_description_names_the_number_parser_when_numbers_are_read():
-    assert "ovos-number-parser " in AsrNorm(spoken_numbers_to_digits=True).describe()
-    assert "ovos-number-parser" not in CER_NORM.describe()
-    assert "ovos-number-parser " in VOICE_AGENT.describe()
+def test_a_description_names_the_package_that_reads_or_speaks_the_numbers():
+    from importlib.metadata import version
+    assert AsrNorm(spoken_numbers_to_digits=True).describe().endswith(
+        f"; chronologia {version('chronologia')}; numtag {version('numtag')}")
+    assert "numtag" not in CER_NORM.describe()
+    assert VOICE_AGENT.describe().endswith(f"; ovos-number-parser {version('ovos-number-parser')}")
 
 
 SAID = {"BMW": "بِي إِمْ دَبَلْيُو", "X5": "إِكْسْ فَيْفْ", "X5 M": "إِكْسْ فَيْفْ إِمْ"}
@@ -951,7 +961,8 @@ def test_a_cldr_table_is_not_read_backwards():
 
 
 def test_a_unit_after_a_number_is_read_in_arabic_and_a_bare_symbol_is_left():
-    assert normalize_for_tts("المسافة 5 km") == "المسافة خمسة كيلومتر"
+    # From 3 to 10 the counted noun is plural (Ryding 2005, p. 334).
+    assert normalize_for_tts("المسافة 5 km") == "المسافة خمسة كيلومترات"
     assert "كيلوغرام" in normalize_for_tts("الوزن 3 kg")
     assert normalize_for_tts("in km", spoken_forms=True) == "in km"
     units = textnorm.cldr_units("ar")

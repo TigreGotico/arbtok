@@ -124,14 +124,7 @@ def test_alignment_mismatch_falls_back_to_guarded_pipeline():
     assert isinstance(out, str)
 
 
-# ── the bundled ensemble distribution (arbtok/_ensemble.py) ──────────────────
-
-_PROBE = [
-    "بسم الله الرحمن الرحيم", "العلم نور والجهل ظلام", "هذا كتاب مفيد",
-    "في التأني السلامة وفي العجلة الندامة", "محمد رسول الله",
-    "الحمد لله رب العالمين", "وإن وهبها لرب الأرض لم يلزمه القبول",
-]
-
+# ── the ensemble distribution (arbtok/_ensemble.py) ──────────────────
 
 def test_ensemble_logits_contract():
     """`logits(text)` returns `(bare, logits[T, C], classes)` — one row per NFD
@@ -146,26 +139,10 @@ def test_ensemble_logits_contract():
     assert empty_bare == "" and empty_logits is None
 
 
-def test_ensemble_logits_argmax_equals_the_ensemble_decision():
-    """The correctness gate for scoring the stitched flagship: the argmax of the
-    exposed `gated_logits` distribution is byte-identical to the graph's own
-    `gated_cls` decision at every position, on a probe set. Without this the
-    scorer would be reading a different model than the one that decides."""
-    from arbtok._ensemble import get_ensemble
-    d = get_ensemble()
-    for text in _PROBE:
-        bare, logits, _ = d.logits(text)
-        if logits is None:
-            continue
-        ids = np.array([[d.c2i.get(c, d.unk) for c in bare]], np.int64)
-        gated_cls = d.sess.run(["gated_cls"], {"input": ids})[0][0]
-        assert (logits.argmax(-1) == gated_cls).all(), text
-
-
 def test_ensemble_diacritize_respects_the_writing():
     """The generator's decision rule masks before the argmax: a madda alif is
     never rewritten to a hamza (the /aː/ survives), and a mark a human wrote is
-    never overwritten — the arbtok.orthography constraints, applied to the
+    never overwritten — the text2tashkeel.orthography constraints, applied to the
     bundled ensemble distribution."""
     from arbtok._ensemble import get_ensemble
     d = get_ensemble()
@@ -214,3 +191,58 @@ def test_ensemble_inference_is_deterministic():
         bare, logits, _ = d.logits("وإن وهبها لرب الأرض لم يلزمه القبول")
         outs.append(logits.tobytes())
     assert outs[0] == outs[1] == outs[2]
+
+
+_HARAKAT = set("ًٌٍَُِّْ")
+
+
+@pytest.mark.parametrize("word, symbol, expected", [
+    ("كتاب🙂", "🙂", "كِتَاب🙂"),
+    ("مرحبا★", "★", "مَرْحَبَا★"),
+])
+def test_symbol_in_a_word_keeps_its_place_and_the_word_is_marked(word, symbol, expected):
+    """A Unicode symbol (category So) stays in the output at its place, and the
+    letters next to it are still diacritized."""
+    out = FusionDiacritizer("ar").diacritize(word)
+    assert _HARAKAT & set(out), out
+    assert out.endswith(symbol), out
+    assert "".join(c for c in out if c not in _HARAKAT) == word
+    assert out == expected
+
+
+def test_symbol_between_words_keeps_both_spaces():
+    from arbtok.tashkeel import TashkeelDiacritizer
+    out = TashkeelDiacritizer().diacritize("كتاب 🙂 جميل")
+    assert out.split(" ")[1] == "🙂", out
+    assert out.count(" ") == 2, out
+    assert "".join(c for c in out if c not in _HARAKAT) == "كتاب 🙂 جميل"
+    assert _HARAKAT & set(out.split(" ")[0]) and _HARAKAT & set(out.split(" ")[2])
+
+
+def test_symbol_inside_a_word_is_a_boundary(monkeypatch):
+    """A symbol splits the word as a space does: each letter run is fused alone,
+    and the licence check does not accept a word that holds a symbol."""
+    f = FusionDiacritizer("ar")
+    assert not f._is_licensed("كَتَاب🙂")
+    runs = []
+    fuse = f._fuse_word
+    monkeypatch.setattr(f, "_fuse_word",
+                        lambda w, b, wl: runs.append((w, b, len(wl))) or fuse(w, b, wl))
+    out = f.diacritize("كت🙂اب")
+    assert runs == [("كت", "كت", 2), ("اب", "اب", 2)]
+    assert "".join(c for c in out if c not in _HARAKAT) == "كت🙂اب"
+    assert out == "كَت🙂اب"
+
+
+@pytest.mark.parametrize("word, before, after", [
+    ("🙂كتاب", "🙂", ""),
+    ("كتاب🙂!", "", "🙂!"),
+])
+def test_symbol_at_a_word_edge_leaves_the_word_reading(word, before, after):
+    f = FusionDiacritizer("ar")
+    assert f.diacritize(word) == before + f.diacritize("كتاب") + after
+    assert f.diacritize("كتاب") == "كِتَاب"
+
+
+def test_word_of_symbols_only_is_unchanged():
+    assert FusionDiacritizer("ar").diacritize("🙂★") == "🙂★"

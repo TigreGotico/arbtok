@@ -21,7 +21,7 @@ word-to-IPA map with no part-of-speech channel. Rebuild with
 wrong input to loanword adaptation into Arabic, which has /r/ and writes these loans
 with the rāʾ: كارت, كارد, برنتر, تشارجر, كونسرت. The readings are rhoticised on the
 way out — `scripts/build_donor_lexicon.py --rhoticise <tsv>` performs the transform
-and reproduces this file byte-for-byte from its unrhoticised predecessor.
+and leaves this file unchanged.
 
 Checked against misaki's `us_gold.json`, which is General American and therefore an
 independent rhotic reference: of the 66,431 words in both, the rhotic count agrees on
@@ -44,6 +44,12 @@ family: *accessorise*, *acclimatise*, *agonise*). Their origin is not establishe
 Rebuilding from `gb_gold` alone would therefore drop those 1,487 words, which is why
 the rhoticisation was applied in place rather than by a rebuild.
 
+**French ⟨-age⟩.** `gb_gold` writes a final [dʒ] in *barrage*, *camouflage*, *garage*,
+*massage* and *sabotage*. This file writes [ʒ]. Britfone 3.0.1 (MIT licence, entries
+CAMOUFLAGE, GARAGE(1), MASSAGE) and the CMU Pronouncing Dictionary (all five entries, ZH) give
+the fricative. *garaging* and *hydromassage* follow their stems. `FRICATIVE_AGE` in
+`scripts/build_donor_lexicon.py` holds the seven words, so a rebuild keeps them.
+
 ## fr-FR.tsv — the French closed-class donor lexicon
 
 Maghrebi Arabic switches into French the way Gulf Arabic switches into English, and
@@ -59,7 +65,7 @@ that can be checked by eye, and an open-class French dictionary is not.
 
 **Provenance.** Every reading is a pronunciation the French MFA dictionary v3.0.0
 (McAuliffe and Sonderegger 2024) gives for the word, distributed under CC BY 4.0. It is the
-dictionary's highest-probability pronunciation, except for a word with sandhi forms:
+dictionary's highest-probability pronunciation, except for three words (below) and for a word with sandhi forms:
 variants that differ only by a final consonant, which French sounds or drops by what
 follows. *six* is [si] before a consonant, [siz] before a vowel and [sis] before a pause,
 and the dictionary ranks [si] first. A lexicon consulted one word at a time reads each word
@@ -96,11 +102,10 @@ before the lookup, so this applies to single-word readings such as the ones
 `arbtok.translit.transliterate` asks for. *là-bas* and *peut-être* are not in the dictionary
 and are left out.
 
-**What the file changes.** It holds 217 entries. Read by the `fr-FR` rules alone, 157 of them
-already come out as the dictionary gives them. Of the other 60, three are overridden by the spec
-(below), so 57 entries change the donor reading, and 56 change what
-`transliterate(word, "ar-MA", donor="fr-FR")` returns (*euh* changes from `ø` to `œ`, which
-Moroccan Arabic adapts to the same vowel).
+**Three listed readings.** The dictionary ranks `lø`, `mø` and `ijɛʁ` first for *le*, *me* and
+*hier*, and also lists `lə`, `mə` and `jɛʁ`. This file takes the second set. *le* and *me* then have the
+schwa that the dictionary gives *ce*, *de*, *je*, *ne*, *que*, *se* and *te*, and *hier* has the reading
+of the `fr-FR` spec. `LISTED` in the build script names them.
 
-The `fr-FR` spec's own inline word readings outrank any lexicon. For these entries the spec's
-reading is what is spoken, not the dictionary's: *le*, *me*, *hier*.
+**What the file changes.** It holds 217 entries, and the donor engine reads each one as the file
+gives it.
