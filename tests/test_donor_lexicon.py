@@ -134,3 +134,10 @@ def test_without_the_lexicon_a_reading_is_not_reached(monkeypatch):
     with_lexicon = transliterate("cello", "ar")
     monkeypatch.setattr(dl, "bundled_path", lambda code=BUNDLED_DONOR: None)   # ship nothing
     assert transliterate("cello", "ar") != with_lexicon
+
+
+@pytest.mark.parametrize("word", ["barrage", "camouflage", "garage", "massage", "sabotage"])
+def test_french_age_loans_end_in_a_fricative(word):
+    """CMUdict gives ZH for the five words; Britfone gives [ʒ] for camouflage, garage and massage."""
+    rows = dict(line.split("\t") for line in (DATA / "en-GB.tsv").read_text(encoding="utf-8").splitlines())
+    assert rows[word].endswith("ɑːʒ")

@@ -44,6 +44,11 @@ family: *accessorise*, *acclimatise*, *agonise*). Their origin is not establishe
 Rebuilding from `gb_gold` alone would therefore drop those 1,487 words, which is why
 the rhoticisation was applied in place rather than by a rebuild.
 
+**French ⟨-age⟩.** `gb_gold` writes a final [dʒ] in *barrage*, *camouflage*, *garage*,
+*massage* and *sabotage*. This file writes [ʒ]. Britfone 3.0.1 (MIT licence, entries
+CAMOUFLAGE, GARAGE(1), MASSAGE) and the CMU Pronouncing Dictionary (all five entries, ZH) give
+the fricative, and the Arabic loan كراج / جراج keeps it as [ʒ] in the code-switched gold.
+
 ## fr-FR.tsv — the French closed-class donor lexicon
 
 Maghrebi Arabic switches into French the way Gulf Arabic switches into English, and
