@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a72](https://github.com/TigreGotico/arbtok/tree/0.0.3a72) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a71...0.0.3a72)
+
+**Merged pull requests:**
+
+- chore: raise the orthography2ipa floor to 11.6.0a2 [\#506](https://github.com/TigreGotico/arbtok/pull/506) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a71](https://github.com/TigreGotico/arbtok/tree/0.0.3a71) (2026-12-25)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a70...0.0.3a71)
@@ -390,10 +398,6 @@
 ## [0.0.3a22](https://github.com/TigreGotico/arbtok/tree/0.0.3a22) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a21...0.0.3a22)
-
-**Merged pull requests:**
-
-- refactor: read language tags with the public linguatag.parse\_tag [\#382](https://github.com/TigreGotico/arbtok/pull/382) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.3a21](https://github.com/TigreGotico/arbtok/tree/0.0.3a21) (2026-11-25)
 
