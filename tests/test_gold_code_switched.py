@@ -33,41 +33,10 @@ def _lects():
     return gcs._roster()
 
 
-# The Egyptian rows pin the Cairene article /il-/ of orthography2ipa#2805. An
-# orthography2ipa release before that change still reads /al-/, so these lects
-# are skipped there. Remove this when the floor pin includes #2805.
-_IL_ARTICLE_LECTS = {"arz-EG", "aec-EG", "avl-EG", "arz-EG-x-fayyum"}
-
-
 # Rows whose pinned output is a known pipeline defect, so the test does not
 # compare them: the diacritizer adds a hamza to the loanword التاير "tyre", and
 # the reading then depends on the orthography2ipa version (arbtok#431).
 _KNOWN_DEFECT_ROWS = {"ar-AE-cs-014": "#431", "ar-QA-cs-014": "#431"}
-# Rows with ⟨طَوِيلًا⟩: orthography2ipa before the long-ī glide fix reads it ˈwijlan.
-_GLIDE_YAA_ROWS = {"ar-cs-005"}
-
-# Rows with garage or offers: an orthography2ipa whose en-GB has no reading of
-# its own for them reads garage with a final [dʒ] and offers with a final [s].
-_ENGLISH_READING_ROWS = {
-    "ar-EG-cs-008", "ar-EG-x-bedawi-cs-021", "ar-EG-x-fayyum-cs-021",
-    "ar-EG-x-saidi-cs-021", "ar-JO-cs-007", "ar-NG-cs-007", "ar-PS-cs-010",
-    "ar-TR-x-cukurova-cs-021",
-}
-
-
-def _engine_has_il_article():
-    import orthography2ipa
-    return orthography2ipa.transcribe("الْبِيت", "arz-EG").startswith("il")
-
-
-def _engine_reads_glide_kasra_yaa_long():
-    import orthography2ipa
-    return orthography2ipa.transcribe("طَوِيلًا", "ar").endswith("wiːlan")
-
-
-def _engine_reads_garage_with_a_fricative():
-    from orthography2ipa import G2P
-    return G2P("en-GB").transcribe_word("garage").endswith("ɑːʒ")
 
 
 @pytest.mark.parametrize("lect", _lects())
@@ -75,8 +44,6 @@ def test_gold_matches_pipeline(lect):
     """Every stored row reproduces the live pipeline output, byte for byte."""
     from arbtok.plugin import ArbtokG2PPlugin
 
-    if lect in _IL_ARTICLE_LECTS and not _engine_has_il_article():
-        pytest.skip("orthography2ipa before #2805 reads the Cairene article as al-")
     rows = gcs._load(lect)
     assert rows is not None, f"missing gold file for {lect}"
     assert len(rows) >= gcs.MIN_ROWS, f"{lect}: {len(rows)} rows < {gcs.MIN_ROWS}"
@@ -98,10 +65,6 @@ def test_gold_matches_pipeline(lect):
         # hand-authored gold the pipeline does not reproduce — see the build script.
         status = (r.get("pipeline_status") or "pinned").strip()
         if status == "pinned":
-            if rid in _GLIDE_YAA_ROWS and not _engine_reads_glide_kasra_yaa_long():
-                continue
-            if rid in _ENGLISH_READING_ROWS and not _engine_reads_garage_with_a_fricative():
-                continue
             if rid not in _KNOWN_DEFECT_ROWS:
                 assert plugin.transcribe(r["sentence"]) == r["ipa"], \
                     f"{rid}: ipa regression (re-run scripts/gold_code_switched.py build)"
