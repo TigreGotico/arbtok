@@ -43,8 +43,8 @@ dependencies = [
     # Transitive, resolver floors: ovos-config below 3.5.1a1 needs `ovos_utils.xdg_utils`, and ovos-utils 0.15.1a1 to 0.15.3a3 cap `rich<14`.
     "ovos-utils>=0.15.4a1",
     "ovos-config>=3.5.1a1",
-    # From 10.2.0a2: sandhi fragments with word-scope rules (`"scope": "word"` and `at`), which `arbtok/data/ir/sandhi_*.json` use for the article vowel and the waṣl onset. 10.1.4a2 moved the glide rules into the ar spec, so arbtok has no glide rescorer; tests/data/ipa_golden.tsv is pinned to it.
-    "orthography2ipa>=10.2.0a2",
+    # The floor has the sandhi fragments with word-scope rules, the glide rules of the ar spec, and the English readings of the code-switched gold.
+    "orthography2ipa>=11.6.0a2",
     "huggingface_hub",
     # From 6.1.0a1: the rawi-ensemble `logits`/`decode` contract, the orthography constraints with `letter`, and `threads=1`.
     "text2tashkeel>=6.1.0a1",
