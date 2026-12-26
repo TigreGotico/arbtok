@@ -182,8 +182,6 @@ def test_every_variety_transcribes_through_the_cascade_too(lang):
     ("ar-EG", "الْقَمَر", "ˈilʔamar", "EG moon-letter with qāf→ʔ"),
 ])
 def test_article_rescorer_reads_the_resolved_inventory(lang, article_word, expected, why):
-    if expected.startswith("i") and not orthography2ipa.transcribe("الْبِيت", "arz-EG").startswith("il"):
-        pytest.skip("orthography2ipa before #2805 reads the Cairene article as al-")
     assert word_ipa(article_word, lang) == expected, why
 
 

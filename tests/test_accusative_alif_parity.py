@@ -21,19 +21,9 @@ CASES = [
     for kind, rows in kinds.items()
     for text, ipa in rows.items()
 ]
-# orthography2ipa dev backs /a/ no more next to an emphatic after the bare sun-letter
-# article rules, and reads a hamza before a sukūn with no vowel (arbtok#439).
-DIVERGES_ON_O2I_DEV = {
-    "أبطالاً", "إتصالاً", "اتصالاً", "صالحاً", "صالحًا", "طالباً", "مَأْوًى",
-}
-# orthography2ipa before the long-ī glide fix reads ⟨طَوِيلًا⟩ as ˈwijlan; Wright §6
-# says ـِي is always ī, so the fixture holds ˈwiːlan.
-LONG_YAA_TOKEN = "طَوِيلًا"
+# orthography2ipa reads a hamza before a sukūn with no vowel (arbtok#439).
+DIVERGES = {"مَأْوًى"}
 _PLUGINS = {}
-
-
-def _engine_reads_long_yaa():
-    return word_ipa(LONG_YAA_TOKEN, "ar").endswith("wiːlan")
 
 
 def _plugin(lang):
@@ -48,8 +38,8 @@ def _plugin(lang):
         pytest.param(
             *c, id=f"{c[0]}-{c[1]}-{i}",
             marks=pytest.mark.xfail(
-                c[2] in DIVERGES_ON_O2I_DEV and c[0] == "ar",
-                reason="o2i dev changes this row; see arbtok#439", strict=False))
+                c[2] in DIVERGES and c[0] == "ar",
+                reason="arbtok#439", strict=True))
         for i, c in enumerate(CASES)
     ])
 def test_tanwin_fatha_alif_output_is_unchanged(lang, kind, text, ipa):
@@ -57,8 +47,6 @@ def test_tanwin_fatha_alif_output_is_unchanged(lang, kind, text, ipa):
         got = _plugin(lang).transcribe(text)
     else:
         got = word_ipa(text, lang)
-    if got != ipa and "ij" in got and not _engine_reads_long_yaa():
-        pytest.xfail("orthography2ipa before the long-ī glide fix reads ī as ij")
     assert got == ipa
 
 
