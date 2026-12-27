@@ -35,6 +35,15 @@ def process_lexicons():
         o2i.clear_lexicons()
 
 
+@pytest.fixture
+def own_word(tmp_path, monkeypatch):
+    """A made-up word in a bundled lexicon of its own: no English spec can hold a row for it."""
+    lexicon = tmp_path / "en-GB.tsv"
+    lexicon.write_text("blorfic\tˈtɛst\n", encoding="utf-8")
+    monkeypatch.setattr(dl, "bundled_path", lambda code=BUNDLED_DONOR: lexicon)
+    return "blorfic"
+
+
 def test_the_lexicon_ships_with_the_package():
     path = bundled_path()
     assert path is not None and path.is_file()
@@ -52,11 +61,11 @@ def test_the_donor_engine_holds_the_bundled_lexicon():
     assert engine.pipeline.lexicon == load_lexicon(bundled_path())
 
 
-def test_no_other_engine_reads_the_bundled_lexicon():
+def test_no_other_engine_reads_the_bundled_lexicon(own_word):
     """The donor engine holds the lexicon. An engine the caller builds for the
     same code reads the rules, as the orthography2ipa contract requires."""
-    assert donor_engine().transcribe_word("cello").replace("ˈ", "") == "tʃɛləʊ"
-    assert G2P(BUNDLED_DONOR).transcribe_word("cello").replace("ˈ", "") != "tʃɛləʊ"
+    assert donor_engine().transcribe_word(own_word) == "ˈtɛst"
+    assert G2P(BUNDLED_DONOR).transcribe_word(own_word) != "ˈtɛst"
     assert G2P(BUNDLED_DONOR).pipeline.lexicon is None
 
 
@@ -128,12 +137,12 @@ def test_a_loanword_takes_its_documented_reading(word, reading):
     assert transliterate(word, "ar") == reading
 
 
-def test_without_the_lexicon_a_reading_is_not_reached(monkeypatch):
+def test_without_the_lexicon_a_reading_is_not_reached(own_word, monkeypatch):
     """The lexicon gives the reading of a word that the English spec does not
     hold."""
-    with_lexicon = transliterate("cello", "ar")
+    assert transliterate(own_word, "ar") == "tist"
     monkeypatch.setattr(dl, "bundled_path", lambda code=BUNDLED_DONOR: None)   # ship nothing
-    assert transliterate("cello", "ar") != with_lexicon
+    assert transliterate(own_word, "ar") != "tist"
 
 
 def test_french_age_loans_have_a_fricative():
