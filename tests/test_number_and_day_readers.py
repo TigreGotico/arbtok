@@ -1,6 +1,5 @@
-"""The number and day readers in arbtok.textnorm. The day readers call chronologia directly, and
-give the values that the ovos-date-parser layer gave before. The expected values are that
-layer's own answers, written down before the change."""
+"""The number and day readers in arbtok.textnorm. The day readers call chronologia
+directly."""
 import pytest
 
 from arbtok.textnorm import (_hour_value, _is_day, _number_value, _numbers_to_digits, _one_number,

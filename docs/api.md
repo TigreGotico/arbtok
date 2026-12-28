@@ -263,7 +263,7 @@ normalize("I'm Dr. 3/3", "en")          # "I am Doctor three thirds"
 
 Public helper: `is_fraction(word: str) -> bool` (e.g. `"3/4"` → `True`).
 `pronounce_date(date_obj, full_lang)` and `pronounce_time(time_string,
-full_lang)` wrap the OVOS date parser.
+full_lang)` speak a date and a 24-hour time with chronologia.
 
 ## `arbtok.dialects`
 

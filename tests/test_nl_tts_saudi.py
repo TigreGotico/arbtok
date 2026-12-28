@@ -4,7 +4,7 @@ Each case is a sentence an agent says or a language model writes for one, and th
 text the synthesizer is given. The expected text is derived from the rules in
 ``docs/normalization.md`` and from the forms Saudi agents are attested to say: ونص for
 half past, a year from 2020 said ``عشرين ستة وعشرين``, جون for June, كيلو for kilometres,
-مية and ميتين for the hundreds, and the teens of the Najdi table of ovos-number-parser
+مية and ميتين for the hundreds, and the teens of the Najdi lexicon of numtag
 (``ars``). Where the code says something else and the right reading is not in doubt, the
 case is a strict xfail that names what is wrong. Where a spelling is a convention rather
 than a fact, the case id says which convention it follows.

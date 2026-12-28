@@ -124,9 +124,9 @@ def test_a_form_that_is_not_a_value_and_a_word_is_refused(forms):
 
 
 def test_the_config_says_which_words_were_used():
-    """The words a lect is read with are the parser's, so naming the parser names them."""
+    """The words a lect is read with are numtag's, so naming numtag names them."""
     dialect = TtsNorm(dialect_numbers=True, spoken_forms=False).describe()
-    assert re.search(r"; ovos-number-parser \S+", dialect)
+    assert re.search(r"; numtag \S+", dialect)
     assert TtsNorm().with_number_forms({100: "مية"}).describe() != \
         TtsNorm().with_number_forms({100: "ميه"}).describe()
 

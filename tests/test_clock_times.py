@@ -1,43 +1,44 @@
 """A clock time written in digits inside Arabic text is spoken as Arabic speakers say
 it: the hour as a feminine ordinal after الساعة, a quarter, a third and a half of the
 hour, twenty and a quarter to the next hour, and the period words. text2spoken reads the
-time after الساعة; the date parser's ``nice_time`` reads a time with a period mark and a
+time after الساعة; chronologia's ``spoken_time`` reads a time with a period mark and a
 time text2spoken leaves as written. Each literal below is also checked against its reader.
 text2spoken writes no diacritics, so its words have no tanween: the diacritizer adds it."""
-import datetime
-
 import pytest
 import text2spoken
-from ovos_date_parser import nice_time
+from chronologia.spoken import spoken_time
 
 from arbtok.textnorm import normalize_for_tts
 
 CONFIGS = [{}, {"cardinal_numbers": True}]
 
-# written text, spoken text, and the (hour, minute, use_ampm) the time is read from. A row
-# with use_ampm None has no period mark, and text2spoken reads it. 00:30 is one that
-# text2spoken leaves as written (its Arabic page lists 0:00 to 0:59), so nice_time reads it.
+# written text, spoken text, and the (hour, minute, period) the time is read from. A row
+# with period None has no period mark, and text2spoken reads it. 00:30 is one that
+# text2spoken leaves as written (its Arabic page lists 0:00 to 0:59), so spoken_time reads it.
 SPOKEN = [
     ("الموعد 7:30 pm", "الموعد الساعة السابعة والنصف مساءً", (19, 30, True)),
     ("الموعد 7 pm", "الموعد الساعة السابعة مساءً", (19, 0, True)),
     ("الموعد 7pm", "الموعد الساعة السابعة مساءً", (19, 0, True)),
     ("الموعد 7:40", "الموعد الساعة الثامنة إلا ثلثا", (7, 40, None)),
-    ("الموعد 12:00 pm", "الموعد الساعة الثانية عشرة ظهراً", (12, 0, True)),
+    ("الموعد 12:00 pm", "الموعد الساعة الثانية عشرة ظهرًا", (12, 0, True)),
     ("الموعد 19:30", "الموعد الساعة السابعة والنصف مساء", (19, 30, None)),
     ("الساعة 3", "الساعة الثالثة", (3, 0, None)),
     ("الساعة ٧:٣٠", "الساعة السابعة والنصف", (7, 30, None)),
-    ("at 7:15 am", "at الساعة السابعة والربع صباحاً", (7, 15, True)),
-    ("00:30", "الساعة الثانية عشرة والنصف صباحاً", (0, 30, True)),
+    ("at 7:15 am", "at الساعة السابعة والربع صباحًا", (7, 15, True)),
+    ("00:30", "الساعة الثانية عشرة والنصف ليلاً", (0, 30, True)),
+    ("الموعد 2 am", "الموعد الساعة الثانية ليلاً", (2, 0, True)),
+    ("الموعد 5 am", "الموعد الساعة الخامسة فجرًا", (5, 0, True)),
+    ("الموعد 6 am", "الموعد الساعة السادسة صباحًا", (6, 0, True)),
     ("12 am", "منتصف الليل", (0, 0, True)),
     ("بالساعة 11 pm", "بالساعة الحادية عشرة مساءً", (23, 0, True)),
     ("7:30 ريال", "الساعة السابعة والنصف ريال", (7, 30, None)),
 ]
 
 
-def _reading(hour, minute, use_ampm):
-    if use_ampm is None:
+def _reading(hour, minute, period):
+    if period is None:
         return text2spoken.normalize(f"الساعة {hour}:{minute:02d}", "ar")
-    return nice_time(datetime.datetime(2000, 1, 1, hour, minute), "ar", use_24hour=False, use_ampm=use_ampm)
+    return spoken_time("ar", hour, minute, clock="12h", style="phrase", period=period)
 
 
 @pytest.mark.parametrize("flags", CONFIGS, ids=["default", "cardinal_numbers"])
@@ -68,7 +69,7 @@ NOT_A_TIME = [
     ("24:00", "أربعة وعشرون:صفر", "أربعة وعشرون:صفر"),
     ("7:75", "سبعة:خمسة وسبعون", "سبعة:خمسة وسبعون"),
     ("7.5 pm", "سبعة فاصلة خمسة بيكومتر", "سبعة فاصلة خمسة pm"),
-    ("الساعة 15h01", "الساعة خمسة عشر ودقيقة", "الساعة خمسة عشر ودقيقة"),
+    ("الساعة 15h01", "الساعة الخامسة عشرة ودقيقة", "الساعة الخامسة عشرة ودقيقة"),
 ]
 
 
@@ -89,10 +90,3 @@ def test_no_time_is_spoken_for_a_language_that_is_not_arabic():
 
 def test_no_time_is_spoken_without_spoken_forms():
     assert normalize_for_tts("الموعد 7:30 pm", "ar", spoken_forms=False) == "الموعد 7:30 pm"
-
-
-def test_the_date_parser_floor_reads_the_hour_as_the_sources_give_it():
-    """0.31.5a1 is the release whose Arabic ``nice_time`` reads twenty to the hour as
-    إلا ثلثاً and noon with ظهراً; the words of every time above come from it."""
-    from tests.test_dependency_floors import _as_tuple, _floors
-    assert _as_tuple(_floors()["ovos-date-parser"]) >= _as_tuple("0.31.5a1")

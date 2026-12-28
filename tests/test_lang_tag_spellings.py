@@ -1,9 +1,5 @@
 """A language tag reads the same in every spelling linguatag standardizes it from."""
-import datetime
-
 import pytest
-from ovos_date_parser import nice_date
-from ovos_number_parser import pronounce_number
 
 from arbtok.espeak_wrapper import EspeakPhonemizer
 from arbtok.textnorm import cldr_units, normalize_for_tts, spelled_codes
@@ -12,19 +8,18 @@ from arbtok.util import normalize
 
 @pytest.mark.parametrize("tag", ["en_US", "EN-us", "en_us", "eng-US", "en-Latn-US"])
 def test_american_english_in_any_spelling_writes_the_month_first(tag):
-    expected = nice_date(datetime.date(2024, 12, 3), "en-US")
-    assert expected in normalize("on 12/03/2024", tag)
+    assert "Tuesday, December third" in normalize("on 12/03/2024", tag)
 
 
 @pytest.mark.parametrize("tag", ["en", "en-GB", "EN_gb", "en-AU"])
 def test_other_english_writes_the_day_first(tag):
-    expected = nice_date(datetime.date(2024, 3, 12), "en-GB")
-    assert expected in normalize("on 12/03/2024", tag)
+    spoken = normalize("on 12/03/2024", tag)
+    assert "twelfth" in spoken and "March" in spoken
 
 
 @pytest.mark.parametrize("tag", ["pt_BR", "PT-br", "pt_pt", "por", "PT"])
 def test_portuguese_in_any_spelling_reads_a_comma_as_the_decimal_point(tag):
-    assert pronounce_number(1234.56, "pt-BR") in normalize("Paguei 1.234,56", tag)
+    assert "mil duzentos e trinta e quatro vírgula cinquenta e seis" in normalize("Paguei 1.234,56", tag)
 
 
 @pytest.mark.parametrize("tag", ["ara", "AR", "ar_SA", "AR_sa", "ar-arz-EG", "arz-EG"])
