@@ -17,7 +17,7 @@ DEPENDENCIES = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8
 def _floors():
     floors = {}
     for line in DEPENDENCIES:
-        match = re.fullmatch(r"([A-Za-z0-9._-]+)>=([0-9a-zA-Z.]+)", line)
+        match = re.fullmatch(r"([A-Za-z0-9._-]+)(?:\[[a-z]+\])?>=([0-9a-zA-Z.]+)", line)
         if match:
             floors[match.group(1).lower()] = match.group(2)
     return floors
@@ -41,6 +41,11 @@ def test_the_numtag_floor_reads_monday_before_a_day_number():
 def test_the_numtag_floor_has_the_hijazi_colloquial_numbers():
     """An older numtag raises UnsupportedFormError for the variant ``colloquial`` of acw."""
     assert _as_tuple(_floors()["numtag"]) >= _as_tuple("5.5.0a1")
+
+
+def test_the_text2spoken_floor_brings_no_ovos_parser():
+    """0.0.2a291 requires ovos-number-parser, and 0.0.2a284 also ovos-date-parser."""
+    assert _as_tuple(_floors()["text2spoken"]) >= _as_tuple("0.0.2a292")
 
 
 def test_every_floor_is_a_floor_and_not_a_pin_or_a_ceiling():
