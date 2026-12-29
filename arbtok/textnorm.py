@@ -27,6 +27,7 @@ import hashlib
 import json
 import re
 import unicodedata
+from decimal import Decimal
 from pathlib import Path
 from typing import Dict, Mapping, Optional, Tuple
 
@@ -2963,19 +2964,42 @@ _ARABIC_SPELLINGS = ("joined", "yaa")
 def spoken_number(value, lang: str, case: Optional[str] = None, gender: Optional[str] = None) -> str:
     """``value``, a number or a digit string such as "-2.5" or "3/4", in the words of
     ``lang``. A lect that numtag has no words for takes the oblique of the literary words, as
-    every vernacular does. A number past the range of numtag is read digit by digit."""
-    from numtag import OutOfRangeError, capabilities, spell
+    every vernacular does. A number past the range of numtag is read digit by digit, a
+    fraction past it raises ``OutOfRangeError``."""
+    from numtag import OutOfRangeError, UnsupportedFormError, capabilities, spell
     options = {}
     if is_arabic_lang(lang):
+        vernacular = lang.split("-")[0] not in ("ar", "arb")
+        if not capabilities(lang)["writer"]:  # Cypriot Maronite and Juba Arabic
+            lang = "ar"
         words = capabilities(lang)["lang"]
         hijazi = words == "acw"
-        if case is None and words == "ar" and lang.split("-")[0] not in ("ar", "arb"):
+        if case is None and words == "ar" and vernacular:
             case = "genitive"
         options = {"variant": (("colloquial",) if hijazi else ()) + _ARABIC_SPELLINGS, "decimal_word": "فاصلة"}
     try:
         return spell(value, lang, case=case, gender=gender, first=True, **options)[0].text
     except OutOfRangeError:
-        return " ".join(spell(digit, lang, case=case, first=True)[0].text for digit in re.findall(r"\d", str(value)))
+        written = value if isinstance(value, str) else f"{Decimal(value):f}"
+        digits = re.fullmatch(r"(-?\d)(\d+)(\d(?:\.(\d+))?)", written)
+        if digits is None:
+            raise
+        # The first digit carries the sign and the last one the decimals.
+        first, middle, last, decimals = digits.groups()
+        return " ".join([spell(digit, lang, case=case, first=True, **options)[0].text for digit in (first, *middle)]
+                        + [spell(last, lang, case=case, first=True, decimals="digits" if decimals else None,
+                                 places=len(decimals) if decimals else None, **options)[0].text])
+    except UnsupportedFormError:
+        if not isinstance(value, Decimal) or lang.split("-")[0] not in ("ja", "zh"):
+            raise
+        from unicode_rbnf import FormatPurpose, RbnfEngine
+        # numtag has no decimal word for these two, and RBNF drops the decimals behind a sign.
+        rbnf = RbnfEngine.for_language(lang.split("-")[0])
+        words = rbnf.format_number(round(float(abs(value)), 3), FormatPurpose.CARDINAL).text
+        if value < 0:
+            words = rbnf.format_number(-1, FormatPurpose.CARDINAL).text.removesuffix(
+                rbnf.format_number(1, FormatPurpose.CARDINAL).text) + words
+        return words
 
 
 @functools.lru_cache(maxsize=64)
@@ -3058,9 +3082,10 @@ def _digit_by_digit(run: str, forms: Mapping[int, str] = {}) -> str:
 def _cardinal(number: str, lang: str, config: TtsNorm, feminine_noun: bool = False) -> str:
     """``number`` in words. ``feminine_noun`` says a plural whose singular is feminine follows
     it, so a number from 3 to 10 takes its short form, and eight its construct ثماني."""
-    value = float(number) if "." in number else int(number)
+    value = Decimal(number) if "." in number else int(number)
     short = feminine_noun and isinstance(value, int) and 3 <= value <= 10
-    words = spoken_number(value, _number_lang(lang, config), _number_case(config),
+    # The short forms are the literary words in every lect.
+    words = spoken_number(value, "ar" if short else _number_lang(lang, config), _number_case(config),
                           "feminine" if short else None)
     if short and words == "ثمان":
         words = "ثماني"

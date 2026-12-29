@@ -3,6 +3,7 @@ Hijazi Dialect, pp. 59, 68 and 69, whose transliteration stands beside each row 
 is ح, š is ش, a dot below marks an emphatic)."""
 import pytest
 
+from arbtok.dialect_lexicon import lexicon_file, parse
 from arbtok.plugin import ArbtokG2PPlugin
 from arbtok.textnorm import TtsNorm, normalize_for_tts
 
@@ -12,7 +13,7 @@ DIALECT = TtsNorm(cardinal_numbers=True, dialect_numbers=True, oblique_numbers=T
 NUMBERS = [
     (2, "اتنين", "ʔitneːn"),            # itneen
     (3, "تلاتة", "talaːta"),            # talaata
-    (11, "إحدعش", "ʔiħdaʕʃ"),           # iHda9š
+    (11, "إحدعش", "ʔiħdaʕʃ"),           # iHḍa9š
     (12, "إتنعش", "ʔitnaʕʃ"),           # itna9š
     (13, "تلطعش", "talɑtˤɑʕʃ"),         # talaṭa9š
     (14, "اربعطعش", "ʔarbaʕtˤɑʕʃ"),     # arba9ṭa9š
@@ -54,6 +55,21 @@ def test_a_number_sounds_the_same_alone_and_in_a_sentence(plugin, value, word, i
 def test_a_number_word_behind_and_keeps_its_sound(plugin, text, words, ipa):
     assert normalize_for_tts(text, LECT, DIALECT) == words
     assert plugin.transcribe(words).replace("ˈ", "") == ipa
+
+
+ROWS = parse(lexicon_file(LECT).read_text(encoding="utf-8"))
+NUMERALS = [word for word in ROWS if "و" + word in ROWS]
+
+
+def test_every_row_is_a_numeral_or_a_numeral_behind_and():
+    assert len(NUMERALS) == 39 and len(ROWS) == 2 * 39
+
+
+@pytest.mark.parametrize("word", NUMERALS)
+def test_a_numeral_keeps_its_sound_in_every_place(plugin, word):
+    alone = plugin.transcribe(word).replace("ˈ", "")
+    assert plugin.transcribe(f"مية و{word}").replace("ˈ", "") == f"mijja wa{alone}"
+    assert plugin.transcribe(f"عندي {word} ريال").split()[1].replace("ˈ", "") == alone
 
 
 def test_a_feminine_count_has_the_standard_words():

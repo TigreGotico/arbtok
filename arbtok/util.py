@@ -8,6 +8,7 @@ import re
 import string
 from contextlib import suppress
 from datetime import date
+from decimal import Decimal
 from typing import Optional
 
 from chronologia.spoken import spoken_date, spoken_time
@@ -415,8 +416,14 @@ def _normalize_number_word(word: str, full_lang: str, rbnf_engine) -> str:
 
     if is_fraction(cleaned_word):
         try:
-            top, _, bottom = cleaned_word.partition("/")
-            return spoken_number(top if int(bottom) == 1 else cleaned_word, full_lang) + trailing
+            top, bottom = map(int, cleaned_word.split("/"))
+            if bottom == 1:
+                return spoken_number(top, full_lang) + trailing
+            whole, rest = divmod(top, bottom)
+            if whole and rest and is_arabic_lang(full_lang):
+                # Thatcher 1911, p. 228: a whole and a fraction "must be joined by وَ"
+                return f"{spoken_number(whole, full_lang)} و{spoken_number(f'{rest}/{bottom}', full_lang)}{trailing}"
+            return spoken_number(cleaned_word, full_lang) + trailing
         except Exception as e:
             LOG.error(f"numtag failed to spell fraction: {word} - ({e})")
             return word
@@ -438,7 +445,7 @@ def _normalize_number_word(word: str, full_lang: str, rbnf_engine) -> str:
 
     if is_numeric(number):
         try:
-            return spoken_number(float(number) if "." in number else int(number), full_lang) + trailing
+            return spoken_number(Decimal(number) if "." in number else int(number), full_lang) + trailing
         except Exception as e:
             LOG.error(f"numtag failed to spell number: {word} - ({e})")
             return word
@@ -581,7 +588,7 @@ def _normalize_units(text: str, full_lang: str) -> str:
             unit_symbol = match.group(2)
             unit_word = _unit_word(symbolic_units, unit_symbol)
             try:
-                return f"{spoken_number(float(number) if '.' in number else int(number), full_lang)} {unit_word}"
+                return f"{spoken_number(Decimal(number) if '.' in number else int(number), full_lang)} {unit_word}"
             except Exception as e:
                 LOG.error(f"Failed to pronounce number with unit: {number}{unit_symbol} - ({e})")
                 return match.group(0)
@@ -607,7 +614,11 @@ def _normalize_units(text: str, full_lang: str) -> str:
                     and unit_symbol.lower() not in _CAPITALISED_UNITS:
                 return match.group(0)
             unit_word = _unit_word(alphanumeric_units, unit_symbol)
-            return f"{spoken_number(float(number) if '.' in number else int(number), full_lang)} {unit_word}"
+            try:
+                return f"{spoken_number(Decimal(number) if '.' in number else int(number), full_lang)} {unit_word}"
+            except Exception as e:
+                LOG.error(f"Failed to pronounce number with unit: {number}{unit_symbol} - ({e})")
+                return match.group(0)
 
         text = alphanumeric_pattern.sub(replace_alphanumeric, text)
     return text
