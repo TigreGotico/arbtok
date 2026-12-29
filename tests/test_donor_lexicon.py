@@ -61,6 +61,13 @@ def test_the_donor_engine_holds_the_bundled_lexicon():
     assert load_lexicon(bundled_path()).items() <= engine.pipeline.lexicon.items()
 
 
+def test_a_compound_that_no_lexicon_lists_keeps_the_sounds_of_its_stem():
+    # Britfone: photo [fˈəʊ t əʊ].
+    engine = donor_engine("en-GB")
+    assert "photobook" not in engine.pipeline.lexicon
+    assert engine.transcribe_word("photobook").startswith("ˈfəʊt")
+
+
 def test_no_other_engine_reads_the_bundled_lexicon(own_word):
     """The donor engine holds the lexicon. An engine the caller builds for the
     same code reads the rules, as the orthography2ipa contract requires."""

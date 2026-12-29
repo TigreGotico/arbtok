@@ -90,6 +90,6 @@ def test_the_version_comparison_orders_alphas_before_their_release():
 
 
 def test_the_donor_engine_has_the_words_that_the_specs_do_not_hold():
-    """The specs of orthography2ipa 12 hold no words, and o2i-lexicons has them from 0.15.0a1."""
-    assert _as_tuple(_floors()["orthography2ipa"]) >= _as_tuple("12.0.0a2")
-    assert _as_tuple(_floors()["o2i-lexicons"]) >= _as_tuple("0.15.0a1")
+    """The specs of orthography2ipa 12 hold no words. o2i-lexicons has them, and the sounds of stems from 0.15.1a1."""
+    assert _as_tuple(_floors()["orthography2ipa"]) >= _as_tuple("12.1.0a2")
+    assert _as_tuple(_floors()["o2i-lexicons"]) >= _as_tuple("0.15.1a1")

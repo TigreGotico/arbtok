@@ -244,7 +244,8 @@ takes its place.
 
 A word that no bundled donor lexicon has comes from `o2i-lexicons`, when that package has a
 lexicon for the donor language: English contractions (*don't*), names and inflected forms, or
-an Italian word in Libyan Arabic. The rules read the rest.
+an Italian word in Libyan Arabic. The rules read the rest, with the stems that the fragments
+of `o2i-lexicons` give them (*photo* in *photobook*).
 
 The Maghrebi table diverges from the pan-Arabic default on four segments and
 carries no rule for two more. French /ʁ/ becomes **[r]**, not the [ɣ] a feature
