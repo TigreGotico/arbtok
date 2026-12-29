@@ -37,9 +37,9 @@ dependencies = [
     # `RbnfEngine`, imported directly, exists from 2.0.0.
     "unicode-rbnf>=2.0.0",
     # The floor has the sandhi fragments with word-scope rules, the Egyptian article, the glide rules of the ar spec, and the English readings of the code-switched gold. From 12.0.0a2: `packaged_fragments`, and specs that hold no words, so the donor engine takes them from o2i-lexicons.
-    "orthography2ipa>=12.0.0a2",
+    "orthography2ipa>=12.1.0a2",
     # The donor engine reads the words that the specs of orthography2ipa do not hold. From 0.15.0a1: contractions, names and inflected forms.
-    "o2i-lexicons>=0.15.0a1",
+    "o2i-lexicons>=0.15.1a1",
     "huggingface_hub",
     # From 6.1.0a1: the rawi-ensemble `logits`/`decode` contract, the orthography constraints with `letter`, and `threads=1`.
     "text2tashkeel>=6.1.0a1",
