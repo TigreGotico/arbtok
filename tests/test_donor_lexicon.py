@@ -58,7 +58,7 @@ def test_the_bundled_file_is_a_valid_lexicon():
 def test_the_donor_engine_holds_the_bundled_lexicon():
     engine = donor_engine()
     assert engine is donor_engine()
-    assert engine.pipeline.lexicon == load_lexicon(bundled_path())
+    assert load_lexicon(bundled_path()).items() <= engine.pipeline.lexicon.items()
 
 
 def test_no_other_engine_reads_the_bundled_lexicon(own_word):
@@ -157,3 +157,23 @@ def test_the_bundled_lexicon_has_wifi():
     """Britfone 3.0.1, entry WIFI: w ˈaɪ f aɪ. The spelling rules read the ⟨i⟩ of "wifi" as [ɪ] or [iː]."""
     assert _entry("en-GB.tsv", "wifi") == "wˈaɪfaɪ"
     assert transliterate("wifi", "ar") == "wajfaj"
+
+
+@pytest.mark.parametrize("word, reading", [
+    ("doesn't", "ˈdʌzənt"),
+    ("you're", "ˈjɔː"),
+    ("can't", "ˈkɑːnt"),
+    ("shoes", "ˈʃuːz"),
+])
+def test_a_word_that_the_bundled_file_does_not_have_comes_from_o2i_lexicons(word, reading):
+    assert word not in load_lexicon(bundled_path())
+    assert donor_engine().transcribe_word(word) == reading
+
+
+def test_a_donor_with_no_bundled_file_holds_its_packaged_lexicon():
+    assert bundled_path("it-IT") is None
+    assert donor_engine("it-IT").pipeline.lexicon == o2i.packaged_lexicon("it-IT")
+
+
+def test_the_articles_are_weak():
+    assert [donor_engine().transcribe_word(word) for word in ("a", "an")] == ["ə", "ən"]

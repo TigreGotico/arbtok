@@ -47,7 +47,7 @@ from pathlib import Path
 from typing import Optional
 
 from orthography2ipa import G2P, Pipeline, load_lexicon, resolve, resolves_exactly
-from orthography2ipa import lexicon_path
+from orthography2ipa import lexicon_path, packaged_fragments, packaged_lexicon
 
 #: The donor whose lexicon is bundled. Kept in step with
 #: :data:`arbtok.translit.DONOR_LANG`.
@@ -71,17 +71,27 @@ def bundled_path(code: str = BUNDLED_DONOR) -> Optional[Path]:
 def donor_engine(code: str = BUNDLED_DONOR) -> G2P:
     """The engine that reads a word of the donor *code*.
 
-    It holds the bundled lexicon for *code*, when this package ships one. A
-    donor with no bundled lexicon, or one the caller gave a process-wide
-    lexicon, gets a plain engine, which reads the caller's lexicon if there is
-    one and the rules otherwise.
+    It holds the lexicon and the fragments that o2i-lexicons has for *code*, and the
+    lexicon bundled here, which wins. A donor that has none of them, that is named by
+    guessing only, or that the caller gave a process-wide lexicon, gets a plain engine.
     """
-    path = bundled_path(code)
-    if path is None or lexicon_path(code) is not None:
+    if not resolves_exactly(code) or lexicon_path(code) is not None:
         return G2P(code)
-    return _bundled_engine(resolve(code), path)
+    return _packaged_engine(resolve(code), bundled_path(code))
 
 
 @lru_cache(maxsize=None)
-def _bundled_engine(code: str, path: Path) -> G2P:
-    return G2P(code, pipeline=Pipeline(lexicon=load_lexicon(path)))
+def _packaged_engine(code: str, path: Optional[Path]) -> G2P:
+    try:
+        words = packaged_lexicon(code)
+    except LookupError:
+        words = {}
+    try:
+        fragments = packaged_fragments(code)
+    except LookupError:
+        fragments = ()
+    if path is not None:
+        words = {**words, **load_lexicon(path)}
+    if not words and not fragments:
+        return G2P(code)
+    return G2P(code, pipeline=Pipeline(lexicon=words, fragments=fragments))
