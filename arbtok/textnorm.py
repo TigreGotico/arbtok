@@ -2979,20 +2979,26 @@ def _arabic_words(lang: str) -> Tuple[str, Optional[str], Dict[str, object]]:
 _RBNF_DECIMALS = {"kk": ("бүтін", "fractions"), "ky": ("бүтүн", "z-spellout-fraction")}
 
 
-@functools.lru_cache(maxsize=32)
-def _rbnf_engine(lang: str):
-    """The RBNF rules of ``lang``, or of the closest language with rules: Quechua for
-    Cusco Quechua, Estonian for Võro."""
+@functools.lru_cache(maxsize=128)
+def _rbnf_locale(lang: str) -> str:
+    """The locale of the RBNF rules for ``lang``, or for the closest language with rules:
+    Quechua for Cusco Quechua, Estonian for Võro, ``zh_Hant`` for Taiwan."""
     from linguatag import closest_lang
     from unicode_rbnf import RbnfEngine
-    return RbnfEngine.for_language(closest_lang(lang, sorted(RbnfEngine.get_supported_languages()))
-                                   or lang.split("-")[0])
+    return closest_lang(lang, sorted(RbnfEngine.get_supported_languages())) or lang.split("-")[0]
+
+
+@functools.lru_cache(maxsize=32)
+def _rbnf_engine(locale: str):
+    from unicode_rbnf import RbnfEngine
+    return RbnfEngine.for_language(locale)
 
 
 def _rbnf_number(value, lang: str) -> str:
     """``value``, an int or a Decimal, in the words of the Unicode RBNF rules, the decimals
     rounded to three places."""
-    engine = _rbnf_engine(lang)
+    locale = _rbnf_locale(lang)
+    engine = _rbnf_engine(locale)
 
     def words(number, *rules: str) -> str:
         return engine.format_number(number, ruleset_names=list(rules) or None).text
@@ -3002,7 +3008,7 @@ def _rbnf_number(value, lang: str) -> str:
         return words(int(value))
     if value < 0:  # the rules drop the decimals behind a sign
         return words(-1).replace(words(1), _rbnf_number(-value, lang), 1)
-    decimals = _RBNF_DECIMALS.get(lang.split("-")[0])
+    decimals = _RBNF_DECIMALS.get(locale)
     if decimals is None:
         return words(float(value))
     whole, digits = f"{value:f}".rstrip("0").split(".")
@@ -3014,13 +3020,16 @@ def spoken_number(value, lang: str, case: Optional[str] = None, gender: Optional
     """``value``, a number or a digit string such as "-2.5" or "3/4", in the words of
     ``lang``. A lect that numtag has no words for takes the oblique of the literary words, as
     every vernacular does. A number past the range of numtag is read digit by digit, and a
-    fraction past it raises ``OutOfRangeError``. A language with no numtag lexicon, and the
-    decimals that numtag has no word for, take the Unicode RBNF rules."""
+    fraction past it raises ``OutOfRangeError``. A language with no numtag lexicon, the
+    decimals that numtag has no word for, and the numbers of Chinese in traditional
+    characters, which numtag writes in simplified ones, take the Unicode RBNF rules."""
     from numtag import OutOfRangeError, UnsupportedFormError, UnsupportedLanguageError, spell
     options = {}
     if is_arabic_lang(lang):
         lang, default_case, options = _arabic_words(lang)
         case = case or default_case
+    elif not isinstance(value, str) and _rbnf_locale(lang) == "zh_Hant":
+        return _rbnf_number(value, lang)
     try:
         return spell(value, lang, case=case, gender=gender, first=True, **options)[0].text
     except OutOfRangeError:
@@ -3033,12 +3042,12 @@ def spoken_number(value, lang: str, case: Optional[str] = None, gender: Optional
         return " ".join([spell(digit, lang, case=case, first=True, **options)[0].text for digit in (first, *middle)]
                         + [spell(last, lang, case=case, first=True, decimals="digits" if decimals else None,
                                  places=len(decimals) if decimals else None, **options)[0].text])
-    except UnsupportedLanguageError:
-        if isinstance(value, str):
+    except UnsupportedFormError:  # a subclass of UnsupportedLanguageError
+        if not isinstance(value, Decimal) or _rbnf_locale(lang) not in ("ja", "zh", "kk"):
             raise
         return _rbnf_number(value, lang)
-    except UnsupportedFormError:
-        if not isinstance(value, Decimal) or lang.split("-")[0] not in ("ja", "zh", "kk"):
+    except UnsupportedLanguageError:
+        if isinstance(value, str):
             raise
         return _rbnf_number(value, lang)
 

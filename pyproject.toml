@@ -28,8 +28,8 @@ dependencies = [
     "quebra-frases",
     # From 0.26.4a1: the release orthography2ipa 7.148.3a2 is tested with, and `macrolanguage_members` for `ar`.
     "linguatag>=0.26.4a1",
-    # `textnorm` and `util` read number words and speak numbers with it. From 5.5.0a1: `colloquial`, the Hijazi numbers in the consonants of Omar 1975.
-    "numtag>=5.5.0a1",
+    # `textnorm` and `util` read number words and speak numbers with it, `colloquial` Hijazi among them. chronologia 0.88.0a1 needs 5.6.0a1.
+    "numtag>=5.6.0a1",
     # `extract_timespan`, and `spoken_date` and `spoken_time` of `chronologia.spoken`. From 0.88.0a1: the Bosnian dates that `util` speaks.
     "chronologia>=0.88.0a1",
     # Floor measured against the Arabic readings that `arbtok.textnorm` fallbacks and tests/test_text2spoken_fallbacks.py pin. From 0.0.2a292: no ovos-number-parser and no ovos-date-parser behind it.

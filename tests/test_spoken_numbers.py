@@ -1,4 +1,6 @@
 """The numbers, dates and times that ``normalize`` hands to numtag and chronologia."""
+from decimal import Decimal
+
 import numtag
 import pytest
 
@@ -69,6 +71,7 @@ def test_a_number_past_the_range_loses_no_digit_and_no_sign(tag, written, spoken
     ("zh", "2.5", "二点五"),
     ("zh", "-2.5", "负二点五"),
     ("zh-CN", "2.5", "二点五"),
+    ("cmn", "2.5", "二点五"),
     ("kk", "2.5", "екі бүтін оннан бес"),
     ("kk", "-12.25", "минус он екі бүтін жүзден жиырма бес"),
 ])
@@ -115,3 +118,26 @@ def test_the_lect_is_resolved_once(monkeypatch):
     spoken_number(5, "apc-LB")
     monkeypatch.setattr(numtag, "capabilities", None)
     assert spoken_number(6, "apc-LB") == "ستة"
+
+
+@pytest.mark.parametrize("value", [21, Decimal("2.5")])
+def test_a_missing_form_is_not_a_missing_language(monkeypatch, value):
+    def no_form(*args, **kwargs):
+        raise numtag.UnsupportedFormError("de", "case genitive")
+    monkeypatch.setattr(numtag, "spell", no_form)
+    with pytest.raises(numtag.UnsupportedFormError):
+        spoken_number(value, "de")
+    assert normalize(str(value), "de") == str(value)
+
+
+@pytest.mark.parametrize("tag", ["zh-Hant", "zh-TW", "zh-HK", "zh-MO"])
+@pytest.mark.parametrize("written,spoken", [
+    ("-5", "負五"), ("10000", "一萬"), ("100000000", "一億"), ("-2.5", "負二點五"), ("1/2", "二分之一"),
+])
+def test_traditional_chinese(tag, written, spoken):
+    assert normalize(written, tag) == spoken
+
+
+@pytest.mark.parametrize("tag", ["zh", "zh-CN", "zh-Hans-HK"])
+def test_simplified_chinese(tag):
+    assert normalize("-10000", tag) == "负一万"
