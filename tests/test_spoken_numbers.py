@@ -1,7 +1,8 @@
 """The numbers, dates and times that ``normalize`` hands to numtag and chronologia."""
+import numtag
 import pytest
 
-from arbtok.textnorm import TtsNorm, normalize_for_tts
+from arbtok.textnorm import TtsNorm, normalize_for_tts, spoken_number
 from arbtok.util import normalize
 
 ZEROS = " ".join(["صفر"] * 24)
@@ -68,6 +69,8 @@ def test_a_number_past_the_range_loses_no_digit_and_no_sign(tag, written, spoken
     ("zh", "2.5", "二点五"),
     ("zh", "-2.5", "负二点五"),
     ("zh-CN", "2.5", "二点五"),
+    ("kk", "2.5", "екі бүтін оннан бес"),
+    ("kk", "-12.25", "минус он екі бүтін жүзден жиырма бес"),
 ])
 def test_a_decimal_that_numtag_has_no_word_for(tag, written, spoken):
     assert normalize(written, tag) == spoken
@@ -80,3 +83,35 @@ def test_a_decimal_that_numtag_has_no_word_for(tag, written, spoken):
 def test_a_feminine_count_has_the_short_form(tag, count, spoken):
     config = TtsNorm(cardinal_numbers=True, dialect_numbers=True)
     assert normalize_for_tts(f"عندي {count} سيارات", tag, config) == f"عندي {spoken} سيارات"
+
+
+@pytest.mark.parametrize("tag,written,spoken", [
+    ("fo", "21", "tjúgoein"),
+    ("fo", "2.5", "tvey komma fimm"),
+    ("ky", "21", "жыйырма бир"),
+    ("ky", "2.5", "эки бүтүн ондон беш"),
+    ("qu", "21", "iskay chunka huk-ni-yuq"),
+    ("qu", "2.5", "iskay comma phisqa"),
+    ("su", "21", "dua puluh hiji"),
+    ("su", "-2.5", "mineus dua titik lima"),
+    ("zu", "21", "amashumi amabili nanye"),
+    ("ee", "-2.5", "eve kple kakɛ atɔ̃ xlẽyimegbee"),
+    # the closest language with rules
+    ("quy", "21", "iskay chunka huk-ni-yuq"),
+    ("tw", "21", "aduonu-biako"),
+    ("vro", "21", "kakskümmend üks"),
+    ("ltg", "2.5", "divas komats piecas"),
+    ("yue-Latn-jyutping", "2.5", "二點五"),
+])
+def test_a_language_with_no_numtag_lexicon_takes_the_cldr_words(tag, written, spoken):
+    assert normalize(written, tag) == spoken
+
+
+def test_a_bosnian_date():
+    assert normalize("12/03/2024", "bs").startswith("utorak")
+
+
+def test_the_lect_is_resolved_once(monkeypatch):
+    spoken_number(5, "apc-LB")
+    monkeypatch.setattr(numtag, "capabilities", None)
+    assert spoken_number(6, "apc-LB") == "ستة"

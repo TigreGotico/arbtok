@@ -13,7 +13,6 @@ from typing import Optional
 
 from chronologia.spoken import spoken_date, spoken_time
 from linguatag import standardize_lang
-from unicode_rbnf import RbnfEngine, FormatPurpose
 
 LOG = logging.getLogger("phoonnx")
 
@@ -409,7 +408,7 @@ def resolve_thousands_or_decimal(word: str, thousands_separator: str = ",") -> O
     return None
 
 
-def _normalize_number_word(word: str, full_lang: str, rbnf_engine) -> str:
+def _normalize_number_word(word: str, full_lang: str) -> str:
     """*word* spoken when it is a number or a fraction, its trailing punctuation kept."""
     cleaned_word = word.rstrip(string.punctuation)
     trailing = word[len(cleaned_word):]
@@ -448,13 +447,6 @@ def _normalize_number_word(word: str, full_lang: str, rbnf_engine) -> str:
             return spoken_number(Decimal(number) if "." in number else int(number), full_lang) + trailing
         except Exception as e:
             LOG.error(f"numtag failed to spell number: {word} - ({e})")
-            return word
-
-    if rbnf_engine and cleaned_word.isdigit():
-        try:
-            return rbnf_engine.format_number(cleaned_word, FormatPurpose.CARDINAL).text + trailing
-        except Exception as e:
-            LOG.error(f"unicode-rbnf failed to pronounce number: {word} - ({e})")
             return word
 
     return word
@@ -624,14 +616,14 @@ def _normalize_units(text: str, full_lang: str) -> str:
     return text
 
 
-def _normalize_word(word: str, full_lang: str, rbnf_engine) -> str:
+def _normalize_word(word: str, full_lang: str) -> str:
     """*word* expanded when it is a contraction or a title, else spoken as a number."""
     lang_code = full_lang.split("-")[0]
     if word in CONTRACTIONS.get(lang_code, {}):
         return CONTRACTIONS[lang_code][word]
     if word in TITLES.get(lang_code, {}):
         return TITLES[lang_code][word]
-    return _normalize_number_word(word, full_lang, rbnf_engine)
+    return _normalize_number_word(word, full_lang)
 
 
 def is_fraction(word: str) -> bool:
@@ -706,12 +698,7 @@ def normalize(text: str, lang: str) -> str:
     text = _WORD_HYPHEN_DIGIT.sub(r"\1 \2", text)  # 'sub-23' -> 'sub 23'
     text = _normalize_units(text, lang)
 
-    rbnf_engine = None
-    try:
-        rbnf_engine = RbnfEngine.for_language(lang_code)
-    except (ValueError, KeyError) as e:
-        LOG.debug(f"RBNF engine not available for language '{lang_code}': {e}")
-    text = " ".join(_normalize_word(word, lang, rbnf_engine) for word in text.split())
+    text = " ".join(_normalize_word(word, lang) for word in text.split())
 
     if lang_code == "ar":
         text = _verbalize_residual_digits_ar(text)

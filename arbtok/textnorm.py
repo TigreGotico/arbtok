@@ -2961,22 +2961,66 @@ def _number_case(config: TtsNorm) -> str:
 _ARABIC_SPELLINGS = ("joined", "yaa")
 
 
+@functools.lru_cache(maxsize=128)
+def _arabic_words(lang: str) -> Tuple[str, Optional[str], Dict[str, object]]:
+    """The tag numtag spells an Arabic ``lang`` under, the case of its numbers, and the
+    spelling options. Cached: ``capabilities`` reads the lexicon at each call."""
+    from numtag import capabilities
+    words = capabilities(lang)
+    # numtag has no words for Cypriot Maronite and Juba Arabic
+    own = words["lang"] if words["writer"] else "ar"
+    case = "genitive" if own == "ar" and lang.split("-")[0] not in ("ar", "arb") else None
+    variant = (("colloquial",) if own == "acw" else ()) + _ARABIC_SPELLINGS
+    return lang if words["writer"] else "ar", case, {"variant": variant, "decimal_word": "فاصلة"}
+
+
+#: The languages whose RBNF decimals are a numerator over a power of ten, with the word
+#: behind the whole number and the rule set of the power: "екі бүтін оннан бес".
+_RBNF_DECIMALS = {"kk": ("бүтін", "fractions"), "ky": ("бүтүн", "z-spellout-fraction")}
+
+
+@functools.lru_cache(maxsize=32)
+def _rbnf_engine(lang: str):
+    """The RBNF rules of ``lang``, or of the closest language with rules: Quechua for
+    Cusco Quechua, Estonian for Võro."""
+    from linguatag import closest_lang
+    from unicode_rbnf import RbnfEngine
+    return RbnfEngine.for_language(closest_lang(lang, sorted(RbnfEngine.get_supported_languages()))
+                                   or lang.split("-")[0])
+
+
+def _rbnf_number(value, lang: str) -> str:
+    """``value``, an int or a Decimal, in the words of the Unicode RBNF rules, the decimals
+    rounded to three places."""
+    engine = _rbnf_engine(lang)
+
+    def words(number, *rules: str) -> str:
+        return engine.format_number(number, ruleset_names=list(rules) or None).text
+
+    value = round(value, 3) if isinstance(value, Decimal) else value
+    if value == int(value):
+        return words(int(value))
+    if value < 0:  # the rules drop the decimals behind a sign
+        return words(-1).replace(words(1), _rbnf_number(-value, lang), 1)
+    decimals = _RBNF_DECIMALS.get(lang.split("-")[0])
+    if decimals is None:
+        return words(float(value))
+    whole, digits = f"{value:f}".rstrip("0").split(".")
+    power = words(10 ** len(digits), decimals[1]).removesuffix(words(1))
+    return f"{words(int(whole))} {decimals[0]} {power}{words(int(digits))}"
+
+
 def spoken_number(value, lang: str, case: Optional[str] = None, gender: Optional[str] = None) -> str:
     """``value``, a number or a digit string such as "-2.5" or "3/4", in the words of
     ``lang``. A lect that numtag has no words for takes the oblique of the literary words, as
-    every vernacular does. A number past the range of numtag is read digit by digit, a
-    fraction past it raises ``OutOfRangeError``."""
-    from numtag import OutOfRangeError, UnsupportedFormError, capabilities, spell
+    every vernacular does. A number past the range of numtag is read digit by digit, and a
+    fraction past it raises ``OutOfRangeError``. A language with no numtag lexicon, and the
+    decimals that numtag has no word for, take the Unicode RBNF rules."""
+    from numtag import OutOfRangeError, UnsupportedFormError, UnsupportedLanguageError, spell
     options = {}
     if is_arabic_lang(lang):
-        vernacular = lang.split("-")[0] not in ("ar", "arb")
-        if not capabilities(lang)["writer"]:  # Cypriot Maronite and Juba Arabic
-            lang = "ar"
-        words = capabilities(lang)["lang"]
-        hijazi = words == "acw"
-        if case is None and words == "ar" and vernacular:
-            case = "genitive"
-        options = {"variant": (("colloquial",) if hijazi else ()) + _ARABIC_SPELLINGS, "decimal_word": "فاصلة"}
+        lang, default_case, options = _arabic_words(lang)
+        case = case or default_case
     try:
         return spell(value, lang, case=case, gender=gender, first=True, **options)[0].text
     except OutOfRangeError:
@@ -2989,17 +3033,14 @@ def spoken_number(value, lang: str, case: Optional[str] = None, gender: Optional
         return " ".join([spell(digit, lang, case=case, first=True, **options)[0].text for digit in (first, *middle)]
                         + [spell(last, lang, case=case, first=True, decimals="digits" if decimals else None,
                                  places=len(decimals) if decimals else None, **options)[0].text])
-    except UnsupportedFormError:
-        if not isinstance(value, Decimal) or lang.split("-")[0] not in ("ja", "zh"):
+    except UnsupportedLanguageError:
+        if isinstance(value, str):
             raise
-        from unicode_rbnf import FormatPurpose, RbnfEngine
-        # numtag has no decimal word for these two, and RBNF drops the decimals behind a sign.
-        rbnf = RbnfEngine.for_language(lang.split("-")[0])
-        words = rbnf.format_number(round(float(abs(value)), 3), FormatPurpose.CARDINAL).text
-        if value < 0:
-            words = rbnf.format_number(-1, FormatPurpose.CARDINAL).text.removesuffix(
-                rbnf.format_number(1, FormatPurpose.CARDINAL).text) + words
-        return words
+        return _rbnf_number(value, lang)
+    except UnsupportedFormError:
+        if not isinstance(value, Decimal) or lang.split("-")[0] not in ("ja", "zh", "kk"):
+            raise
+        return _rbnf_number(value, lang)
 
 
 @functools.lru_cache(maxsize=64)

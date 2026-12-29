@@ -30,11 +30,11 @@ dependencies = [
     "linguatag>=0.26.4a1",
     # `textnorm` and `util` read number words and speak numbers with it. From 5.5.0a1: `colloquial`, the Hijazi numbers in the consonants of Omar 1975.
     "numtag>=5.5.0a1",
-    # `extract_timespan`, and `spoken_date` and `spoken_time` of `chronologia.spoken`. From 0.76.0a1: the Persian and Hebrew dates that `util` speaks.
-    "chronologia>=0.76.0a1",
+    # `extract_timespan`, and `spoken_date` and `spoken_time` of `chronologia.spoken`. From 0.88.0a1: the Bosnian dates that `util` speaks.
+    "chronologia>=0.88.0a1",
     # Floor measured against the Arabic readings that `arbtok.textnorm` fallbacks and tests/test_text2spoken_fallbacks.py pin. From 0.0.2a292: no ovos-number-parser and no ovos-date-parser behind it.
     "text2spoken[ar]>=0.0.2a292",
-    # `RbnfEngine` and `FormatPurpose`, imported directly, exist from 2.0.0.
+    # `RbnfEngine`, imported directly, exists from 2.0.0.
     "unicode-rbnf>=2.0.0",
     # The floor has the sandhi fragments with word-scope rules, the Egyptian article, the glide rules of the ar spec, and the English readings of the code-switched gold.
     "orthography2ipa>=11.6.0a2",
