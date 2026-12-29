@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a74](https://github.com/TigreGotico/arbtok/tree/0.0.3a74) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a73...0.0.3a74)
+
+**Merged pull requests:**
+
+- fix: read "wifi" from the bundled English lexicon [\#512](https://github.com/TigreGotico/arbtok/pull/512) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a73](https://github.com/TigreGotico/arbtok/tree/0.0.3a73) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a72...0.0.3a73)
@@ -390,10 +398,6 @@
 ## [0.0.3a24](https://github.com/TigreGotico/arbtok/tree/0.0.3a24) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a23...0.0.3a24)
-
-**Merged pull requests:**
-
-- refactor: public orthography2ipa imports for the \#2637 names [\#387](https://github.com/TigreGotico/arbtok/pull/387) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.3a23](https://github.com/TigreGotico/arbtok/tree/0.0.3a23) (2026-11-25)
 
