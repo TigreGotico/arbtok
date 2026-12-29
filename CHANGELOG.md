@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a75](https://github.com/TigreGotico/arbtok/tree/0.0.3a75) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a74...0.0.3a75)
+
+**Merged pull requests:**
+
+- refactor: speak numbers with numtag, dates and times with chronologia [\#511](https://github.com/TigreGotico/arbtok/pull/511) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a74](https://github.com/TigreGotico/arbtok/tree/0.0.3a74) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a73...0.0.3a74)
@@ -390,10 +398,6 @@
 ## [0.0.3a25](https://github.com/TigreGotico/arbtok/tree/0.0.3a25) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a24...0.0.3a25)
-
-**Merged pull requests:**
-
-- docs\(benchmarks\): commit the per-lect results and plot them [\#389](https://github.com/TigreGotico/arbtok/pull/389) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.3a24](https://github.com/TigreGotico/arbtok/tree/0.0.3a24) (2026-11-26)
 
