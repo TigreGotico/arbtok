@@ -151,3 +151,9 @@ def test_french_age_loans_have_a_fricative():
     rows = dict(line.split("\t") for line in (DATA / "en-GB.tsv").read_text(encoding="utf-8").splitlines())
     words = ["barrage", "camouflage", "garage", "garaging", "hydromassage", "massage", "sabotage"]
     assert [w for w in words if "ɑːʒ" not in rows[w]] == []
+
+
+def test_the_bundled_lexicon_has_wifi():
+    """Britfone 3.0.1, entry WIFI: w ˈaɪ f aɪ. The spelling rules read the ⟨i⟩ of "wifi" as [ɪ] or [iː]."""
+    assert _entry("en-GB.tsv", "wifi") == "wˈaɪfaɪ"
+    assert transliterate("wifi", "ar") == "wajfaj"

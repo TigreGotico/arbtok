@@ -42,11 +42,11 @@ def test_rhoticise_restores_what_the_spelling_has(word, ipa, expected):
     assert _builder().rhoticise(word, ipa) == expected
 
 
-def test_a_rebuild_keeps_the_fricative_of_garage(tmp_path):
+def test_a_rebuild_keeps_garage_and_wifi(tmp_path):
     gold = tmp_path / "gold.json"
     gold.write_text('{"garage": "ɡˈæɹɑːʤ", "large": "lˈɑːʤ"}', encoding="utf-8")
     _builder().main(str(gold), str(tmp_path / "out.tsv"))
-    assert (tmp_path / "out.tsv").read_text(encoding="utf-8") == "garage\tɡˈæɹɑːʒ\nlarge\tlˈɑːɹdʒ\n"
+    assert (tmp_path / "out.tsv").read_text(encoding="utf-8") == "garage\tɡˈæɹɑːʒ\nlarge\tlˈɑːɹdʒ\nwifi\twˈaɪfaɪ\n"
 
 
 #: Cases that tell this rule apart from the obvious wrong one — "rhoticise every

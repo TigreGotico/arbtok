@@ -31,7 +31,7 @@ def test_the_donor_words_are_the_donor_engine_reading_of_the_bundled_lexicon():
     engine = donor_engine()
     for word in ("your", "live", "garage"):
         assert part["donor_words"][word] == engine.transcribe_word(word)
-    assert len(part["donor_words"]) == 74318
+    assert len(part["donor_words"]) == 74319
 
 
 def test_a_diphthong_maps_as_one_segment():
