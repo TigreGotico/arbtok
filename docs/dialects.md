@@ -242,6 +242,10 @@ numbers; open-class words are still read by rule. Its source and its limits are 
 `arbtok/data/donor_lexicons/README.md`. A lexicon you register for `fr-FR` yourself
 takes its place.
 
+A word that no bundled donor lexicon has comes from `o2i-lexicons`, when that package has a
+lexicon for the donor language: English contractions (*don't*), names and inflected forms, or
+an Italian word in Libyan Arabic. The rules read the rest.
+
 The Maghrebi table diverges from the pan-Arabic default on four segments and
 carries no rule for two more. French /ʁ/ becomes **[r]**, not the [ɣ] a feature
 metric picks — these lects declare /ɣ/ and do not use it for a French rhotic. The

@@ -53,6 +53,15 @@ the fricative. *garaging* and *hydromassage* follow their stems. `FRICATIVE_AGE`
 **wifi.** `gb_gold` does not have the word. Britfone 3.0.1 (MIT licence, entry WIFI) gives
 `w ˈaɪ f aɪ`. `BRITFONE_WORDS` in the build script holds the row, so a rebuild keeps it.
 
+**a, an.** `gb_gold` gives the name of the letter and the strong form. In a sentence the articles
+are weak, so this file has `ə` and `ən`. `ARTICLES` in the build script holds the two rows.
+
+**Words that this file does not have.** The donor engine also holds the lexicon and the
+fragments of `o2i-lexicons` for the donor language: contractions (*don't*, *you're*), names and
+inflected forms. A reading of this file wins. arbtok does not copy that data: the package is a
+dependency, and it states the licence of each of its files. Its English readings are British and
+not rhotic, so *drivers* has no /r/ at the end, and *driver* of this file has one.
+
 ## fr-FR.tsv — the French closed-class donor lexicon
 
 Maghrebi Arabic switches into French the way Gulf Arabic switches into English, and
