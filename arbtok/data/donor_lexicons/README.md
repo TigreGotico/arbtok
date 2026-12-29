@@ -50,6 +50,9 @@ CAMOUFLAGE, GARAGE(1), MASSAGE) and the CMU Pronouncing Dictionary (all five ent
 the fricative. *garaging* and *hydromassage* follow their stems. `FRICATIVE_AGE` in
 `scripts/build_donor_lexicon.py` holds the seven words, so a rebuild keeps them.
 
+**wifi.** `gb_gold` does not have the word. Britfone 3.0.1 (MIT licence, entry WIFI) gives
+`w ˈaɪ f aɪ`. `BRITFONE_WORDS` in the build script holds the row, so a rebuild keeps it.
+
 ## fr-FR.tsv — the French closed-class donor lexicon
 
 Maghrebi Arabic switches into French the way Gulf Arabic switches into English, and
