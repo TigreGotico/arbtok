@@ -28,7 +28,7 @@ treatment:
   lect's cited loanword table (see [`arbtok/translit.py`](../arbtok/translit.py)).
   `meeting` → `miːtinɡ`.
 * **Arabizi**, `7abibi`, `3ala`, is *Arabic*, and must be read as Arabic. Sent to
-  the loanword path it would be run through an English G2P (`3ala` → `ala`), which is
+  the loanword path it would be run through an English G2P (`3ala` → `aːla`), which is
   exactly the failure `translit.py` warns about: "this is how ⟨Arabizi⟩ gets read as
   English."
 
@@ -92,7 +92,7 @@ p = ArbtokG2PPlugin(lang="ar-EG")
 p.transcribe("3andi maw3ed el sa3a sab3a")  # 'ˈʕaːnid moːˈʕiːd ˈʔal ˈsaːʕaː ˈsaːbiʕaː' — digit-guttural, read as Arabic
 p.transcribe("عِنْدِي meeting مَعَ manager")  # 'ˈʕindiː miːtinɡ ˈmaʕa maniɡar' — digit-free English, nativized loans
 p.transcribe("habibi", arabizi=True)  # 'haːˈbiːb' — force the Arabizi reading of a run
-p.transcribe("3ala", arabizi=False)  # 'ala' — force the loanword reading
+p.transcribe("3ala", arabizi=False)  # 'aːla' — force the loanword reading
 ArbtokG2PPlugin(lang="ar-EG", arabizi=False).arabizi
 # False
 ```
