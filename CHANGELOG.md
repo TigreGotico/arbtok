@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a77](https://github.com/TigreGotico/arbtok/tree/0.0.3a77) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a76...0.0.3a77)
+
+**Merged pull requests:**
+
+- fix: need the o2i packages that read unlisted compounds [\#518](https://github.com/TigreGotico/arbtok/pull/518) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a76](https://github.com/TigreGotico/arbtok/tree/0.0.3a76) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a75...0.0.3a76)
@@ -390,10 +398,6 @@
 ## [0.0.3a27](https://github.com/TigreGotico/arbtok/tree/0.0.3a27) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a26...0.0.3a27)
-
-**Merged pull requests:**
-
-- docs: README, docs index, navigation and agent hints [\#393](https://github.com/TigreGotico/arbtok/pull/393) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.3a26](https://github.com/TigreGotico/arbtok/tree/0.0.3a26) (2026-11-26)
 
