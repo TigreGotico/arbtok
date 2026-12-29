@@ -293,7 +293,7 @@ shapes, phone prefixes and identifier words (`ARAB_PHONE_REGIONS`,
 the lexicon by a digest of their content, so two runs that differ in any of them
 describe themselves differently while sharing one version. It also names the packages
 that read or write the numbers, with their versions: `AsrNorm` names numtag, and
-chronologia when it reads clock times, and `TtsNorm` names ovos-number-parser. If a
+chronologia when it reads clock times, and `TtsNorm` names numtag. If a
 version cannot be read, `describe()` says `unknown` in its place and still returns.
 
 ### Every rule
@@ -807,6 +807,11 @@ arbtok adds is the translation from the tag you passed to that code,
 Qatari take the Gulf code from the node they descend from. `lect_code` knows `acw`,
 `afb`, `ars` and `arz`. For any other lect, pass the ISO 639-3 tag, such as
 `ary-MA`: `ar-MA` keeps the literary words.
+Hijazi takes the consonants of Omar 1975, *Saudi Arabic: Urban Hijazi Dialect*
+(pp. 59, 68 and 69), with ت where the literary word has ث: `تلاتة` for 3 and `تلطعش`
+for 13. `arbtok/data/lexicons/ar-SA-x-hejaz.tsv` gives the vowels of those words from
+the same pages. The book prints no count before a feminine noun, so `3 سيارات` reads
+`ثلاث سيارات`.
 **A lect the parser has no cited words for keeps the literary ones**: a form no
 source gives is not written, and a code the parser does not serve, such as
 Hassaniya `mey`, keeps them too. `ar-SA` resolves to Najdi and takes its words.

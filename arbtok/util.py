@@ -3,19 +3,16 @@
 Taken from phoonnx. :func:`normalize` is the ``spoken_forms`` pass of
 :func:`arbtok.textnorm.normalize_for_tts`.
 """
-import datetime
 import logging
 import re
 import string
 from contextlib import suppress
 from datetime import date
+from decimal import Decimal
 from typing import Optional
 
+from chronologia.spoken import spoken_date, spoken_time
 from linguatag import standardize_lang
-from ovos_date_parser import nice_time, nice_date
-from ovos_number_parser import pronounce_number, pronounce_fraction
-from ovos_number_parser.util import is_numeric
-from unicode_rbnf import RbnfEngine, FormatPurpose
 
 LOG = logging.getLogger("phoonnx")
 
@@ -369,7 +366,7 @@ UNITS = {
 
 # Arabic unit names come from Unicode CLDR rather than from a list kept here; see
 # arbtok.textnorm.cldr_units and data/term_lexicons/units-cldr.tsv.
-from arbtok.textnorm import _CAPITALISED_UNITS, cldr_units, spelled_codes  # noqa: E402
+from arbtok.textnorm import _CAPITALISED_UNITS, cldr_units, is_arabic_lang, spelled_codes, spoken_number  # noqa: E402
 
 UNITS["ar"] = cldr_units("ar")
 
@@ -379,6 +376,15 @@ def _get_number_separators(full_lang: str) -> tuple[str, str]:
     if full_lang.split("-")[0] in ("pt", "es", "fr", "de"):
         return ",", "."
     return ".", ","
+
+
+def is_numeric(word: str) -> bool:
+    """Whether Python reads *word* as a number: "3", "-2.5", "٣"."""
+    try:
+        float(word)
+    except ValueError:
+        return False
+    return True
 
 
 def resolve_thousands_or_decimal(word: str, thousands_separator: str = ",") -> Optional[str]:
@@ -402,16 +408,23 @@ def resolve_thousands_or_decimal(word: str, thousands_separator: str = ",") -> O
     return None
 
 
-def _normalize_number_word(word: str, full_lang: str, rbnf_engine) -> str:
+def _normalize_number_word(word: str, full_lang: str) -> str:
     """*word* spoken when it is a number or a fraction, its trailing punctuation kept."""
     cleaned_word = word.rstrip(string.punctuation)
     trailing = word[len(cleaned_word):]
 
     if is_fraction(cleaned_word):
         try:
-            return pronounce_fraction(cleaned_word, full_lang) + trailing
+            top, bottom = map(int, cleaned_word.split("/"))
+            if bottom == 1:
+                return spoken_number(top, full_lang) + trailing
+            whole, rest = divmod(top, bottom)
+            if whole and rest and is_arabic_lang(full_lang):
+                # Thatcher 1911, p. 228: a whole and a fraction "must be joined by وَ"
+                return f"{spoken_number(whole, full_lang)} و{spoken_number(f'{rest}/{bottom}', full_lang)}{trailing}"
+            return spoken_number(cleaned_word, full_lang) + trailing
         except Exception as e:
-            LOG.error(f"ovos-number-parser failed to pronounce fraction: {word} - ({e})")
+            LOG.error(f"numtag failed to spell fraction: {word} - ({e})")
             return word
 
     decimal_separator, thousands_separator = _get_number_separators(full_lang)
@@ -431,32 +444,26 @@ def _normalize_number_word(word: str, full_lang: str, rbnf_engine) -> str:
 
     if is_numeric(number):
         try:
-            return pronounce_number(float(number) if "." in number else int(number), lang=full_lang) + trailing
+            return spoken_number(Decimal(number) if "." in number else int(number), full_lang) + trailing
         except Exception as e:
-            LOG.error(f"ovos-number-parser failed to pronounce number: {word} - ({e})")
-            return word
-
-    if rbnf_engine and cleaned_word.isdigit():
-        try:
-            return rbnf_engine.format_number(cleaned_word, FormatPurpose.CARDINAL).text + trailing
-        except Exception as e:
-            LOG.error(f"unicode-rbnf failed to pronounce number: {word} - ({e})")
+            LOG.error(f"numtag failed to spell number: {word} - ({e})")
             return word
 
     return word
 
 
 def pronounce_date(date_obj: date, full_lang: str) -> str:
-    """*date_obj* spoken in *full_lang*, by ovos-date-parser."""
-    return nice_date(date_obj, full_lang)
+    """*date_obj* spoken in *full_lang*, by chronologia. Every Arabic lect takes the
+    literary words: chronologia has no date or time of a lect."""
+    return spoken_date("ar" if is_arabic_lang(full_lang) else full_lang, day=date_obj.day, month=date_obj.month, year=date_obj.year,
+                       weekday=date_obj.weekday(), standalone=True)
 
 
 def pronounce_time(time_string: str, full_lang: str) -> str:
-    """A 24-hour time written "15h01", spoken in *full_lang* by ovos-date-parser."""
+    """A 24-hour time written "15h01", spoken in *full_lang* by chronologia."""
     try:
         hours, mins = time_string.split("h")
-        time_obj = datetime.time(int(hours), int(mins))
-        return nice_time(time_obj, full_lang, speech=True, use_24hour=True, use_ampm=False)
+        return spoken_time("ar" if is_arabic_lang(full_lang) else full_lang, int(hours), int(mins))
     except Exception as e:
         LOG.warning(f"Failed to parse time string '{time_string}': {e}")
         return time_string.replace("h", " ")
@@ -474,6 +481,7 @@ def _normalize_dates_and_times(text: str, full_lang: str, date_format: str = "DM
         text = text.replace("am", "A M").replace("pm", "P M")
 
     text = _TIME_24H.sub(lambda m: pronounce_time(m.group(0), full_lang), text)
+    text = text.replace("الساعة الساعة ", "الساعة ")  # the spoken time brings the word along
 
     match = _NUMERIC_DATE.search(text)
     if not match:
@@ -572,7 +580,7 @@ def _normalize_units(text: str, full_lang: str) -> str:
             unit_symbol = match.group(2)
             unit_word = _unit_word(symbolic_units, unit_symbol)
             try:
-                return f"{pronounce_number(float(number) if '.' in number else int(number), full_lang)} {unit_word}"
+                return f"{spoken_number(Decimal(number) if '.' in number else int(number), full_lang)} {unit_word}"
             except Exception as e:
                 LOG.error(f"Failed to pronounce number with unit: {number}{unit_symbol} - ({e})")
                 return match.group(0)
@@ -598,20 +606,24 @@ def _normalize_units(text: str, full_lang: str) -> str:
                     and unit_symbol.lower() not in _CAPITALISED_UNITS:
                 return match.group(0)
             unit_word = _unit_word(alphanumeric_units, unit_symbol)
-            return f"{pronounce_number(float(number) if '.' in number else int(number), full_lang)} {unit_word}"
+            try:
+                return f"{spoken_number(Decimal(number) if '.' in number else int(number), full_lang)} {unit_word}"
+            except Exception as e:
+                LOG.error(f"Failed to pronounce number with unit: {number}{unit_symbol} - ({e})")
+                return match.group(0)
 
         text = alphanumeric_pattern.sub(replace_alphanumeric, text)
     return text
 
 
-def _normalize_word(word: str, full_lang: str, rbnf_engine) -> str:
+def _normalize_word(word: str, full_lang: str) -> str:
     """*word* expanded when it is a contraction or a title, else spoken as a number."""
     lang_code = full_lang.split("-")[0]
     if word in CONTRACTIONS.get(lang_code, {}):
         return CONTRACTIONS[lang_code][word]
     if word in TITLES.get(lang_code, {}):
         return TITLES[lang_code][word]
-    return _normalize_number_word(word, full_lang, rbnf_engine)
+    return _normalize_number_word(word, full_lang)
 
 
 def is_fraction(word: str) -> bool:
@@ -651,7 +663,7 @@ def _verbalize_residual_digits_ar(text: str) -> str:
     text = text.translate(_AR_INDIC_DIGITS)
 
     def repl(m: "re.Match") -> str:
-        words = pronounce_number(int(m.group(1)), lang="ar")
+        words = spoken_number(int(m.group(1)), "ar")
         return f"{words} {_PERCENT_WORD_AR}" if m.group(2) else words
 
     names = spelled_codes("ar")
@@ -665,7 +677,7 @@ def _verbalize_residual_digits_ar(text: str) -> str:
         before, digits, after = m.groups()
         if not (before or after):
             return m.group(0)
-        return " ".join(part for part in (letters(before, False), pronounce_number(int(digits), lang="ar"),
+        return " ".join(part for part in (letters(before, False), spoken_number(int(digits), "ar"),
                                           letters(after, True)) if part)
 
     text = _GLUED_DIGIT_RUN.sub(glued, text)
@@ -680,18 +692,13 @@ def normalize(text: str, lang: str) -> str:
     lang_code = lang.split("-")[0]
 
     date_format = "MDY" if lang == "en-US" else "DMY"
-    with suppress(Exception):  # ovos-date-parser raises on a language it does not support
+    with suppress(Exception):  # chronologia raises on a language it does not support
         text = _normalize_dates_and_times(text, lang, date_format)
 
     text = _WORD_HYPHEN_DIGIT.sub(r"\1 \2", text)  # 'sub-23' -> 'sub 23'
     text = _normalize_units(text, lang)
 
-    rbnf_engine = None
-    try:
-        rbnf_engine = RbnfEngine.for_language(lang_code)
-    except (ValueError, KeyError) as e:
-        LOG.debug(f"RBNF engine not available for language '{lang_code}': {e}")
-    text = " ".join(_normalize_word(word, lang, rbnf_engine) for word in text.split())
+    text = " ".join(_normalize_word(word, lang) for word in text.split())
 
     if lang_code == "ar":
         text = _verbalize_residual_digits_ar(text)

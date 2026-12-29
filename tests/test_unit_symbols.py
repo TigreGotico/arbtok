@@ -14,8 +14,7 @@ def test_a_grouped_number_before_a_unit_is_read(written, spoken):
 
 
 # A grouping is groups of three digits, so a dot before fewer than three is a decimal
-# point even where the language writes its groupings with dots. The German reading of
-# a dot-decimal has a defect of its own in the number pass and is pinned as it stands.
+# point even where the language writes its groupings with dots.
 @pytest.mark.parametrize("lang, written, spoken", [
     ("fr", "0.5 km", "zéro virgule cinq kilomètres"),
     ("fr", "2.5 km", "deux virgule cinq kilomètres"),
@@ -23,7 +22,7 @@ def test_a_grouped_number_before_a_unit_is_read(written, spoken):
     ("es", "2.5 km", "dos coma cinco kilómetros"),
     ("pt", "0.5 km", "zero vírgula cinco quilômetros"),
     ("pt", "2.5 km", "dois vírgula cinco quilômetros"),
-    ("de", "2.5 km", "zwei Komma fünf null null Kilometer"),
+    ("de", "2.5 km", "zwei Komma fünf Kilometer"),
 ])
 def test_a_dot_decimal_is_not_a_grouping(lang, written, spoken):
     assert normalize_for_tts(written, lang) == spoken

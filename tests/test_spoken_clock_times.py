@@ -5,7 +5,7 @@ places the hour in the day. An ordinal anywhere else stays a word."""
 import datetime
 
 import pytest
-from ovos_date_parser import nice_time
+from chronologia.spoken import spoken_time
 
 from arbtok.textnorm import AsrNorm, normalize_asr
 
@@ -81,13 +81,13 @@ def test_a_spoken_clock_time_is_written_in_digits(heard, read):
 
 
 @pytest.mark.parametrize("hour", range(24))
-def test_every_time_the_date_parser_speaks_reads_back_to_its_digits(hour):
-    """``nice_time`` is what :func:`normalize_for_tts` says for ``الساعة h:mm``; the
+def test_every_time_chronologia_speaks_reads_back_to_its_digits(hour):
+    """``spoken_time`` is what :func:`normalize_for_tts` says for ``الساعة h:mm``; the
     recognizer side reads every minute of every hour of it back, period word included."""
     for minute in range(60):
         if hour == minute == 0:
             continue  # منتصف الليل, said without الساعة
-        spoken = nice_time(datetime.datetime(2000, 1, 1, hour, minute), "ar", use_24hour=False, use_ampm=True)
+        spoken = spoken_time("ar", hour, minute, clock="12h", style="phrase", period=True)
         assert normalize_asr(spoken, **FLAGS) == f"الساعة {hour}:{minute:02d}", spoken
 
 

@@ -29,7 +29,7 @@ MARKER = re.compile(r"TODO\(text2spoken issue: (\w+)\)(?: " + re.escape(ISSUE_UR
 # with the form, the written part that text2spoken keeps, and the reading of the text.
 FALLBACKS = {
     "UNIT_DECLINED": (336, "الطول 300 pm", "pm", "الطول ثلاثمئة بيكومتر"),
-    "CLOCK_PERIOD_MARK": (333, "الساعة 10:30 am اليوم", " am ", "الساعة العاشرة والنصف صباحاً اليوم"),
+    "CLOCK_PERIOD_MARK": (333, "الساعة 10:30 am اليوم", " am ", "الساعة العاشرة والنصف صباحًا اليوم"),
     "SPACE_GROUPED": (148, "السعر 1 500 000 ريال", "000", "السعر مليون وخمسمئة ألف ريال"),
     "CLOCK_NEEDS_WORD": (None, "الموعد 7:40", "7:40", "الموعد الساعة الثامنة إلا ثلثا"),
     "CLOCK_SPELLING_OR_DOT": (368, "الساعه 3:30", "3:30", "الساعه الثالثة والنصف"),

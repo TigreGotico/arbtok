@@ -17,7 +17,7 @@ DEPENDENCIES = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8
 def _floors():
     floors = {}
     for line in DEPENDENCIES:
-        match = re.fullmatch(r"([A-Za-z0-9._-]+)>=([0-9a-zA-Z.]+)", line)
+        match = re.fullmatch(r"([A-Za-z0-9._-]+)(?:\[[a-z]+\])?>=([0-9a-zA-Z.]+)", line)
         if match:
             floors[match.group(1).lower()] = match.group(2)
     return floors
@@ -32,27 +32,20 @@ def _as_tuple(version: str):
     return tuple(parts) + (int(alpha) if alpha else float("inf"),)
 
 
-def test_the_number_parser_floor_speaks_a_lects_cardinals():
-    """``dialect_numbers`` asks the parser for a lect's own number words under the lect's
-    ISO 639-3 code, and 0.21.0a1 is the release that has them. An older parser answers
-    ``lang="acw"`` with the literary words and raises nothing, so the flag reads as on
-    and changes no word."""
-    assert _as_tuple(_floors()["ovos-number-parser"]) >= _as_tuple("0.21.0a1")
-
-
 def test_the_numtag_floor_reads_monday_before_a_day_number():
     """``spoken_numbers_to_digits`` hands numtag whole sentences. 4.32.0a1 reads the day as
     a number before another one: "يوم الاثنين خمسة مايو" becomes "يوم 2 5 مايو"."""
     assert _as_tuple(_floors()["numtag"]) >= _as_tuple("4.33.0a2")
 
 
-def test_the_ovos_utils_floor_does_not_cap_rich():
-    """0.15.1a1 through 0.15.3a3 declare ``rich>=13.7,<14.dev0``, and arbtok imports rich
-    nowhere, so that cap reaches an installing environment through this dependency alone.
-    A floor those releases satisfy lets a resolve produce an environment that cannot hold
-    rich 14 or 15, and whether it does depends on what else constrains ovos-utils rather
-    than on anything arbtok declares."""
-    assert _as_tuple(_floors()["ovos-utils"]) >= _as_tuple("0.15.4a1")
+def test_the_numtag_floor_has_the_hijazi_colloquial_numbers():
+    """An older numtag raises UnsupportedFormError for the variant ``colloquial`` of acw."""
+    assert _as_tuple(_floors()["numtag"]) >= _as_tuple("5.5.0a1")
+
+
+def test_the_text2spoken_floor_brings_no_ovos_parser():
+    """0.0.2a291 requires ovos-number-parser, and 0.0.2a284 also ovos-date-parser."""
+    assert _as_tuple(_floors()["text2spoken"]) >= _as_tuple("0.0.2a292")
 
 
 def test_every_floor_is_a_floor_and_not_a_pin_or_a_ceiling():
@@ -61,7 +54,7 @@ def test_every_floor_is_a_floor_and_not_a_pin_or_a_ceiling():
         assert "==" not in line and "<" not in line, line
 
 
-@pytest.mark.parametrize("package", ["ovos-number-parser", "numtag", "orthography2ipa", "ovos-utils", "ovos-config"])
+@pytest.mark.parametrize("package", ["numtag", "chronologia", "orthography2ipa"])
 def test_the_floors_that_carry_a_reason_are_still_declared(package):
     """Each of these was floored for a named reason, so a bump must not drop one."""
     assert package in _floors(), f"{package} lost its floor"

@@ -171,7 +171,7 @@ def test_the_module_needs_nothing_beyond_the_standard_library_to_import():
     code = ("import importlib.util, sys; "
             f"spec = importlib.util.spec_from_file_location('textnorm', {textnorm.__file__!r}); "
             "m = importlib.util.module_from_spec(spec); sys.modules['textnorm'] = m; spec.loader.exec_module(m); "
-            "heavy = [n for n in sys.modules if n.split('.')[0] in ('arbtok', 'orthography2ipa', 'onnxruntime', 'ovos_number_parser')]; "
+            "heavy = [n for n in sys.modules if n.split('.')[0] in ('arbtok', 'orthography2ipa', 'onnxruntime', 'numtag', 'chronologia')]; "
             "assert not heavy, heavy")
     subprocess.run([sys.executable, "-S", "-c", code], check=True)
 
@@ -351,7 +351,7 @@ def test_a_description_is_still_written_when_the_parsers_version_cannot_be_read(
         raise importlib.metadata.PackageNotFoundError(name)
     monkeypatch.setattr(importlib.metadata, "version", absent)
     assert AsrNorm(spoken_numbers_to_digits=True).describe().endswith("; chronologia unknown; numtag unknown")
-    assert VOICE_AGENT.describe().endswith("; ovos-number-parser unknown")
+    assert VOICE_AGENT.describe().endswith("; numtag unknown")
 
 
 def test_the_version_names_the_rules_and_the_description_names_the_configuration():
@@ -367,7 +367,7 @@ def test_a_description_names_the_package_that_reads_or_speaks_the_numbers():
     assert AsrNorm(spoken_numbers_to_digits=True).describe().endswith(
         f"; chronologia {version('chronologia')}; numtag {version('numtag')}")
     assert "numtag" not in CER_NORM.describe()
-    assert VOICE_AGENT.describe().endswith(f"; ovos-number-parser {version('ovos-number-parser')}")
+    assert VOICE_AGENT.describe().endswith(f"; numtag {version('numtag')}")
 
 
 SAID = {"BMW": "بِي إِمْ دَبَلْيُو", "X5": "إِكْسْ فَيْفْ", "X5 M": "إِكْسْ فَيْفْ إِمْ"}
