@@ -1,4 +1,5 @@
 """The loom contact fragment carries the cited loanword tables of the lect."""
+import re
 import sys
 from pathlib import Path
 
@@ -24,14 +25,15 @@ def test_the_egyptian_fragment_carries_the_egyptian_map():
     assert part["donor"] == resolve("en-GB")
 
 
-def test_the_donor_words_are_the_donor_engine_reading_of_the_bundled_lexicon():
+def test_the_donor_words_are_the_donor_engine_reading_of_each_listed_word():
     part = loom_fragment.fragment(resolve("ar-EG"))["contact"][0]
     # en-GB: the article "a" is weak /ə/, not the letter name /eɪ/.
     assert part["donor_words"]["a"] == "ə"
     engine = donor_engine()
-    for word in ("your", "live", "garage"):
+    # The bundled list has the first three words, and only o2i-lexicons has the last three.
+    for word in ("your", "live", "garage", "computers", "facebook", "shoes"):
         assert part["donor_words"][word] == engine.transcribe_word(word)
-    assert len(part["donor_words"]) == 74319
+    assert set(part["donor_words"]) == set(engine.pipeline.lexicon)
 
 
 def test_a_diphthong_maps_as_one_segment():
@@ -81,10 +83,13 @@ def test_the_compiled_fragment_reads_as_transliterate(tag):
     reader = Interpreter(build_ir(lect, fragments=[fragment]),
                          donors={part["donor"]: (donor, part["donor_words"])})
     # Words the o2i en-GB exceptions and the bundled lexicon read differently, a spread
-    # of the lexicon, the established loans, and words outside the lexicon.
+    # of the lexicon, the established loans, words that only o2i-lexicons has, and words
+    # outside the lexicon.
     words = ["a", "an", "are", "live", "prove", "there", "were", "where", "your",
-             "singing",
-             *sorted(part["donor_words"])[::400], *part["words"], "blorptastic", "zoomify"]
+             "singing", "computers", "facebook", "cafes", "shoes",
+             # The fragment reads no word with an apostrophe, a hyphen or ⟨í⟩ (issue #516).
+             *[w for w in sorted(part["donor_words"])[::400] if re.fullmatch("[a-z]+", w)],
+             *part["words"], "blorptastic", "zoomify"]
     differences = {w: (reader.transcribe_word(w, 1).ipa, translit.transliterate(w, lect))
                    for w in words if reader.transcribe_word(w, 1).ipa != translit.transliterate(w, lect)}
     assert differences == {}

@@ -58,7 +58,9 @@ are weak, so this file has `ə` and `ən`. `ARTICLES` in the build script holds 
 
 **Words that this file does not have.** The donor engine also holds the lexicon and the
 fragments of `o2i-lexicons` for the donor language: contractions (*don't*, *you're*), names and
-inflected forms. A reading of this file wins.
+inflected forms. A reading of this file wins. arbtok does not copy that data: the package is a
+dependency, and it states the licence of each of its files. Its English readings are British and
+not rhotic, so *drivers* has no /r/ at the end, and *driver* of this file has one.
 
 ## fr-FR.tsv — the French closed-class donor lexicon
 

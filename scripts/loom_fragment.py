@@ -3,7 +3,7 @@
     python scripts/loom_fragment.py --lect arz-EG --out arz-EG.contact.json
 
 The fragment has one `contact` part for Latin script: the established loans, the
-donor reading of each word of the bundled lexicon, the ŋ rewrite, and arbtok's own reading of every donor segment
+donor reading of each word that the donor engine lists, the ŋ rewrite, and arbtok's own reading of every donor segment
 (arbtok.translit): the cited map of the lect's zone, else arbtok's projection. The
 segments are the donor phonemes and arbtok's ligatures, so a diphthong such as eɪ maps
 as one unit, as `translit.segment_ipa` cuts it.
@@ -18,22 +18,18 @@ from orthography2ipa.ir.compiler import build_ir
 from orthography2ipa.ir.interpreter import Interpreter
 
 from arbtok import translit
-from arbtok.donor_lexicon import bundled_path, donor_engine
+from arbtok.donor_lexicon import donor_engine
 
 IR_VERSION = 1
 
 
 @functools.lru_cache(maxsize=None)
 def donor_words(code: str) -> dict:
-    """arbtok's donor reading of each word of the bundled lexicon. The donor engine gives it,
-    because a weak form of the spec, such as English *a*, comes before the lexicon row."""
-    path = bundled_path(code)
-    if path is None:
-        return {}
+    """arbtok's donor reading of each word that the donor engine lists: the bundled words and
+    those of o2i-lexicons. The engine gives it, because a weak form of the spec comes before
+    the lexicon row."""
     engine = donor_engine(code)
-    words = (line.split("\t", 1)[0] for line in path.read_text(encoding="utf-8").splitlines()
-             if line and not line.startswith("#"))
-    return {word: engine.transcribe_word(word) for word in words}
+    return {word: engine.transcribe_word(word) for word in engine.pipeline.lexicon}
 
 
 def phone_map(lect: str, donor: str, words: dict) -> dict:
