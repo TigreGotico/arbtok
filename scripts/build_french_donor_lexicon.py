@@ -12,7 +12,7 @@ that is not said, *et* and *est* are one sound each, *six* and *dix* keep a cons
 The list below is membership only. Every pronunciation comes from the French MFA dictionary
 v3.0.0 (McAuliffe and Sonderegger 2024, Montreal Forced Aligner, CC BY 4.0), the most
 probable pronunciation it gives for the word, unless the word has sandhi forms (see
-`choose`). A word it does not hold is reported and left out; none is written by hand.
+`choose`) or is in `LISTED`. A word it does not hold is reported and left out; none is written by hand.
 
 Two files come out. `fr-FR.tsv` is word and IPA, the shape orthography2ipa's lexicon overlay
 reads. `fr-FR.sources.tsv` adds, for each word, its class here, the dictionary's own phone
@@ -51,6 +51,10 @@ PHONES = {"c": "k", "ɟ": "ɡ", "mʲ": "m", "ʎ": "lj"}
 # *tous les deux*, and [tus] only as the stressed pronoun of *ils sont tous là*. A word-to-IPA
 # map sees one token either way, so it gives the common case.
 ATTRIBUTIVE = {"tous"}
+
+# The dictionary ranks [lø], [mø] and [ijɛʁ] first and also lists these readings. *le* and *me* take the
+# schwa that it gives *ce de je ne que se te*, and *hier* the glide of the fr-FR spec of orthography2ipa.
+LISTED = {"le": "l ə", "me": "m ə", "hier": "j ɛ ʁ"}
 
 VOWELS = {"a", "ɑ", "e", "ɛ", "i", "o", "ɔ", "u", "y", "ø", "œ", "ə", "ɛ̃", "ɑ̃", "ɔ̃", "œ̃"}
 
@@ -99,7 +103,8 @@ def build(dictionary_path, out_dir):
             if word not in dictionary:
                 absent.append(word)
                 continue
-            probability, pause, phones = choose(dictionary[word], alone=word not in ATTRIBUTIVE)
+            variants = [v for v in dictionary[word] if " ".join(v[2]) == LISTED.get(word)] or dictionary[word]
+            probability, pause, phones = choose(variants, alone=word not in ATTRIBUTIVE)
             rows[word] = (word_class, "".join(PHONES.get(p, p) for p in phones), " ".join(phones),
                           probability, pause)
     out = Path(out_dir)

@@ -42,6 +42,12 @@ TABLE = str.maketrans(MISAKI_TO_IPA)
 #: why the spelling decides rather than the nucleus.
 _NUCLEI = ("ɜː", "əː", "ɪə", "ʊə", "eə", "ɛː", "ɑː", "ɔː", "ə")
 _NUCLEUS_RE = re.compile("|".join(_NUCLEI))
+#: gb_gold ends these French loans in [dʒ]; CMUdict and Britfone 3.0.1 give [ʒ].
+FRICATIVE_AGE = {"barrage", "camouflage", "garage", "garaging", "hydromassage", "massage", "sabotage"}
+#: A word that gb_gold does not have, as Britfone 3.0.1 reads it.
+BRITFONE_WORDS = {"wifi": "wˈaɪfaɪ"}
+#: The articles in their weak form. gb_gold gives the name of the letter and the strong form.
+ARTICLES = {"a": "ə", "an": "ən"}
 #: <rr> spells one /r/; <r> before a vowel survives in RP and is already in the IPA.
 _SPELLED_R = re.compile(r"rr?")
 
@@ -88,7 +94,12 @@ def main(src, out):
         w = unicodedata.normalize("NFC", word)
         if not w.isalpha() or not w.islower():
             continue
-        rows[w] = rhoticise(w, unicodedata.normalize("NFC", val.translate(TABLE)))
+        ipa = unicodedata.normalize("NFC", val.translate(TABLE))
+        if w in FRICATIVE_AGE:
+            ipa = ipa.replace("ɑːdʒ", "ɑːʒ")
+        rows[w] = rhoticise(w, ipa)
+    rows.update(BRITFONE_WORDS)
+    rows.update(ARTICLES)
     with open(out, "w", encoding="utf-8") as fh:
         for w in sorted(rows):
             fh.write(f"{w}\t{rows[w]}\n")

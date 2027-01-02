@@ -29,3 +29,36 @@ def test_a_lexicon_that_cannot_be_fetched_raises(tmp_path, network):
     assert result.stdout.startswith("RAISED True "), result.stdout + result.stderr
     assert "TigreGotico/arabic-stem-lexicon" in result.stdout
     assert "'ar-stems.tsv'" in result.stdout
+    assert "revision 05a7734e5ff20a567820f7134e1414a4b2daaa87" in result.stdout
+    assert "revision=" in result.stdout
+
+
+def test_the_error_names_the_revision_and_how_to_pass_another(monkeypatch):
+    import huggingface_hub
+    from huggingface_hub.utils import LocalEntryNotFoundError
+
+    from arbtok import ModelUnavailableError
+    from arbtok.lexicon import resolve_source
+
+    def refuse(*args, **kwargs):
+        raise LocalEntryNotFoundError("offline")
+
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", refuse)
+    with pytest.raises(ModelUnavailableError) as raised:
+        resolve_source("hf://org/name/file.tsv", "abc123")
+    assert "revision abc123" in str(raised.value)
+    assert "StemLexicon(source, revision=...)" in str(raised.value)
+    assert "hf://org/name/file.tsv@<commit>" in str(raised.value)
+
+
+def test_an_id_can_carry_its_revision(monkeypatch):
+    import huggingface_hub
+
+    from arbtok.lexicon import resolve_source
+
+    seen = {}
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download",
+                        lambda repo, filename, **kw: seen.update(repo=repo, filename=filename, **kw) or "/c/f")
+    resolve_source("hf://org/name/dir/file.tsv@abc123")
+    assert seen == {"repo": "org/name", "filename": "dir/file.tsv", "repo_type": "dataset",
+                    "revision": "abc123"}

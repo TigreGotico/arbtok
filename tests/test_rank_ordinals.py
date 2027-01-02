@@ -44,7 +44,7 @@ def test_a_number_after_a_rank_noun_is_an_agreeing_ordinal(text, oblique, nomina
     ("الفئة 5.5", "الفئة خمسة فاصلة خمسة", "الفئة خمسة فاصلة خمسة"),
     # a count, with no rank noun before it
     ("3 طوابق", "ثلاثة طوابق", "ثلاثة طوابق"),
-    # from 100 the parser has no feminine or oblique ordinal
+    # from 100 the number stays a cardinal
     ("الطابق 100", "الطابق مئة", "الطابق مئة"),
     ("الطابق 250", "الطابق مئتين وخمسين", "الطابق مئتان وخمسون"),
     ("الطابق 0", "الطابق صفر", "الطابق صفر"),
@@ -68,7 +68,8 @@ def test_without_the_cardinal_pass_nothing_changes(text):
     assert normalize_for_tts(text, "ar", off) == text
 
 
-@pytest.mark.parametrize("text, spoken", [("الفئة 5", "الفئة خمسة"), ("الطابق 3", "الطابق ثلاثة"),
-                                          ("القرن 21", "القرن واحد وعشرون")])
-def test_the_default_spoken_forms_are_unchanged(text, spoken):
+# An ordinal follows the noun that it ranks and agrees with it (Ryding 2005, pp. 354-359).
+@pytest.mark.parametrize("text, spoken", [("الفئة 5", "الفئة الخامسة"), ("الطابق 3", "الطابق الثالث"),
+                                          ("القرن 21", "القرن الحادي والعشرون")])
+def test_the_default_spoken_forms_read_the_ordinal(text, spoken):
     assert normalize_for_tts(text, "ar", TtsNorm()) == spoken

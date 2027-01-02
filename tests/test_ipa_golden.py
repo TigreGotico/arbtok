@@ -1,0 +1,47 @@
+"""Pin the IPA that arbtok.lattice.word_ipa gives for each lect.
+
+tests/data/ipa_golden.tsv records what the code gives, not what is right. It
+exists so that a rule moved out of a lattice rescorer can be checked row by row.
+"""
+import csv
+import importlib.util
+from pathlib import Path
+
+import pytest
+
+from arbtok.lattice import word_ipa
+
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPT = ROOT / "scripts" / "build_ipa_golden.py"
+GOLDEN = Path(__file__).parent / "data" / "ipa_golden.tsv"
+
+
+def _rows():
+    with GOLDEN.open(encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f, delimiter="\t"))
+
+
+ROWS = _rows()
+
+
+def _builder():
+    spec = importlib.util.spec_from_file_location("build_ipa_golden", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture(scope="module")
+def built():
+    """The table as the builder computes it today: one build for the whole file."""
+    return _builder().build()
+
+
+def test_every_row_is_reproduced():
+    wrong = [(r["lang"], r["word"], r["ipa"], word_ipa(r["word"], r["lang"]))
+             for r in ROWS if word_ipa(r["word"], r["lang"]) != r["ipa"]]
+    assert wrong == []
+
+
+def test_the_file_is_what_the_builder_writes(built):
+    assert GOLDEN.read_text(encoding="utf-8") == _builder().render(built)

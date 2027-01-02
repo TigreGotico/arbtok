@@ -5,7 +5,7 @@ places the hour in the day. An ordinal anywhere else stays a word."""
 import datetime
 
 import pytest
-from ovos_date_parser import nice_time
+from chronologia.spoken import spoken_time
 
 from arbtok.textnorm import AsrNorm, normalize_asr
 
@@ -29,6 +29,20 @@ HEARD = [
     ("الساعة الثامنة صباحا", "الساعة 8:00"),
     ("الساعة الثامنة صباحاً والربع", "الساعة 8:15"),
     ("الساعة الثانية عشرة ظهرا", "الساعة 12:00"),
+    # بعد الظهر, two words, places an hour of 1 to 11 after noon, and 12 stays 12
+    ("الساعة الواحدة بعد الظهر", "الساعة 13:00"),
+    ("الساعة الرابعة والربع بعد الظهر", "الساعة 16:15"),
+    ("الساعة الخامسة بعد الظهر", "الساعة 17:00"),
+    ("الساعة الخامسة بعد الظهرِ", "الساعة 17:00"),
+    ("الساعة الثانية عشرة بعد الظهر", "الساعة 12:00"),
+    # with إلا the period word places the time said, an hour before the one named
+    ("الساعة الخامسة إلا عشر دقائق بعد الظهر", "الساعة 16:50"),
+    ("الساعة السادسة إلا ربعاً بعد الظهر", "الساعة 17:45"),
+    ("الساعة الواحدة إلا خمس دقائق ظهراً", "الساعة 12:55"),
+    ("الساعة الواحدة إلا خمس دقائق ظهرًا", "الساعة 12:55"),
+    ("الساعة الثانية عشرة إلا خمس دقائق صباحاً", "الساعة 11:55"),
+    # بعد الظهر with no clock time before it is left alone
+    ("نلتقي بعد الظهر", "نلتقي بعد الظهر"),
     # a cardinal hour means what it meant
     ("الساعة ستة مساء", "الساعة 18:00"),
     ("الساعة ثمانية وخمسة عشر", "الساعة 8:15"),
@@ -67,13 +81,13 @@ def test_a_spoken_clock_time_is_written_in_digits(heard, read):
 
 
 @pytest.mark.parametrize("hour", range(24))
-def test_every_time_the_date_parser_speaks_reads_back_to_its_digits(hour):
-    """``nice_time`` is what :func:`normalize_for_tts` says for ``الساعة h:mm``; the
+def test_every_time_chronologia_speaks_reads_back_to_its_digits(hour):
+    """``spoken_time`` is what :func:`normalize_for_tts` says for ``الساعة h:mm``; the
     recognizer side reads every minute of every hour of it back, period word included."""
     for minute in range(60):
         if hour == minute == 0:
             continue  # منتصف الليل, said without الساعة
-        spoken = nice_time(datetime.datetime(2000, 1, 1, hour, minute), "ar", use_24hour=False, use_ampm=True)
+        spoken = spoken_time("ar", hour, minute, clock="12h", style="phrase", period=True)
         assert normalize_asr(spoken, **FLAGS) == f"الساعة {hour}:{minute:02d}", spoken
 
 
@@ -122,6 +136,6 @@ def test_the_clock_is_read_only_with_spoken_numbers_to_digits_and_only_in_arabic
     assert normalize_asr("الساعة الثامنة ونص", spoken_numbers_to_digits=True, lang="fa") == "الساعة الثامنة ونص"
 
 
-def test_the_description_names_the_date_parser_that_reads_the_period_words():
-    assert "; ovos-date-parser " in AsrNorm(spoken_numbers_to_digits=True).describe()
-    assert "ovos-date-parser" not in AsrNorm(fix_asr_errors=True).describe()
+def test_the_description_names_chronologia_that_reads_the_period_words():
+    assert "; chronologia " in AsrNorm(spoken_numbers_to_digits=True).describe()
+    assert "chronologia" not in AsrNorm(fix_asr_errors=True).describe()

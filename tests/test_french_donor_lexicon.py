@@ -1,6 +1,5 @@
 """The bundled French donor lexicon: closed-class words, read from a cited dictionary."""
 import importlib.util
-import re
 from pathlib import Path
 
 import pytest
@@ -69,13 +68,18 @@ def test_a_french_donor_tag_reads_the_french_lexicon(donor, word, adapted):
     assert translit.transliterate(word, "ar-MA", donor=donor) == adapted
 
 
-def test_the_readme_names_exactly_the_entries_the_spec_outranks():
+def test_the_donor_engine_reads_every_entry_as_the_file_gives_it():
     g2p = donor_engine("fr-FR")
-    outranked = {word for word, ipa in _rows("fr-FR.tsv") if g2p.transcribe_word(word) != ipa}
-    assert outranked
-    readme = (DATA / "README.md").read_text(encoding="utf-8")
-    paragraph = next(p for p in readme.split("\n\n") if "outrank any lexicon" in p)
-    assert set(re.findall(r"\*([^*\s]+)\*", paragraph)) == outranked
+    rows = _rows("fr-FR.tsv")
+    assert len(rows) == 217
+    assert [(word, ipa) for word, ipa in rows if g2p.transcribe_word(word) != ipa] == []
+
+
+@pytest.mark.parametrize("word, donor, adapted", [("le", "lə", "la"), ("me", "mə", "ma"), ("hier", "jɛʁ", "jir")])
+def test_a_listed_reading_replaces_the_most_probable_one(word, donor, adapted):
+    """The French MFA dictionary lists lə, mə and jɛʁ after lø, mø and ijɛʁ."""
+    assert dict(_rows("fr-FR.tsv"))[word] == donor
+    assert translit.transliterate(word, "ar-MA", donor="fr-FR") == adapted
 
 
 @pytest.mark.parametrize("word, donor, adapted", [
@@ -100,7 +104,7 @@ def test_the_builder_takes_the_most_probable_reading_and_says_what_it_left_out(t
     builder.CLOSED_CLASSES = {"article": "le l'", "pronoun": "qui dont"}
     written, absent = builder.build(tmp_path / "toy.dict", tmp_path)
     assert (written, absent) == (3, ["dont"])
-    assert (tmp_path / "fr-FR.tsv").read_text(encoding="utf-8") == "l'\tl\nle\tlø\nqui\tki\n"
+    assert (tmp_path / "fr-FR.tsv").read_text(encoding="utf-8") == "l'\tl\nle\tlə\nqui\tki\n"
 
 
 def test_the_builder_takes_the_pre_pausal_form_of_a_final_consonant_and_nothing_else(tmp_path):

@@ -130,15 +130,26 @@ def phoneme_ref_to_ipa(ref: str) -> str:
 
 # ─── gold access (HF parquet, column-projected, cached; never vendored) ───────
 
+def dataset_revision() -> str:
+    """The commit of the dataset that this run reads. Resolved once, then every read names it."""
+    global _REVISION
+    if _REVISION is None:
+        from huggingface_hub import HfApi
+        _REVISION = HfApi().dataset_info(HF_REPO).sha
+    return _REVISION
+
+
+_REVISION = None
+
+
 def _cache_path(split: str) -> str:
     os.makedirs(CACHE_DIR, exist_ok=True)
-    return os.path.join(CACHE_DIR, f"{split}.parquet")
+    return os.path.join(CACHE_DIR, f"{dataset_revision()[:12]}-{split}.parquet")
 
 
 def _remote_files(split: str) -> List[str]:
     from huggingface_hub import HfApi
-    api = HfApi()
-    info = api.dataset_info(HF_REPO)
+    info = HfApi().dataset_info(HF_REPO, revision=dataset_revision())
     files = sorted(
         s.rfilename for s in info.siblings
         if s.rfilename.startswith(f"data/{split}-")
@@ -174,7 +185,7 @@ def load_gold(split: str, limit: int = 0) -> "list[dict]":
         for fname in _remote_files(split):
             print(f"fetching columns {TEXT_COLUMNS} from {HF_REPO}/{fname} …",
                   file=sys.stderr)
-            path = f"datasets/{HF_REPO}/{fname}"
+            path = f"datasets/{HF_REPO}@{dataset_revision()}/{fname}"
             table = pq.read_table(path, filesystem=fs, columns=TEXT_COLUMNS)
             frames.append(table.to_pandas())
             rows_so_far += table.num_rows
@@ -243,6 +254,49 @@ def confusion_pairs(details: "list[dict]", top: int = 20) -> "list[tuple]":
     return counts.most_common(top)
 
 
+#: The two confusion classes that the docs classify as tajwid conventions: gold gemination
+#: at a word junction, and a tanwin that the gold lacks at a waqf sign.
+CONVENTION_TANWIN = {"in", "un", "tan"}
+
+
+def convention_adjusted_per(details: "list[dict]", char_len: int) -> float:
+    """PER after removing the characters of the two convention classes among the top-20 confusions."""
+    errors = sum(d["dist"] for d in details)
+    excluded = sum(c for (g, p), c in confusion_pairs(details)
+                   if (g == "ː" and p not in ("∅", "ː")) or (g == "∅" and p in CONVENTION_TANWIN))
+    return (errors - excluded) / max(char_len, 1)
+
+
+def run_split(split: str, limit: int) -> dict:
+    """Both arms on one split, as the results file stores them."""
+    from arbtok.plugin import ArbtokG2PPlugin
+
+    diac_engine = ArbtokG2PPlugin(lang="ar", diacritize=False, register="full")
+    bare_engine = ArbtokG2PPlugin(lang="ar", diacritize=True, register="full")
+    rows = load_gold(split, limit=limit)
+    diac, diac_details = score(rows, diac_engine.transcribe, undiac=False)
+    bare, _ = score(rows, bare_engine.transcribe, undiac=True)
+    diac["convention_adjusted_per"] = convention_adjusted_per(diac_details, diac["char_len"])
+    return {"split": split, "limit": limit, "n": diac["n"], "diac": diac, "bare": bare,
+            "confusions_diac": confusion_pairs(diac_details)}
+
+
+def write_results(path: str) -> None:
+    """The committed results file: the full dev split and the first 5,000 train rows."""
+    import importlib.metadata
+
+    from arbtok.version import VERSION_STR
+
+    out = {"arbtok_version": VERSION_STR,
+           "orthography2ipa_version": importlib.metadata.version("orthography2ipa"),
+           "dataset": HF_REPO, "dataset_revision": dataset_revision(),
+           "register": "full",
+           "splits": [run_split("dev", 0), run_split("train", 5000)]}
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(out, fh, ensure_ascii=False, indent=1)
+        fh.write("\n")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__,
                                   formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -250,7 +304,13 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=0,
                     help="row cap (default: 0 = full dev; use for train, which is 71k rows)")
     ap.add_argument("--json", default=None)
+    ap.add_argument("--results", default=None,
+                    help="write the committed results file (dev in full, train 5,000 rows) here")
     args = ap.parse_args()
+
+    if args.results:
+        write_results(args.results)
+        return
 
     from arbtok.plugin import ArbtokG2PPlugin
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "arbtok"
-dynamic = ["version", "dependencies"]
+dynamic = ["version"]
 description = "Rule-based Arabic (MSA) text-to-IPA with tashkeel diacritization — an orthography2ipa G2P plugin"
 readme = "README.md"
 license = {text = "Apache-2.0"}
@@ -22,22 +22,34 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 keywords = ["arabic", "ipa", "g2p", "phonemizer", "tashkeel", "diacritization", "tts"]
+dependencies = [
+    "numpy",
+    "onnxruntime",
+    "quebra-frases",
+    # From 0.26.4a1: the release orthography2ipa 7.148.3a2 is tested with, and `macrolanguage_members` for `ar`.
+    "linguatag>=0.26.4a1",
+    # `textnorm` and `util` read number words and speak numbers with it, `colloquial` Hijazi among them. chronologia 0.88.0a1 needs 5.6.0a1.
+    "numtag>=5.6.0a1",
+    # `extract_timespan`, and `spoken_date` and `spoken_time` of `chronologia.spoken`. From 0.88.0a1: the Bosnian dates that `util` speaks.
+    "chronologia>=0.88.0a1",
+    # Floor measured against the Arabic readings that `arbtok.textnorm` fallbacks and tests/test_text2spoken_fallbacks.py pin. From 0.0.2a292: no ovos-number-parser and no ovos-date-parser behind it.
+    "text2spoken[ar]>=0.0.2a292",
+    # `RbnfEngine`, imported directly, exists from 2.0.0.
+    "unicode-rbnf>=2.0.0",
+    # The floor has the sandhi fragments with word-scope rules, the Egyptian article, the glide rules of the ar spec, and the English readings of the code-switched gold. From 12.0.0a2: `packaged_fragments`, and specs that hold no words, so the donor engine takes them from o2i-lexicons. From 12.1.0a2: fragments with the sounds of stems.
+    "orthography2ipa>=12.1.0a2",
+    # The donor engine reads the words that the specs of orthography2ipa do not hold. From 0.15.0a1: contractions, names and inflected forms. From 0.15.1a1: the sounds of stems, for words that no lexicon lists (photobook).
+    "o2i-lexicons>=0.15.1a1",
+    "huggingface_hub",
+    # From 6.1.0a1: the rawi-ensemble `logits`/`decode` contract, the orthography constraints with `letter`, and `threads=1`.
+    "text2tashkeel>=6.1.0a1",
+]
 
 [tool.setuptools.dynamic]
 version = {attr = "arbtok.version.VERSION_STR"}
-dependencies = {file = ["requirements.txt"]}
 
 [project.optional-dependencies]
-test = ["pytest", "pytest-timeout", "jiwer"]
-
-[project.entry-points."orthography2ipa.normalize"]
-arbtok = "arbtok.o2i_plugins:ArbtokDiacritizer"
-
-[project.entry-points."orthography2ipa.rescore"]
-arbtok = "arbtok.o2i_plugins:ArbtokRescorers"
-
-[project.entry-points."orthography2ipa.sandhi"]
-arbtok = "arbtok.o2i_plugins:ArbtokSandhi"
+test = ["pytest", "pytest-timeout", "jiwer", "pandas", "pyarrow", "matplotlib>=3.11.2"]
 
 [project.urls]
 Homepage = "https://github.com/TigreGotico/arbtok"
@@ -47,10 +59,9 @@ Issues = "https://github.com/TigreGotico/arbtok/issues"
 include = ["arbtok*"]
 
 [tool.setuptools.package-data]
-# The stitched rawi ensemble ONNX (+ its vocab) that fusion scores directly,
-# and the hand-authored per-lect closed-class lexicons (Apache-2.0-clean,
+# The hand-authored per-lect closed-class lexicons (Apache-2.0-clean,
 # bundled rather than fetched — see arbtok.dialect_lexicon).
-arbtok = ["models/*.onnx", "models/*.json", "data/phone_plans.json", "data/rank_ordinals.tsv", "data/feminine_counted_nouns.tsv",
+arbtok = ["data/phone_plans.json", "data/rank_ordinals.tsv", "data/feminine_counted_nouns.tsv",
           "data/lexicons/*.tsv",
-          "data/donor_lexicons/*.tsv", "data/tts_lexicons/*.tsv",
+          "data/donor_lexicons/*.tsv", "data/tts_lexicons/*.tsv", "data/loom/*.json", "data/ir/*.json",
           "data/term_lexicons/*.tsv", "data/term_lexicons/*.json"]

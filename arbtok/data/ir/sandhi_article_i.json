@@ -1,0 +1,21 @@
+{
+ "ir_version": 1,
+ "langs": [
+  "apc-LB",
+  "arz-EG"
+ ],
+ "sandhi": [
+  {
+   "scope": "word",
+   "left": "^([ˈˌ]*)[aɑ]",
+   "left_spelling": "^[اٱ][ًٌٍَُِّْٰ]*ل",
+   "left_out": "\\1i"
+  },
+  {
+   "left": "[aeiouɑæəɛɔː]$",
+   "right": "^i",
+   "right_spelling": "^[اٱ][ًٌٍَُِّْٰ]*ل",
+   "right_out": ""
+  }
+ ]
+}

@@ -16,4 +16,21 @@ def test_number_forms_alone_speaks_your_words():
 
 
 def test_without_either_numbers_are_the_literary_spoken_forms():
-    assert "اثنا عشر" in normalize_for_tts("عندي 12 سيارة", "ar-EG", TtsNorm())
+    # سيارة ends in taa' marbuuTa and is feminine (Ryding 2005, p. 121), and twelve before a
+    # feminine noun is اثنتا عشرة (Ryding 2005, pp. 339-345).
+    assert "اثنتا عشرة" in normalize_for_tts("عندي 12 سيارة", "ar-EG", TtsNorm())
+
+
+def test_a_lect_the_parser_does_not_serve_reads_the_literary_numbers():
+    """numtag has no words for Hassaniya, ``mey``. A lect
+    with no words of its own keeps the literary ones, as ``dialect_numbers`` documents."""
+    config = TtsNorm(dialect_numbers=True, spoken_forms=False, canonical_unicode=False)
+    for lang in ("mey-MR", "mey"):
+        assert normalize_for_tts("عندي 4 كتب و 13 قلم", lang, config) == "عندي أربعة كتب و ثلاثة عشر قلم"
+
+
+def test_numtag_names_the_lects_with_words_of_their_own():
+    from arbtok.textnorm import _number_lang
+    config = TtsNorm(dialect_numbers=True)
+    assert [_number_lang(tag, config) for tag in ("ar-EG", "ar-SA", "ar-IQ", "ar")] == \
+        ["arz", "ars", "ar", "ar"]
