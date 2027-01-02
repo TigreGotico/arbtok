@@ -11,9 +11,6 @@ Pipeline field   what arbtok contributes
                  Unicode (:func:`arbtok.textnorm.normalize_for_tts`)
 ``mark``         restore the tashkeel the writing omits, under the lattice's
                  guard — the model proposes, the lattice disposes
-``rescore``      the Arabic morpho-phonology no grapheme table can express:
-                 sun-letter assimilation, hamzat al-waṣl, the consonantal
-                 glide
 ``fragments``    what happens BETWEEN words: idghām/iqlāb, the pause that
                  removes a case ending, waṣl. Plain data, not a hook:
                  ``data/ir/sandhi_*.json`` (docs/sandhi-fragments.md)
@@ -43,14 +40,13 @@ import functools
 import json
 import unicodedata
 from pathlib import Path
-from typing import TYPE_CHECKING, List, Sequence
+from typing import TYPE_CHECKING, List
 
 if TYPE_CHECKING:
     from orthography2ipa import Pipeline
 
 __all__ = [
     "ArbtokDiacritizer",
-    "ArbtokRescorers",
     "pipeline",
 ]
 
@@ -124,22 +120,6 @@ class ArbtokDiacritizer:
         return _arabic_codes()
 
 
-class ArbtokRescorers:
-    """The Arabic morpho-phonology the shared grapheme table cannot express.
-
-    The ``ar`` spec holds every such rule, so the chain is empty.
-    """
-
-    def rescorers(self, lang: str) -> Sequence:
-        from arbtok.lattice import DEFAULT_RESCORERS
-
-        return list(DEFAULT_RESCORERS)
-
-    @property
-    def language_codes(self) -> List[str]:
-        return _arabic_codes()
-
-
 def _base(text: str) -> str:
     """*text* in NFD, without its combining marks: what orthography2ipa compares."""
     return "".join(ch for ch in unicodedata.normalize("NFD", text)
@@ -187,8 +167,7 @@ def pipeline(lang: str = "ar", path: str = "lattice") -> "Pipeline":
 
     ``expand`` is :func:`arbtok.textnorm.normalize_for_tts`. ``mark`` restores the
     tashkeel through :class:`ArbtokDiacritizer` and keeps the written letters, as
-    the ``mark`` contract requires. ``rescore`` carries arbtok's morpho-phonology
-    and ``fragments`` carry its cross-word rules as IR data::
+    the ``mark`` contract requires. ``fragments`` carry its cross-word rules as IR data::
 
         G2P("ar", pipeline=pipeline("ar")).transcribe("كتب")
     """
@@ -208,6 +187,5 @@ def pipeline(lang: str = "ar", path: str = "lattice") -> "Pipeline":
     return Pipeline(
         expand=functools.partial(normalize_for_tts, lang=lang),
         mark=mark,
-        rescore=tuple(ArbtokRescorers().rescorers(lang)),
         fragments=sandhi_fragments(),
     )

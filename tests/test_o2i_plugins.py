@@ -111,5 +111,5 @@ def test_pipeline_mark_keeps_the_written_letters(monkeypatch):
     monkeypatch.setattr(ArbtokDiacritizer, "normalize",
                         lambda self, text, lang: "هَذِهِ مَدْرَسَةٌ")
     assert (G2P("ar", pipeline=pipeline("ar")).transcribe("هذه مدرسه")
-            == G2P("ar", pipeline=Pipeline(fragments=pipeline("ar").fragments, rescore=pipeline("ar").rescore,
+            == G2P("ar", pipeline=Pipeline(fragments=pipeline("ar").fragments,
                                            expand=pipeline("ar").expand)).transcribe("هَذِهِ مَدْرَسَهٌ"))

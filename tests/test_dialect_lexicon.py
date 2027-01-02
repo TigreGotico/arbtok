@@ -5,8 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from orthography2ipa import get
-from orthography2ipa import PhonetokTokenizer, TokenKind
+from orthography2ipa import G2P
 
 from arbtok.diacritize import LatticeDiacritizer, _skeleton_is_preserved
 from arbtok.dialect_lexicon import (
@@ -153,17 +152,15 @@ class TestBundledData(unittest.TestCase):
 
     def test_every_entry_marks_its_key_and_is_licensed(self):
         for lect in available_lects():
-            spec = get(lect)
-            tokenizer = PhonetokTokenizer(spec)
+            engine = G2P(lect)
             entries = parse(lexicon_file(lect).read_text(encoding="utf-8"))
             self.assertTrue(entries, f"{lect} lexicon is empty")
             for key, voc in entries.items():
                 self.assertTrue(
                     _skeleton_is_preserved(key, normalize_unicode(voc)),
                     f"{lect}: {voc!r} does not spell its key {key!r}")
-                tokens = tokenizer.tokenize(normalize_unicode(voc))
-                self.assertTrue(
-                    all(t.kind is not TokenKind.UNKNOWN for t in tokens),
+                self.assertFalse(
+                    engine.unmapped(normalize_unicode(voc)),
                     f"{lect}: {voc!r} is not licensed by its own spec")
 
 

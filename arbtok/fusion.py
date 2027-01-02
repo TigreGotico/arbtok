@@ -54,7 +54,6 @@ from typing import List, Optional, Tuple
 import numpy as np
 
 from orthography2ipa import get, underdetermined_positions
-from orthography2ipa import PhonetokTokenizer, TokenKind
 
 from arbtok.dialects import DEFAULT_LANG
 from arbtok.diacritize import (
@@ -63,7 +62,7 @@ from arbtok.diacritize import (
 )
 from arbtok.dialect_lexicon import DialectLexicon
 from arbtok.lexicon import AMBIGUOUS_SHARE, DEFAULT_LEXICON, StemLexicon
-from arbtok.lattice import word_lattice
+from arbtok.lattice import g2p, word_lattice
 from arbtok.nisba import restore_nisba
 from arbtok.tokenizer import normalize_unicode
 from arbtok.waqf import pausal
@@ -151,7 +150,6 @@ class FusionDiacritizer:
         self.lattice_weight = lattice_weight
         self._diacritizer = None
         self._spec = get(lang)
-        self._tokenizer = PhonetokTokenizer(self._spec)
         self.lexicon = StemLexicon(lexicon, ambiguous_share) if lexicon else None
         self._dialect_lexicon_on = dialect_lexicon
         #: The length of the sentence being read, in words that carry an Arabic letter,
@@ -182,11 +180,7 @@ class FusionDiacritizer:
         return self._diacritizer
 
     def _is_licensed(self, word: str) -> bool:
-        try:
-            tokens = self._tokenizer.tokenize(normalize_unicode(word))
-        except Exception:
-            return False
-        return all(t.kind is not TokenKind.UNKNOWN for t in tokens)
+        return not g2p(self.lang).unmapped(normalize_unicode(word))
 
     def _lattice_cost(self, word: str) -> float:
         """Total lowest-cost-candidate cost of *word* on the variety lattice —

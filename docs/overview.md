@@ -67,9 +67,8 @@ table is the benchmark that measures arbtok. See
 ## The lattice underneath
 
 Word phonology rests on the **orthography2ipa shared lattice**. The
-language-agnostic grapheme tokenizer (`PhonetokTokenizer`) runs over the
-grapheme table of the `ar` spec and produces a candidate lattice for each
-position. The `ar` engine handles the segment-local phonology natively:
+language-agnostic engine (`G2P`) reads the word with the grapheme table of the
+`ar` spec and produces a candidate lattice for each position. The `ar` engine handles the segment-local phonology natively:
 
 - gemination (shadda), glides included.
 - lam-alif and presentation ligatures.
@@ -93,8 +92,7 @@ print(Sentence("يَ").ipa)       # ˈja
 The `ar` spec of orthography2ipa holds the Arabic rules of the lattice: the
 sun-letter assimilation of the definite article and the consonantal glides (a
 yāʾ or wāw before a vowel, or before its own geminate, is a consonant and not
-vowel length). arbtok adds no lattice rescorer of its own, so `DEFAULT_RESCORERS`
-in `arbtok/lattice.py` is empty.
+vowel length). arbtok adds no lattice rescorer of its own.
 
 A word-initial alif keeps its glottal stop. Bare script does not show whether
 the alif is hamzat al-waṣl or hamzat al-qaṭʿ, and waṣl elides only after a

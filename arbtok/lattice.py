@@ -1,27 +1,20 @@
 """Arabic word phonology on the orthography2ipa shared lattice.
 
-arbtok reads a word with orthography2ipa's grapheme tokenizer
-(:class:`~orthography2ipa.phonetok.PhonetokTokenizer`) and the variety's spec,
-then rescores the per-position lattice
-(:meth:`~orthography2ipa.phonetok.PhonetokTokenizer.ipa_lattice`) for what the
-shared ``ar`` table cannot express. The ``ar`` spec holds every such rule, so
-the chain of arbtok rescorers is empty and the rescorer compiled from the
-spec's allophone rules is the only one that runs. A word-initial alif keeps the
-glottal onset the spec gives it: bare script does not show whether the alif is hamzat al-waṣl or
-hamzat al-qaṭʿ, and waṣl elides only after a preceding vowel (Wright I §18-19).
+arbtok reads a word on the lattice of :class:`~orthography2ipa.G2P`, which
+applies the variety's allophone rules. A word-initial alif keeps the glottal
+onset the spec gives it: bare script does not show whether the alif is hamzat
+al-waṣl or hamzat al-qaṭʿ, and waṣl elides only after a preceding vowel (Wright I
+§18-19).
 Cross-word sandhi (clitic joining, waṣl elision, idghām, pausal forms) is in
 :mod:`arbtok.sandhi`.
 """
 from __future__ import annotations
 
 import unicodedata
-from typing import Dict, List, Sequence, Tuple
+from functools import lru_cache
+from typing import List
 
-from orthography2ipa import get
-from orthography2ipa import compile_allophone_rescorer
-from orthography2ipa import is_cliticless
-from orthography2ipa import Candidate, PhonetokTokenizer, SegmentSlot, expand_arabic_gemination
-from orthography2ipa import LatticeRescorer, RescoreContext
+from orthography2ipa import G2P, SegmentSlot, expand_arabic_gemination, get, is_cliticless
 
 from arbtok.constants import (
     ALIF,
@@ -45,51 +38,30 @@ _SHORT_HARAKAT = {FATHA, DAMMA, KASRA}
 _HARAKAT = _SHORT_HARAKAT | {"ً", "ٌ", "ٍ", "ْ"}
 
 
-# Rescorer pipeline.
-DEFAULT_RESCORERS: List[LatticeRescorer] = []
-
 #: The spec code used when a caller names no variety.
 DEFAULT_LANG = "ar"
 
-#: One tokenizer + rescorer chain per orthography2ipa spec code.
-_ENGINES: Dict[str, Tuple[PhonetokTokenizer, List[LatticeRescorer]]] = {}
 
-
-def _engine(lang: str) -> Tuple[PhonetokTokenizer, List[LatticeRescorer]]:
-    """The cached tokenizer and rescorer chain for a spec code.
-
-    arbtok's structural rescorers decide which segment a slot is; the rescorer
-    compiled from the spec's ``allophone_rules`` runs last, because it realizes
-    those segments in context (emphatic backing, Najdi affrication).
-    """
-    engine = _ENGINES.get(lang)
-    if engine is None:
-        spec = get(lang)
-        rescorers = list(DEFAULT_RESCORERS)
-        allophones = compile_allophone_rescorer(spec.allophone_rules)
-        if allophones is not None:
-            rescorers.append(allophones)
-        engine = (PhonetokTokenizer(spec), rescorers)
-        _ENGINES[lang] = engine
-    return engine
+@lru_cache(maxsize=None)
+def g2p(lang: str) -> G2P:
+    """The cached orthography2ipa engine of a spec code."""
+    return G2P(lang)
 
 
 def word_lattice(word: str, lang: str = DEFAULT_LANG) -> List[SegmentSlot]:
-    """Return the rescored shared lattice for a single diacritized *word*.
+    """Return the lattice of a single diacritized *word*.
 
     *lang* is an orthography2ipa spec code — ``ar`` (MSA), ``ar-SA-x-najd``,
     ``ar-SA-x-hejaz``, ``ar-EG``, … — and selects both the grapheme table
     and the allophone rules the variety declares.
     """
-    text = normalize_unicode(word)
-    tokenizer, rescorers = _engine(lang)
-    return tokenizer.ipa_lattice(text, rescorer=rescorers)
+    return g2p(lang).ipa_lattice(normalize_unicode(word), stress_context=False)
 
 
 def word_ipa(word: str, lang: str = DEFAULT_LANG, stress: bool = True) -> str:
-    """Transcribe one diacritized *word* via the shared lattice + rescorers.
+    """Transcribe one diacritized *word* via the shared lattice.
 
-    Concatenates the best (lowest-cost) candidate of each rescored slot.
+    Concatenates the best (lowest-cost) candidate of each slot.
     Input must be diacritized (tashkeel) — the same contract the ar spec
     and arbtok share. *lang* selects the variety; see :func:`word_lattice`.
 

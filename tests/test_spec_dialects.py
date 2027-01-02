@@ -1,9 +1,7 @@
 """Varieties are read from their orthography2ipa specs, not a zone table.
 
-The word lattice takes a spec code (``ar-SA-x-najd``, ``ar-EG``, …) and builds
-its rescorer chain from that spec: arbtok's structural rescorers, then the
-rescorer compiled from the spec's own ``allophone_rules``. So a variety's
-declared phonology — Najdi affrication and gahawa epenthesis, Hejazi
+The word lattice takes a spec code (``ar-SA-x-najd``, ``ar-EG``, …) and applies
+the spec's own ``allophone_rules``. So a variety's declared phonology — Najdi affrication and gahawa epenthesis, Hejazi
 monophthongization, the qāf reflexes, emphatic spreading — actually fires,
 where the five-zone table could only swap consonants and bucketed all of Saudi
 into Gulf.

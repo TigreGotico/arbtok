@@ -1,28 +1,16 @@
 """Tests for the orthography2ipa shared-lattice Arabic word engine.
 
-Exercises :mod:`arbtok.lattice` — the shared
-:class:`~orthography2ipa.phonetok.PhonetokTokenizer` over the ``ar`` spec
-with an empty arbtok rescorer chain: the spec holds the rules, among them
-sun-letter assimilation (idghām ash-shamsiyya) with a moon-letter control.
+Exercises :mod:`arbtok.lattice` — the lattice of
+:class:`~orthography2ipa.G2P` over the ``ar`` spec: the spec holds the rules,
+among them sun-letter assimilation (idghām ash-shamsiyya) with a moon-letter control.
 """
 import pytest
 
-from orthography2ipa import get
-from orthography2ipa import PhonetokTokenizer
-
 from arbtok.constants import SUN_LETTERS
 from arbtok.lattice import (
-    DEFAULT_RESCORERS,
     word_ipa,
     word_lattice,
 )
-
-
-def test_builds_on_shared_tokenizer():
-    """The engine consumes orthography2ipa's tokenizer and ar spec."""
-    tok = PhonetokTokenizer(get("ar"))
-    assert tok.tokenize("كِتَاب")  # spec loads and tokenises Arabic
-    assert DEFAULT_RESCORERS == []
 
 
 # ─── Sun-letter assimilation (the flagship) ──────────────────────────────
