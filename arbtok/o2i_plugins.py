@@ -34,10 +34,7 @@ caller asks for it, in code, where anyone reading the call site can see that a
 model is putting the vowels in.
 
 The classes are plain objects that :func:`pipeline` passes to the
-:class:`~orthography2ipa.Pipeline` fields. The named entry points
-(``plugins={"normalize": "arbtok"}``) still resolve to them until orthography2ipa
-8.0.0 removes ``plugins=``. That resolver reads ``normalize``, ``rescorers``,
-``apply``, ``language_codes`` and ``priority``, and checks no base class.
+:class:`~orthography2ipa.Pipeline` fields.
 """
 
 from __future__ import annotations
@@ -130,13 +127,8 @@ class ArbtokDiacritizer:
 class ArbtokRescorers:
     """The Arabic morpho-phonology the shared grapheme table cannot express.
 
-    The ``ar`` spec holds every such rule, so the chain is empty. The entry
-    point stays so that the ``rescore`` step of the pipeline keeps its name.
+    The ``ar`` spec holds every such rule, so the chain is empty.
     """
-
-    #: orthography2ipa's ``who_answers`` and ``get_rescorers`` sort the entry-point
-    #: rescorers by this value. 50 is the default of its ``RescorerPlugin``.
-    priority = 50
 
     def rescorers(self, lang: str) -> Sequence:
         from arbtok.lattice import DEFAULT_RESCORERS

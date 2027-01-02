@@ -21,7 +21,7 @@ distribution carries. The package root also re-exports `Lect`, `spec_for_lang`, 
 The primary entry point, the full engine, including automatic diacritization,
 dialects, loanword nativization, and Arabizi.
 
-### `ArbtokG2PPlugin(lang="ar", diacritize=True, stress=True, lexicon=..., dialect_lexicon=True, nativize=True, arabizi=True, pausal=None, register="pausal", fusion=True)`
+### `ArbtokG2PPlugin(lang="ar", diacritize=True, stress=True, lexicon=..., dialect_lexicon=True, nativize=True, arabizi=True, pausal=None, register="pausal", fusion=True, donor_lexicons=None)`
 
 Constructs an Arabic G2P engine. Every argument is a policy switch:
 
@@ -37,6 +37,7 @@ Constructs an Arabic G2P engine. Every argument is a policy switch:
 | `register` | `"pausal"` | The waqf policy by name: `"pausal"` (the TTS register, Wright II §§224–226. Ryding 2005 §2.4) or `"full"` (continuous full-iʿrāb passthrough: waqf reductions disabled, every written ending read out, recitation/pedagogy, and MSA gold that keeps its iʿrāb). MSA/Classical only. A dialect lect has no iʿrāb to drop under either value. |
 | `pausal` | `None` | The same switch as an explicit boolean (`True` = pausal, `False` = full). Wins over `register` when passed. |
 | `fusion` | `True` | Score the diacritizer distribution under dialect licensing (see [rawi-fusion.md](rawi-fusion.md)). `False` for the plain generator. |
+| `donor_lexicons` | `None` | Your own lexicons for loanwords, `{donor code: {word: ipa}}` with lowercase NFC words. Each one takes the place of the bundled lexicon of its donor. |
 
 ```python
 from arbtok.plugin import ArbtokG2PPlugin
@@ -66,6 +67,14 @@ offline or cannot be reached raises its subclass `arbtok.ModelUnavailableError`,
 which is also a `ValueError` and names the dataset and the file. Pass
 `lexicon=None` to run with no stem lexicon and no network. The bundled `ar.tsv`
 and `arb.tsv` lexicons still apply; `dialect_lexicon=False` turns them off.
+
+## Loanwords with your own lexicon
+
+`arbtok.translit.transliterate(word, lang, donor=None, strict=False, donor_lexicons=None)`
+reads a foreign-script word in the phonology of `lang`.
+`arbtok.donor_lexicon.donor_engine(code="en-GB", donor_lexicons=None)` gives the
+engine that reads a donor word. Both take the same `donor_lexicons` map as the
+plugin ([dialects.md](dialects.md#the-maghreb-borrows-from-french)).
 
 ## `arbtok.tokenizer`
 
@@ -334,8 +343,6 @@ The `mark` step. `path` selects the generator: `"lattice"` (the default) or
 argument only, and no environment variable changes it. The measurement behind the
 default is in [dialects.md](dialects.md#which-generator-answers-a-word-nobody-has-written-down).
 `normalize(text, lang)` returns *text* with the tashkeel restored.
-
-arbtok also registers the two classes as the entry points `orthography2ipa.normalize` and `orthography2ipa.rescore`, under the name `arbtok`. They serve `G2P(lang, plugins={"normalize": "arbtok"})`, which orthography2ipa deprecates. The entry points go when orthography2ipa 8.0.0 removes `plugins=`.
 
 ## Where next
 

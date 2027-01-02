@@ -239,8 +239,21 @@ transliterate("dix", "ar-MA", donor="fr-FR")     # 'dis'    (spelling alone: 'di
 It covers articles, prepositions, conjunctions, pronouns, determiners, negation,
 common adverbs, discourse words, the conversational forms of nine verbs and the
 numbers; open-class words are still read by rule. Its source and its limits are in
-`arbtok/data/donor_lexicons/README.md`. A lexicon you register for `fr-FR` yourself
-takes its place.
+`arbtok/data/donor_lexicons/README.md`.
+
+Your own lexicon for a donor takes the place of the bundled one. Pass
+`donor_lexicons`, a map from a donor code to `{word: ipa}`, with lowercase NFC
+words:
+
+```python
+own = {"en-GB": {"cello": "ˈtɛst"}}
+transliterate("cello", "ar")                       # 'ʃiluː'
+transliterate("cello", "ar", donor_lexicons=own)   # 'tist'
+```
+
+`ArbtokG2PPlugin(donor_lexicons=own)` does the same for the plugin. A donor in the
+map is read from your lexicon and the rules only: arbtok adds no bundled lexicon
+and nothing from `o2i-lexicons` for it.
 
 A word that no bundled donor lexicon has comes from `o2i-lexicons`, when that package has a
 lexicon for the donor language: English contractions (*don't*), names and inflected forms, or

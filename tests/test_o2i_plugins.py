@@ -7,16 +7,10 @@ them locked inside one package.
 Passed in a Pipeline, they let plain orthography2ipa transcribe UNDIACRITIZED
 Arabic — which it cannot do alone, and by design: its input contract is diacritized
 text and it ships no weights.
-
-The expected strings are what the named entry points
-(``plugins={"normalize": "arbtok"}``) give for the same input.
 """
-import subprocess
-import sys
-
 import pytest
 
-from orthography2ipa import G2P, Pipeline, who_answers
+from orthography2ipa import G2P, Pipeline
 
 from arbtok.o2i_plugins import _keep_letters, pipeline, sandhi_fragments
 
@@ -119,30 +113,3 @@ def test_pipeline_mark_keeps_the_written_letters(monkeypatch):
     assert (G2P("ar", pipeline=pipeline("ar")).transcribe("هذه مدرسه")
             == G2P("ar", pipeline=Pipeline(fragments=pipeline("ar").fragments, rescore=pipeline("ar").rescore,
                                            expand=pipeline("ar").expand)).transcribe("هَذِهِ مَدْرَسَهٌ"))
-
-
-# ─── the named entry points, until orthography2ipa 8.0.0 ────────────────
-
-def test_the_entry_points_still_answer_plugins():
-    """``plugins=`` warns and still runs arbtok until orthography2ipa 8.0.0, and the
-    resolver checks no base class."""
-    with pytest.warns(DeprecationWarning, match="plugins="):
-        g2p = G2P("ar", plugins={"normalize": "arbtok"})
-    assert g2p.transcribe("كتب") == "ˈkatab"
-    assert who_answers("ar")["rescore"] == [
-        "arbtok.o2i_plugins.ArbtokRescorers (priority 50)"]
-
-
-def test_the_steps_run_without_the_stage_base_classes():
-    """orthography2ipa 8.0.0 removes ``NormalizePlugin`` and ``RescorerPlugin``.
-    With both names gone, the module imports and its pipeline transcribes."""
-    code = (
-        "import orthography2ipa.plugins as p, orthography2ipa.rescorer_plugin as r\n"
-        "del p.NormalizePlugin, r.RescorerPlugin\n"
-        "from orthography2ipa import G2P\n"
-        "from arbtok.o2i_plugins import pipeline\n"
-        "print(G2P('ar', pipeline=pipeline('ar')).transcribe('كتب'))\n"
-    )
-    run = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
-    assert run.returncode == 0, run.stderr
-    assert run.stdout.strip() == "ˈkatab"
