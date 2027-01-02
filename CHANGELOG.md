@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a78](https://github.com/TigreGotico/arbtok/tree/0.0.3a78) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a77...0.0.3a78)
+
+**Merged pull requests:**
+
+- refactor!: take a caller's donor lexicon as an argument [\#520](https://github.com/TigreGotico/arbtok/pull/520) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a77](https://github.com/TigreGotico/arbtok/tree/0.0.3a77) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a76...0.0.3a77)
@@ -390,10 +398,6 @@
 ## [0.0.3a28](https://github.com/TigreGotico/arbtok/tree/0.0.3a28) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/arbtok/compare/0.0.3a27...0.0.3a28)
-
-**Merged pull requests:**
-
-- test: strict xfails fail only on their assertion [\#399](https://github.com/TigreGotico/arbtok/pull/399) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.3a27](https://github.com/TigreGotico/arbtok/tree/0.0.3a27) (2026-11-26)
 
