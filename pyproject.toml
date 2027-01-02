@@ -51,12 +51,6 @@ version = {attr = "arbtok.version.VERSION_STR"}
 [project.optional-dependencies]
 test = ["pytest", "pytest-timeout", "jiwer", "pandas", "pyarrow", "matplotlib>=3.11.2"]
 
-[project.entry-points."orthography2ipa.normalize"]
-arbtok = "arbtok.o2i_plugins:ArbtokDiacritizer"
-
-[project.entry-points."orthography2ipa.rescore"]
-arbtok = "arbtok.o2i_plugins:ArbtokRescorers"
-
 [project.urls]
 Homepage = "https://github.com/TigreGotico/arbtok"
 Issues = "https://github.com/TigreGotico/arbtok/issues"

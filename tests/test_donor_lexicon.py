@@ -1,5 +1,4 @@
 """The bundled English donor lexicon and the engine that holds it."""
-import warnings
 from pathlib import Path
 
 import pytest
@@ -9,6 +8,7 @@ from orthography2ipa import G2P, load_lexicon
 
 from arbtok import donor_lexicon as dl
 from arbtok.donor_lexicon import BUNDLED_DONOR, bundled_path, donor_engine
+from arbtok.plugin import ArbtokG2PPlugin
 from arbtok.translit import transliterate
 
 DATA = Path(dl.__file__).parent / "data" / "donor_lexicons"
@@ -21,18 +21,6 @@ def _entry(name, word):
         if key == word:
             return ipa
     raise KeyError(word)
-
-
-@pytest.fixture
-def process_lexicons():
-    """Clear the deprecated process-wide registry before and after a test that sets it."""
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", DeprecationWarning)
-        o2i.clear_lexicons()
-    yield
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", DeprecationWarning)
-        o2i.clear_lexicons()
 
 
 @pytest.fixture
@@ -119,14 +107,24 @@ def test_a_code_that_names_a_spec_only_by_guessing_finds_no_lexicon():
     assert donor_engine("en-GB.sources").pipeline.lexicon is None
 
 
-def test_a_callers_own_lexicon_wins(tmp_path, process_lexicons):
-    """A caller who set a process-wide English lexicon keeps it."""
-    mine = tmp_path / "en-GB.tsv"
-    mine.write_text("cello\tˈtɛst\n", encoding="utf-8")
-    with pytest.warns(DeprecationWarning):
-        o2i.register_lexicon(BUNDLED_DONOR, str(mine))
-    assert donor_engine().pipeline.lexicon is None
-    assert transliterate("cello", "ar") == "tist"
+OWN = {BUNDLED_DONOR: {"cello": "ˈtɛst"}}
+
+
+def test_a_callers_own_lexicon_wins():
+    """A caller's English lexicon is read in place of the bundled one, by the
+    engine, the function and the plugin."""
+    assert donor_engine(donor_lexicons=OWN).pipeline.lexicon == OWN[BUNDLED_DONOR]
+    assert donor_engine("en", {"en": OWN[BUNDLED_DONOR]}).pipeline.lexicon == OWN[BUNDLED_DONOR]
+    assert transliterate("cello", "ar", donor_lexicons=OWN) == "tist"
+    assert ArbtokG2PPlugin(donor_lexicons=OWN).transcribe_word("cello") == "tist"
+    assert ArbtokG2PPlugin(donor_lexicons=OWN).transcribe("cello") == "tist"
+
+
+def test_a_callers_lexicon_does_not_stay_for_the_next_call():
+    """misaki gb_gold reads cello [tʃˈɛləʊ]."""
+    assert transliterate("cello", "ar", donor_lexicons=OWN) == "tist"
+    assert donor_engine().transcribe_word("cello") == _entry("en-GB.tsv", "cello")
+    assert transliterate("cello", "ar") == "ʃiluː"
 
 
 @pytest.mark.parametrize("word, reading", [

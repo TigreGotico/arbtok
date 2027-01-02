@@ -15,7 +15,7 @@
   words read as Arabizi or as loanwords.
 """
 import re
-from typing import List, Optional
+from typing import List, Mapping, Optional
 
 from orthography2ipa import WordContext
 
@@ -44,11 +44,12 @@ _MIXED_RUN = re.compile(
 PUNCT_STRIP = ".,;:!?()[]\"'،؛؟"
 
 
-def _donor_knows(tok: str) -> bool:
+def _donor_knows(tok: str, donor_lexicons) -> bool:
     """Whether the donor lexicon reads *tok*, rather than handing its letters back:
     `ok` comes out ˌəʊkˈeɪ and `bmw` comes out ˈbmw."""
     try:
-        got = donor_engine(DONOR_LANG).transcribe_word(tok.lower()) or ""
+        engine = donor_engine(DONOR_LANG, donor_lexicons)
+        got = engine.transcribe_word(tok.lower()) or ""
         # Fold the IPA symbols that only look like their ASCII letter: `gps` comes
         # back as ɡps with a script g (U+0261).
         bare = "".join(_LOOKALIKE.get(c, c) for c in got if c not in "ˈˌ")
@@ -57,13 +58,13 @@ def _donor_knows(tok: str) -> bool:
         return False
 
 
-def _spelled_out(tok: str) -> bool:
+def _spelled_out(tok: str, donor_lexicons) -> bool:
     """An all-caps Latin run the donor does not know is a spelling, BMW."""
     return (tok.isascii() and tok.isalpha() and tok.isupper() and len(tok) > 1
-            and not _donor_knows(tok))
+            and not _donor_knows(tok, donor_lexicons))
 
 
-def _runs(tok: str) -> list[str]:
+def _runs(tok: str, donor_lexicons) -> list[str]:
     """*tok* split into the parts that take different paths.
 
     First at the script boundary: a mixed token such as الـcharger must not reach
@@ -78,7 +79,8 @@ def _runs(tok: str) -> list[str]:
         else:
             pieces = [m.group(0) for m in _MIXED_RUN.finditer(run)] or [run]
             for piece in pieces:
-                out.extend(list(piece) if _spelled_out(piece) else [piece])
+                out.extend(list(piece) if _spelled_out(piece, donor_lexicons)
+                           else [piece])
     return out or [tok]
 
 
@@ -107,7 +109,9 @@ class ArbtokG2PPlugin:
                  arabizi: bool = True,
                  pausal: Optional[bool] = None,
                  register: str = "pausal",
-                 fusion: bool = True) -> None:
+                 fusion: bool = True,
+                 donor_lexicons: Optional[Mapping[str, Mapping[str, str]]] = None,
+                 ) -> None:
         self._diacritizer = None
         self._diacritizer_failed = False
         #: Restore tashkeel by scoring the ensemble's licensed readings
@@ -131,6 +135,9 @@ class ArbtokG2PPlugin:
         #: Read a Latin-script run as a loanword nativised into the lect's phonology
         #: (:mod:`arbtok.translit`). ``False`` leaves the run untranscribed.
         self.nativize = nativize
+        #: Donor code -> ``{word: ipa}``, read in place of the bundled donor lexicon
+        #: (:func:`arbtok.donor_lexicon.donor_engine`).
+        self.donor_lexicons = donor_lexicons
         #: Read a Latin-script run written in Arabizi (``7abibi`` = حبيبي) as Arabic,
         #: through an unpointed skeleton (:mod:`arbtok.arabizi`). A run counts as
         #: Arabizi only when it carries a digit-guttural or the caller says so, so
@@ -250,7 +257,7 @@ class ArbtokG2PPlugin:
                                       pausal=self.pausal, preceding=guest_before).ipa)
                 buffer.clear()
 
-        for token in [r for t in text.split() for r in _runs(t)]:
+        for token in [r for t in text.split() for r in _runs(t, self.donor_lexicons)]:
             if is_latin(token):
                 if arabizi_mode:
                     buffer.append(to_arabic_skeleton(token))
@@ -259,7 +266,8 @@ class ArbtokG2PPlugin:
                 if not self.nativize:
                     parts.append(token)
                     continue
-                guest = transliterate(token.strip(PUNCT_STRIP), self.lang)
+                guest = transliterate(token.strip(PUNCT_STRIP), self.lang,
+                                      donor_lexicons=self.donor_lexicons)
                 if guest:
                     parts.append(guest)
                 # Punctuation after the loanword is a pause: the next article starts an utterance.
@@ -276,7 +284,7 @@ class ArbtokG2PPlugin:
         if is_latin(word):
             if not self.nativize:
                 return word
-            return transliterate(word, lang) or ""
+            return transliterate(word, lang, donor_lexicons=self.donor_lexicons) or ""
         if context is None or (context.prev_word is None
                                and context.next_word is None):
             # The lattice reads an isolated word, except a lexical exception and a

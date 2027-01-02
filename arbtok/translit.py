@@ -116,7 +116,7 @@ from __future__ import annotations
 import functools
 import re
 import unicodedata
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 
 from orthography2ipa import G2P
 from orthography2ipa import segment_distance
@@ -663,6 +663,7 @@ def nativize(donor_ipa: str, lang: str, donor: str = DONOR_LANG) -> str:
 
 def transliterate(
     word: str, lang: str, donor: Optional[str] = None, strict: bool = False,
+    donor_lexicons: Optional[Mapping[str, Mapping[str, str]]] = None,
 ) -> Optional[str]:
     """Read a foreign-script *word* as a speaker of *lang* would say it.
 
@@ -685,6 +686,9 @@ def transliterate(
     ``strict=True`` restores the refusal contract for linguistic callers:
     ``None`` when the adapted form would need a phoneme *lang* does not declare,
     because for analysis a symbol with no embedding is not a pronunciation.
+
+    *donor_lexicons* replaces the bundled lexicon of each donor it names
+    (:func:`arbtok.donor_lexicon.donor_engine`).
     """
     if donor is None:
         script = guest_script(word)
@@ -698,7 +702,7 @@ def transliterate(
         return settled
     # The donor's own lexicon, if this package ships one for it (arbtok.donor_lexicon).
     try:
-        donor_ipa = donor_engine(donor).transcribe_word(word)
+        donor_ipa = donor_engine(donor, donor_lexicons).transcribe_word(word)
     except Exception:
         return None
     if not donor_ipa:
