@@ -131,9 +131,7 @@ class ArbtokRescorers:
     """
 
     def rescorers(self, lang: str) -> Sequence:
-        from arbtok.lattice import DEFAULT_RESCORERS
-
-        return list(DEFAULT_RESCORERS)
+        return []
 
     @property
     def language_codes(self) -> List[str]:

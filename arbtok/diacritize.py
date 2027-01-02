@@ -34,9 +34,9 @@ from dataclasses import dataclass
 from typing import List, Optional, Sequence
 
 from orthography2ipa import get, underdetermined_positions
-from orthography2ipa import PhonetokTokenizer, TokenKind
 
 from arbtok.dialect_lexicon import DialectLexicon
+from arbtok.lattice import g2p
 from arbtok.lexicon import DEFAULT_LEXICON, StemLexicon
 from arbtok.nisba import restore_nisba
 from arbtok.dialects import DEFAULT_LANG
@@ -288,7 +288,6 @@ class LatticeDiacritizer:
         self.waqf = waqf
         self._diacritizer = None
         self._spec = get(lang)
-        self._tokenizer = PhonetokTokenizer(self._spec)
         self.lexicon = StemLexicon(lexicon) if lexicon else None
         #: The lect's closed-class lexicon, consulted as a hard prior *before*
         #: the stem lexicon and the model — the function words a dialect spells
@@ -362,11 +361,7 @@ class LatticeDiacritizer:
 
     def _is_licensed(self, word: str) -> bool:
         """True when every part of *word* maps to a grapheme the spec declares."""
-        try:
-            tokens = self._tokenizer.tokenize(normalize_unicode(word))
-        except Exception:
-            return False
-        return all(t.kind is not TokenKind.UNKNOWN for t in tokens)
+        return not g2p(self.lang).unmapped(normalize_unicode(word))
 
     def diacritize_word(self, word: str) -> str:
         """Return *word* diacritized, or unchanged if it needs nothing or the

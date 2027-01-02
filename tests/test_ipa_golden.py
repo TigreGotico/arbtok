@@ -1,7 +1,7 @@
 """Pin the IPA that arbtok.lattice.word_ipa gives for each lect.
 
 tests/data/ipa_golden.tsv records what the code gives, not what is right. It
-exists so that a rule moved out of a lattice rescorer can be checked row by row.
+exists so that a change of rules or of engine can be checked row by row.
 """
 import csv
 import importlib.util

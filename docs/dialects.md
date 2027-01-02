@@ -121,7 +121,7 @@ allophony **after** that, on the resulting segments:
 
 ```
 normalize → diacritize (MSA model, guarded by the lattice) → word lattice
-          → structural rescorers → the spec's allophone rules
+          → the spec's allophone rules
 ```
 
 The order is observable. Bare `قلم`:
@@ -149,9 +149,7 @@ Two layers, both read from the spec:
 jīm. Both the word lattice and the sentence cascade read this.
 
 **The `allophone_rules`** give the context-conditioned phonology, and they fire
-in the word lattice, where arbtok's structural rescorers run first (they resolve
-*which segment* a slot is) and the rule-compiled rescorer then realizes those
-segments in context:
+in the word lattice:
 
 | variety | rule | example |
 |---|---|---|

@@ -1,7 +1,7 @@
 """A variety's output must not depend on which varieties ran before it.
 
-arbtok caches its compiled per-lect machinery at module scope — the tokenizer +
-rescorer chain (``lattice._ENGINES``), the consonant realisations pulled from a
+arbtok caches its compiled per-lect machinery at module scope — the engine
+(``lattice.g2p``), the consonant realisations pulled from a
 spec (``dialects._CONSONANT_MAPS``), the loanword nativisation tables
 (``translit`` LRU caches). Every one of those is keyed by the spec code, so a
 call for one lect must never see, reuse, or mutate another lect's entry. If any
